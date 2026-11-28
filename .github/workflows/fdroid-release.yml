@@ -25,18 +25,18 @@ jobs:
           restore-keys: gradle-docker-
 
       - name: First build
-        run: ./docker-build.sh :app:assembleFossRelease
+        run: ./docker-build.sh :app:assembleRelease
 
       - name: Save first build artifact
-        run: cp app/build/outputs/apk/foss/release/*.apk /tmp/build1.apk
+        run: cp app/build/outputs/apk/release/*.apk /tmp/build1.apk
 
       - name: Second build
-        run: ./docker-build.sh :app:assembleFossRelease
+        run: ./docker-build.sh :app:assembleRelease
 
       - name: Compare build hashes
         run: |
           set -euo pipefail
-          apk2=$(ls app/build/outputs/apk/foss/release/*.apk | head -n 1)
+          apk2=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
           h1=$(sha256sum /tmp/build1.apk | cut -d' ' -f1)
           h2=$(sha256sum "$apk2" | cut -d' ' -f1)
           echo "Build 1: $h1"
