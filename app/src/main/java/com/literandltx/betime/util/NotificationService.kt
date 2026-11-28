@@ -39,21 +39,19 @@ class AndroidNotifier(
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val vibrationPattern = longArrayOf(0L, 300L, 200L, 300L)
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Timer Alerts",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Alerts when a timer finishes"
-                enableVibration(true)
-                this.vibrationPattern = vibrationPattern
-            }
-            val notificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+        val vibrationPattern = longArrayOf(0L, 300L, 200L, 300L)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Timer Alerts",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Alerts when a timer finishes"
+            enableVibration(true)
+            this.vibrationPattern = vibrationPattern
         }
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
     }
 
     override fun notify(title: String, content: String, notificationId: Int) {
