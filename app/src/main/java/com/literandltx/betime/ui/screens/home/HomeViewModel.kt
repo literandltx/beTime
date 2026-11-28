@@ -14,6 +14,7 @@ import com.literandltx.betime.data.repository.LabelsRepository
 import com.literandltx.betime.data.repository.TimerOptionsRepository
 import com.literandltx.betime.data.repository.TimerRecordRepository
 import com.literandltx.betime.util.DEFAULT_INITIAL_TIME_SECONDS
+import com.literandltx.betime.util.Notifier
 import com.literandltx.betime.util.SECONDS_PER_MINUTE
 import com.literandltx.betime.util.TimerConstants
 import kotlinx.coroutines.Job
@@ -47,7 +48,8 @@ class HomeViewModel(
     private val labelsRepository: LabelsRepository,
     private val timerOptionsRepository: TimerOptionsRepository,
     private val activePresetRepository: ActivePresetRepository,
-    private val timerRecordRepository: TimerRecordRepository
+    private val timerRecordRepository: TimerRecordRepository,
+    private val notifier: Notifier
 ) : ViewModel() {
 
     private var wasBackgrounded = false
@@ -186,7 +188,8 @@ class HomeViewModel(
         timerJob = null
         timerDeadline = null
 
-        val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(60)
+        val activeLabelName = homeUiState.value.activePreset?.label?.name
+        val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
             ?: DEFAULT_INITIAL_TIME_SECONDS
 
         _timerState.value = TimerUiState(
@@ -199,6 +202,10 @@ class HomeViewModel(
         Log.d(TAG, "Timer finished: ${completedTime}s completed")
         if (completedTime > 0) {
             insert(completedTime)
+            notifier.notifyTimerFinished(
+                title = "Timer finished",
+                content = activeLabelName?.let { "$it session complete" } ?: "Session complete"
+            )
         }
     }
 

@@ -113,7 +113,9 @@ fun HomeScreen(
         onTimerToggle = { homeViewModel.toggleTimer() },
         onTimerReset = { homeViewModel.resetTimer() },
         onAddMinute = { homeViewModel.addMinute() },
-        onFinishSession = { homeViewModel.finishCurrentSession() },
+        onFinishSession = {
+            homeViewModel.finishCurrentSession()
+        },
         onLabelSelected = { homeViewModel.setAsActive(it) },
         onTimerSelected = { homeViewModel.setAsActive(it) },
         onMenuVisibilityChanged = onMenuVisibilityChanged,

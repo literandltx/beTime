@@ -11,6 +11,8 @@ import com.literandltx.betime.data.repository.ActivePresetRepository
 import com.literandltx.betime.data.repository.impl.OfflineActivePresetRepository
 import com.literandltx.betime.data.repository.impl.OfflineTimerRecordRepository
 import com.literandltx.betime.data.repository.TimerRecordRepository
+import com.literandltx.betime.util.AndroidNotifier
+import com.literandltx.betime.util.Notifier
 
 interface AppContainer {
     val labelsRepository: LabelsRepository
@@ -18,6 +20,7 @@ interface AppContainer {
     val activePresetRepository: ActivePresetRepository
     val timerRecordRepository: TimerRecordRepository
     val settingsPreferences: SettingsPreferences
+    val notifier: Notifier
 }
 
 class AppDataContainer(private val context: Context) : AppContainer {
@@ -48,6 +51,10 @@ class AppDataContainer(private val context: Context) : AppContainer {
 
     override val settingsPreferences: SettingsPreferences by lazy {
         SettingsPreferences(context.dataStore)
+    }
+
+    override val notifier: Notifier by lazy {
+        AndroidNotifier(context.applicationContext)
     }
 
 }

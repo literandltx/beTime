@@ -26,7 +26,8 @@ object AppViewModelProvider {
                 labelsRepository = timerApplication().container.labelsRepository,
                 timerOptionsRepository = timerApplication().container.timerOptionRepository,
                 activePresetRepository = timerApplication().container.activePresetRepository,
-                timerRecordRepository = timerApplication().container.timerRecordRepository
+                timerRecordRepository = timerApplication().container.timerRecordRepository,
+                notifier = timerApplication().container.notifier
             )
         }
 
