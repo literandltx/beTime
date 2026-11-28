@@ -25,13 +25,13 @@ jobs:
           restore-keys: gradle-docker-
 
       - name: First build
-        run: ./build-fdroid.sh :app:assembleFossRelease
+        run: ./docker-build.sh :app:assembleFossRelease
 
       - name: Save first build artifact
         run: cp app/build/outputs/apk/foss/release/*.apk /tmp/build1.apk
 
       - name: Second build
-        run: ./build-fdroid.sh :app:assembleFossRelease
+        run: ./docker-build.sh :app:assembleFossRelease
 
       - name: Compare build hashes
         run: |
