@@ -1,5 +1,12 @@
 package com.literandltx.betime.ui.screens.settings
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -15,6 +22,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Navigation
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.*
@@ -22,18 +30,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
-import com.literandltx.betime.ui.shared.SectionHeader
 import com.literandltx.betime.ui.theme.TimerTheme
 
 @Composable
@@ -41,6 +53,9 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
     val isBottomNavEnabled by viewModel.isBottomNavEnabled.collectAsStateWithLifecycle()
     val isBottomLabelButtonEnabled by viewModel.isBottomLabelButtonEnabled.collectAsStateWithLifecycle()
@@ -51,6 +66,35 @@ fun SettingsScreen(
     val isTimerStartIconEnabled by viewModel.isTimerStartIconEnabled.collectAsStateWithLifecycle()
     val isTimerDoubleClickEnabled by viewModel.isTimerDoubleClickEnabled.collectAsStateWithLifecycle()
     val isTimerSwipeBottomEnabled by viewModel.isTimerSwipeBottomEnabled.collectAsStateWithLifecycle()
+
+    fun checkNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+
+    var isNotificationsEnabled by remember {
+        mutableStateOf(checkNotificationPermission())
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        isNotificationsEnabled = granted
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isNotificationsEnabled = checkNotificationPermission()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     SettingsScreenContent(
         currentTheme = currentTheme,
@@ -64,6 +108,7 @@ fun SettingsScreen(
         isTimerStartIconEnabled = isTimerStartIconEnabled,
         isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
         isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+        isNotificationsEnabled = isNotificationsEnabled,
         onBottomNavChanged = viewModel::setBottomNavEnabled,
         onBottomLabelButtonEnabled = viewModel::setBottomLabelButtonEnabled,
         onBottomTimerButtonEnabled = viewModel::setBottomTimerButtonEnabled,
@@ -73,6 +118,20 @@ fun SettingsScreen(
         onTimerStartIconEnabledChanged = viewModel::setTimerStartIconEnabled,
         onTimerDoubleClickEnabledChanged = viewModel::setTimerDoubleClickEnabled,
         onTimerSwipeBottomEnabledChanged = viewModel::setTimerSwipeBottomEnabled,
+        onNotificationsChanged = { enabled ->
+            if (enabled) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    isNotificationsEnabled = true
+                }
+            } else {
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                }
+                context.startActivity(intent)
+            }
+        },
         modifier = modifier
     )
 }
@@ -90,6 +149,7 @@ fun SettingsScreenContent(
     isTimerStartIconEnabled: Boolean,
     isTimerDoubleClickEnabled: Boolean,
     isTimerSwipeBottomEnabled: Boolean,
+    isNotificationsEnabled: Boolean,
     onBottomNavChanged: (Boolean) -> Unit,
     onBottomLabelButtonEnabled: (Boolean) -> Unit,
     onBottomTimerButtonEnabled: (Boolean) -> Unit,
@@ -99,6 +159,7 @@ fun SettingsScreenContent(
     onTimerStartIconEnabledChanged: (Boolean) -> Unit,
     onTimerDoubleClickEnabledChanged: (Boolean) -> Unit,
     onTimerSwipeBottomEnabledChanged: (Boolean) -> Unit,
+    onNotificationsChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val focusManager = LocalFocusManager.current
@@ -143,6 +204,7 @@ fun SettingsScreenContent(
                 isTimerStartIconEnabled = isTimerStartIconEnabled,
                 isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
                 isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                isNotificationsEnabled = isNotificationsEnabled,
                 onBottomNavChanged = onBottomNavChanged,
                 onBottomTimerButtonEnabled = onBottomTimerButtonEnabled,
                 onBottomLabelButtonEnabled = onBottomLabelButtonEnabled,
@@ -151,7 +213,8 @@ fun SettingsScreenContent(
                 onTimerHintsEnabledChanged = onTimerHintsEnabledChanged,
                 onTimerStartIconEnabledChanged = onTimerStartIconEnabledChanged,
                 onTimerDoubleClickEnabledChanged = onTimerDoubleClickEnabledChanged,
-                onTimerSwipeBottomEnabledChanged = onTimerSwipeBottomEnabledChanged
+                onTimerSwipeBottomEnabledChanged = onTimerSwipeBottomEnabledChanged,
+                onNotificationsChanged = onNotificationsChanged
             )
         }
     }
@@ -235,6 +298,7 @@ private fun PreferencesSection(
     isTimerStartIconEnabled: Boolean,
     isTimerDoubleClickEnabled: Boolean,
     isTimerSwipeBottomEnabled: Boolean,
+    isNotificationsEnabled: Boolean,
     onBottomNavChanged: (Boolean) -> Unit,
     onBottomTimerButtonEnabled: (Boolean) -> Unit,
     onBottomLabelButtonEnabled: (Boolean) -> Unit,
@@ -243,7 +307,8 @@ private fun PreferencesSection(
     onTimerHintsEnabledChanged: (Boolean) -> Unit,
     onTimerStartIconEnabledChanged: (Boolean) -> Unit,
     onTimerDoubleClickEnabledChanged: (Boolean) -> Unit,
-    onTimerSwipeBottomEnabledChanged: (Boolean) -> Unit
+    onTimerSwipeBottomEnabledChanged: (Boolean) -> Unit,
+    onNotificationsChanged: (Boolean) -> Unit
 ) {
     SettingsSection(title = stringResource(R.string.settingsPreferencesTitle)) {
         PreferenceSwitchItem(
@@ -316,6 +381,14 @@ private fun PreferencesSection(
             icon = Icons.Outlined.ArrowDownward,
             checked = isTimerSwipeBottomEnabled,
             onCheckedChange = onTimerSwipeBottomEnabledChanged
+        )
+        PreferenceDivider()
+        PreferenceSwitchItem(
+            title = stringResource(R.string.notificationsTitle),
+            subtitle = stringResource(R.string.notificationsSubtitle),
+            icon = Icons.Outlined.Notifications,
+            checked = isNotificationsEnabled,
+            onCheckedChange = onNotificationsChanged
         )
     }
 }
@@ -423,6 +496,7 @@ private fun SettingsScreenPreview(
                     isTimerStartIconEnabled = true,
                     isTimerDoubleClickEnabled = true,
                     isTimerSwipeBottomEnabled = true,
+                    isNotificationsEnabled = true,
                     onBottomNavChanged = {},
                     onBottomTimerButtonEnabled = {},
                     onBottomLabelButtonEnabled = {},
@@ -432,6 +506,7 @@ private fun SettingsScreenPreview(
                     onTimerStartIconEnabledChanged = {},
                     onTimerDoubleClickEnabledChanged = {},
                     onTimerSwipeBottomEnabledChanged = {},
+                    onNotificationsChanged = {},
                     modifier = Modifier.fillMaxSize()
                 )
             }

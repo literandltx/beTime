@@ -41,6 +41,9 @@
     <string name="labelDeletedMessage">Label deleted</string>
     <string name="noDateTime">No date / time</string>
 
+    <string name="notificationsTitle">Notifications</string>
+    <string name="notificationsSubtitle">Alert when timer finishes</string>
+
     <!-- Placeholder -->
     <string name="newLabelPlaceholder">New label…</string>
     <string name="newTimerPlaceholder">New timer…</string>
