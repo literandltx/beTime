@@ -25,6 +25,7 @@ import com.literandltx.betime.R
 import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
+import com.literandltx.betime.ui.theme.card
 
 @Composable
 fun EditorTimerCard(
@@ -33,7 +34,7 @@ fun EditorTimerCard(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = stringResource(R.string.timerValuePlaceholder),
-    shape: Shape = MaterialTheme.shapes.large
+    shape: Shape = MaterialTheme.shapes.card
 ) {
     val initialValueString = if (initialValue == 0) "" else initialValue.toString()
     val timerState = rememberTextFieldState(initialValueString)

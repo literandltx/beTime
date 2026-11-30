@@ -34,9 +34,9 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
 import com.literandltx.betime.ui.shared.LabelOptionsMenu
-import com.literandltx.betime.ui.shared.OptionsMenu
 import com.literandltx.betime.ui.shared.ReorderHandleIcon
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.ui.theme.card
 
 @Composable
 fun LabelCard(
@@ -45,7 +45,7 @@ fun LabelCard(
     modifier: Modifier = Modifier,
     hasSubLabels: Boolean = false,
     isSubLabelsCollapsed: Boolean = false,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = MaterialTheme.shapes.card,
     dragModifier: Modifier = Modifier,
     onToggleCollapseSubLabels: () -> Unit = {},
     onAddSubLabelClick: (() -> Unit)? = null,

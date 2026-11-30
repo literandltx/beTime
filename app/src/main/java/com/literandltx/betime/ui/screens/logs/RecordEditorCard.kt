@@ -74,8 +74,10 @@ import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
 import com.literandltx.betime.ui.shared.GenericModal
-import com.literandltx.betime.ui.theme.SmallElementShape
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.ui.theme.card
+import com.literandltx.betime.ui.theme.dialog
+import com.literandltx.betime.ui.theme.smallElement
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -94,7 +96,7 @@ fun EditorRecordCard(
     onConfirm: (durationSeconds: Int, startTimestamp: Long, labelId: Int?, dateTimeMode: DateTimePickMode) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = MaterialTheme.shapes.card,
     initialDateTimeMode: DateTimePickMode = DateTimePickMode.DATE_AND_TIME,
     force24Hour: Boolean? = null
 ) {
@@ -358,7 +360,7 @@ fun EditorDateTimePicker(
             style = MaterialTheme.typography.labelMedium,
             color = textColor,
             modifier = Modifier
-                .clip(SmallElementShape)
+                .clip(MaterialTheme.shapes.smallElement)
                 .clickable {
                     pendingMillis = baseMillis
                     showModeChooser = true
@@ -466,7 +468,7 @@ private fun ModeOptionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SmallElementShape)
+            .clip(MaterialTheme.shapes.smallElement)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -539,7 +541,7 @@ private fun EditorTimeDialog(
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = MaterialTheme.shapes.dialog,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 6.dp
         ) {

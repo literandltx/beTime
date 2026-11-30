@@ -32,9 +32,9 @@ import com.literandltx.betime.data.model.TimerRecordDetails
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
-import com.literandltx.betime.ui.shared.OptionsMenu
 import com.literandltx.betime.ui.shared.RecordOptionsMenu
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.ui.theme.card
 import com.literandltx.betime.util.formatTime
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -43,7 +43,7 @@ import java.util.Date
 fun RecordCard(
     timerRecordDetails: TimerRecordDetails,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = MaterialTheme.shapes.card,
     force24Hour: Boolean? = null,
     onEditClick: () -> Unit = {},
     onDeleteClick: () -> Unit = {},

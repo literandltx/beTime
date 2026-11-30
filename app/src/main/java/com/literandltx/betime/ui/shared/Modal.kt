@@ -19,13 +19,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.literandltx.betime.ui.theme.dialog
 
 @Composable
 fun GenericModal(
     isVisible: Boolean = true,
     onDismissRequest: () -> Unit,
     title: String,
-    containerShape: Shape = MaterialTheme.shapes.medium,
+    shape: Shape = MaterialTheme.shapes.dialog,
     containerElevation: Dp = 8.dp,
     modalInnerPadding: PaddingValues = PaddingValues(20.dp),
     spaceBetweenHeaderAndContent: Dp = 0.dp,
@@ -34,7 +35,7 @@ fun GenericModal(
     if (isVisible) {
         Dialog(onDismissRequest = onDismissRequest) {
             Surface(
-                shape = containerShape,
+                shape = shape,
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = containerElevation
             ) {

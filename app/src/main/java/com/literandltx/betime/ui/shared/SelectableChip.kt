@@ -3,7 +3,6 @@ package com.literandltx.betime.ui.shared
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -12,11 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.literandltx.betime.ui.theme.chip
 
 @Composable
 fun SelectableChip(
@@ -24,6 +25,7 @@ fun SelectableChip(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.chip,
     borderColor: Color? = null,
     contentHorizontalPadding: Dp = 16.dp
 ) {
@@ -31,13 +33,12 @@ fun SelectableChip(
 
     val outlineColor = if (isSelected) baseColor else baseColor.copy(alpha = 0.5f)
     val containerColor = if (isSelected) {
-        baseColor.copy(alpha = 0.3f)
+        baseColor.copy(alpha = 0.2f)
     } else {
         MaterialTheme.colorScheme.surfaceContainer
     }
     val textColor = if (isSelected) baseColor else MaterialTheme.colorScheme.onSurface
     val borderWidth = if (isSelected) 2.dp else 1.dp
-    val shape = RoundedCornerShape(8.dp)
 
     Card(
         onClick = onClick,

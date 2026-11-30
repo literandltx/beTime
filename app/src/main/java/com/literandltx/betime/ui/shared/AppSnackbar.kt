@@ -22,8 +22,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
-import com.literandltx.betime.ui.theme.CardShape
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.ui.theme.card
 
 @Composable
 fun AppSnackbar(
@@ -32,7 +32,7 @@ fun AppSnackbar(
 ) {
     Snackbar(
         modifier = modifier.padding(dimensionResource(R.dimen.padding_content_horizontal)),
-        shape = CardShape,
+        shape = MaterialTheme.shapes.card,
         containerColor = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
         action = {

@@ -40,6 +40,7 @@ import com.literandltx.betime.R
 import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
+import com.literandltx.betime.ui.theme.card
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -53,7 +54,7 @@ fun EditorLabelCard(
     modifier: Modifier = Modifier,
     parentId: Int? = null,
     placeholder: String = stringResource(R.string.newLabelPlaceholder),
-    shape: Shape = MaterialTheme.shapes.large
+    shape: Shape = MaterialTheme.shapes.card
 ) {
     val nameState = rememberTextFieldState(initialName)
 
