@@ -33,6 +33,7 @@ import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
+import com.literandltx.betime.ui.shared.LabelOptionsMenu
 import com.literandltx.betime.ui.shared.OptionsMenu
 import com.literandltx.betime.ui.shared.ReorderHandleIcon
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -139,7 +140,7 @@ fun LabelCard(
                     )
                 }
             }
-            OptionsMenu(
+            LabelOptionsMenu(
                 onEditClick = onEditClick,
                 onDeleteClick = onDeleteClick,
                 onAddSubLabelClick = if (!isSubLabel) onAddSubLabelClick else null

@@ -33,6 +33,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
 import com.literandltx.betime.ui.shared.OptionsMenu
+import com.literandltx.betime.ui.shared.RecordOptionsMenu
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.formatTime
 import java.text.SimpleDateFormat
@@ -72,7 +73,7 @@ fun RecordCard(
                 force24Hour = force24Hour,
                 modifier = Modifier.weight(1f)
             )
-            OptionsMenu(
+            RecordOptionsMenu(
                 onEditClick = onEditClick,
                 onDeleteClick = onDeleteClick
             )

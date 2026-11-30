@@ -1,5 +1,6 @@
 package com.literandltx.betime.ui.shared
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -15,18 +16,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 
+data class OptionMenuItem(
+    @StringRes val resId: Int,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+    val enabled: Boolean = true
+)
+
 @Composable
 fun OptionsMenu(
-    onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onAddSubLabelClick: (() -> Unit)? = null
+    items: List<OptionMenuItem>,
+    modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+
+    if (items.isEmpty()) return
 
     Box(modifier = modifier) {
         MoreOptionsIconButton(
@@ -38,32 +47,89 @@ fun OptionsMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            if (onAddSubLabelClick != null) {
+            items.forEach { item ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.addSubLabelAction)) },
+                    text = { Text(text = stringResource(item.resId)) },
                     onClick = {
                         expanded = false
-                        onAddSubLabelClick()
+                        item.onClick()
                     },
-                    leadingIcon = { DropdownMenuIcon(imageVector = Icons.Outlined.SubdirectoryArrowRight) }
+                    enabled = item.enabled,
+                    leadingIcon = { DropdownMenuIcon(imageVector = item.icon) }
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.editAction)) },
-                onClick = {
-                    expanded = false
-                    onEditClick()
-                },
-                leadingIcon = { DropdownMenuIcon(imageVector = Icons.Outlined.Edit) }
+        }
+    }
+}
+
+@Composable
+fun LabelOptionsMenu(
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onAddSubLabelClick: (() -> Unit)? = null
+) {
+    val items = remember(onEditClick, onDeleteClick, onAddSubLabelClick) {
+        buildList {
+            if (onAddSubLabelClick != null) {
+                add(
+                    OptionMenuItem(
+                        resId = R.string.addSubLabelAction,
+                        icon = Icons.Outlined.SubdirectoryArrowRight,
+                        onClick = onAddSubLabelClick
+                    )
+                )
+            }
+            add(
+                OptionMenuItem(
+                    resId = R.string.editAction,
+                    icon = Icons.Outlined.Edit,
+                    onClick = onEditClick
+                )
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.deleteAction)) },
-                onClick = {
-                    expanded = false
-                    onDeleteClick()
-                },
-                leadingIcon = { DropdownMenuIcon(imageVector = Icons.Outlined.Delete) }
+            add(
+                OptionMenuItem(
+                    resId = R.string.deleteAction,
+                    icon = Icons.Outlined.Delete,
+                    onClick = onDeleteClick
+                )
             )
         }
     }
+
+    OptionsMenu(
+        items = items,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun RecordOptionsMenu(
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val items = remember(onEditClick, onDeleteClick) {
+        buildList {
+            add(
+                OptionMenuItem(
+                    resId = R.string.editAction,
+                    icon = Icons.Outlined.Edit,
+                    onClick = onEditClick
+                )
+            )
+            add(
+                OptionMenuItem(
+                    resId = R.string.deleteAction,
+                    icon = Icons.Outlined.Delete,
+                    onClick = onDeleteClick
+                )
+            )
+        }
+    }
+
+    OptionsMenu(
+        items = items,
+        modifier = modifier
+    )
 }
