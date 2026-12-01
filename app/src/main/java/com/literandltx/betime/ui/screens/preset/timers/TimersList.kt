@@ -33,7 +33,7 @@ fun TimersList(
                 onConfirm = actions.onConfirmAdd,
                 onCancel = actions.onCancelAdd
             )
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_standard)))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
         }
 
         if (state.timerOptions.isNotEmpty()) {
@@ -69,8 +69,8 @@ fun ScrollableFlowRow(
     ) {
         val maxAllowedWidth = constraints.maxWidth
 
-        val horizontalSpacingDp = dimensionResource(R.dimen.timer_item_horizontal_spacing)
-        val verticalSpacingDp = dimensionResource(R.dimen.timer_item_vertical_spacing)
+        val horizontalSpacingDp = dimensionResource(R.dimen.padding_extra_small)
+        val verticalSpacingDp = dimensionResource(R.dimen.padding_small)
 
         Layout(
             content = content,

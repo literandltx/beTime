@@ -1,6 +1,8 @@
 package com.literandltx.betime.ui.screens.preset.labels
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +22,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,11 +38,16 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
+import com.literandltx.betime.data.preferences.AppThemeMode
+import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
+import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -106,7 +114,11 @@ fun EditorLabelCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_large))
+                .padding(
+                    horizontal = dimensionResource(R.dimen.padding_content_horizontal),
+                    vertical = dimensionResource(R.dimen.padding_medium)
+                ),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_extra_small))
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -116,9 +128,9 @@ fun EditorLabelCard(
                     imageVector = Icons.Outlined.LocalOffer,
                     contentDescription = null,
                     tint = selectedColor,
-                    modifier = Modifier.size(dimensionResource(R.dimen.medium_icon_size)),
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large)),
                 )
-                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_standard)))
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
                 EditableTextField(
                     state = nameState,
                     placeholder = placeholder,
@@ -146,6 +158,28 @@ fun EditorLabelCard(
                     .fillMaxWidth()
                     .padding(top = 8.dp, start = 32.dp)
             )
+        }
+    }
+}
+
+@Preview(group = "Themes", showBackground = true)
+@Composable
+private fun EditorLabelCardEditModePreview(
+    @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
+) {
+    TimerTheme(themeMode = themeMode) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Box(modifier = Modifier.padding(dimensionResource(R.dimen.padding_content_horizontal))) {
+                EditorLabelCard(
+                    initialName = "Deep Work",
+                    initialColor = Color(0xFFF4B41A),
+                    onConfirm = { _, _, _ -> },
+                    onCancel = {}
+                )
+            }
         }
     }
 }

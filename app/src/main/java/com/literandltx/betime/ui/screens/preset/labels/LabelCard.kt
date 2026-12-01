@@ -87,7 +87,7 @@ fun LabelCard(
                 .padding(
                     horizontal = dimensionResource(R.dimen.padding_content_horizontal),
                     vertical = if (isSubLabel) {
-                        dimensionResource(R.dimen.padding_standard)
+                        dimensionResource(R.dimen.padding_medium)
                     } else {
                         dimensionResource(R.dimen.padding_large)
                     }
@@ -107,7 +107,7 @@ fun LabelCard(
             LabelIcon(
                 tint = label.composeColor,
                 modifier = Modifier.padding(
-                    horizontal = dimensionResource(R.dimen.padding_standard)
+                    horizontal = dimensionResource(R.dimen.padding_small)
                 )
             )
             Text(

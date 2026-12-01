@@ -195,8 +195,11 @@ fun EditorRecordCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_content_horizontal)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_standard))
+                .padding(
+                    horizontal = dimensionResource(R.dimen.padding_content_horizontal),
+                    vertical = dimensionResource(R.dimen.padding_medium)
+                ),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_extra_small)),
         ) {
             EditorDurationInput(
                 state = durationState,
@@ -274,7 +277,7 @@ private fun EditorDurationInput(
 
         Text(
             text = stringResource(R.string.timeUnitMin),
-            modifier = Modifier.padding(end = dimensionResource(R.dimen.padding_standard)),
+            modifier = Modifier.padding(end = dimensionResource(R.dimen.padding_small)),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -355,19 +358,6 @@ fun EditorDateTimePicker(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = labelText,
-            style = MaterialTheme.typography.labelMedium,
-            color = textColor,
-            modifier = Modifier
-                .clip(MaterialTheme.shapes.smallElement)
-                .clickable {
-                    pendingMillis = baseMillis
-                    showModeChooser = true
-                }
-                .padding(vertical = 4.dp, horizontal = 8.dp)
-        )
-
         if (isUncertain && hasDateTime) {
             IconButton(
                 onClick = onClearDateTime,
@@ -381,6 +371,21 @@ fun EditorDateTimePicker(
                 )
             }
         }
+
+        val paddingModifier = if (!showDateTimeLabel) Modifier.padding(start = 8.dp) else Modifier
+
+        Text(
+            text = labelText,
+            style = MaterialTheme.typography.labelMedium,
+            color = textColor,
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.smallElement)
+                .clickable {
+                    pendingMillis = baseMillis
+                    showModeChooser = true
+                }
+                .then(paddingModifier)
+        )
     }
 
     DateTimeModeDialog(
@@ -636,7 +641,7 @@ fun EditorLabelPicker(
                 imageVector = Icons.Outlined.LocalOffer,
                 contentDescription = null,
                 tint = activeLabel?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(dimensionResource(R.dimen.standard_icon_size))
+                modifier = Modifier.size(dimensionResource(R.dimen.icon_size_medium))
             )
             Text(
                 text = activeLabel?.name ?: noLabelText,

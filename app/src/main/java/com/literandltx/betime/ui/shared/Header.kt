@@ -23,7 +23,7 @@ fun SectionHeader(
     modifier: Modifier = Modifier,
     showDivider: Boolean = true,
     dividerPadding: PaddingValues = PaddingValues(
-        vertical = dimensionResource(R.dimen.padding_standard)
+        vertical = dimensionResource(R.dimen.padding_small)
     ),
     actions: @Composable RowScope.() -> Unit = {}
 ) {

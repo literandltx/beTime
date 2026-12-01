@@ -41,13 +41,13 @@ fun AppIconButton(
     IconButton(
         onClick = onClick,
         enabled = isEnabled,
-        modifier = modifier.size(dimensionResource(R.dimen.standard_button_size))
+        modifier = modifier.size(dimensionResource(R.dimen.button_size_standard))
     ) {
         Icon(
             imageVector = imageVector,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(dimensionResource(R.dimen.standard_icon_size))
+            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
         )
     }
 }
@@ -64,13 +64,13 @@ fun AppIconButton(
     IconButton(
         onClick = onClick,
         enabled = isEnabled,
-        modifier = modifier.size(dimensionResource(R.dimen.standard_button_size))
+        modifier = modifier.size(dimensionResource(R.dimen.button_size_standard))
     ) {
         Icon(
             painter = painter,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(dimensionResource(R.dimen.standard_icon_size))
+            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
         )
     }
 }
@@ -202,7 +202,7 @@ fun LabelIconButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(dimensionResource(R.dimen.standard_button_size))
+        modifier = modifier.size(dimensionResource(R.dimen.button_size_standard))
     ) {
         LabelIcon(
             tint = label?.composeColor,
