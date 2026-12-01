@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -80,12 +82,14 @@ fun ActivityScreenContent(
     }
 
     var headerHeightPx by remember { mutableFloatStateOf(0f) }
-    val headerHeight = remember(headerHeightPx) {
-        if (headerHeightPx > 0f) with(density) { headerHeightPx.toDp() } else 50.dp
+    val halfWidgetHeight = remember(screenHeight, density, bottomHeight, headerHeightPx) {
+        calculateWidgetHeight(
+            screenHeight = screenHeight,
+            density = density,
+            bottomHeight = bottomHeight,
+            headerHeightPx = headerHeightPx
+        )
     }
-
-    val availableHeight = screenHeight - headerHeight - bottomHeight - 40.dp
-    val halfWidgetHeight = ((availableHeight / 2) - 8.dp).coerceAtLeast(200.dp)
 
     val widgetList = remember(uiState.widgetOrder) { uiState.widgetOrder.toMutableStateList() }
     LaunchedEffect(uiState.widgetOrder) {
@@ -95,6 +99,37 @@ fun ActivityScreenContent(
         }
     }
 
+    ActivityWidgetList(
+        uiState = uiState,
+        widgetList = widgetList,
+        widgetHeight = halfWidgetHeight,
+        isEditing = isEditing,
+        onToggleEditing = { isEditing = !isEditing },
+        onHeaderHeightChanged = { measuredPx ->
+            if (headerHeightPx != measuredPx) {
+                headerHeightPx = measuredPx
+            }
+        },
+        onReorder = onReorder,
+        modifier = modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { focusManager.clearFocus() })
+            }
+    )
+}
+
+@Composable
+private fun ActivityWidgetList(
+    uiState: ActivityUiState,
+    widgetList: MutableList<WidgetType>,
+    widgetHeight: Dp,
+    isEditing: Boolean,
+    onToggleEditing: () -> Unit,
+    onHeaderHeightChanged: (Float) -> Unit,
+    onReorder: (List<WidgetType>) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val lazyListState = rememberLazyListState()
     val reorderableLazyColumnState = rememberReorderableLazyListState(lazyListState) { from, to ->
         val fromIndex = from.index - 1
@@ -106,12 +141,7 @@ fun ActivityScreenContent(
 
     LazyColumn(
         state = lazyListState,
-        modifier = modifier
-            .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { focusManager.clearFocus() })
-            }
-            .padding(horizontal = 12.dp),
+        modifier = modifier.padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
     ) {
@@ -120,14 +150,11 @@ fun ActivityScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onGloballyPositioned { coordinates ->
-                        val measuredPx = coordinates.size.height.toFloat()
-                        if (headerHeightPx != measuredPx) {
-                            headerHeightPx = measuredPx
-                        }
+                        onHeaderHeightChanged(coordinates.size.height.toFloat())
                     }
             ) {
                 Column {
-                    ActivityHeader(onEditClick = { isEditing = !isEditing })
+                    ActivityHeader(onEditClick = onToggleEditing)
                 }
             }
         }
@@ -165,7 +192,7 @@ fun ActivityScreenContent(
                 when (widgetType) {
                     WidgetType.DONUT -> DonutWidget(
                         index = uiState.index,
-                        height = halfWidgetHeight,
+                        height = widgetHeight,
                         labels = uiState.labels,
                         isEditing = isEditing,
                         canMoveUp = canMoveUp,
@@ -177,7 +204,7 @@ fun ActivityScreenContent(
 
                     WidgetType.CALENDAR -> CalendarWidget(
                         index = uiState.index,
-                        height = halfWidgetHeight,
+                        height = widgetHeight,
                         isEditing = isEditing,
                         canMoveUp = canMoveUp,
                         canMoveDown = canMoveDown,
@@ -188,7 +215,7 @@ fun ActivityScreenContent(
 
                     WidgetType.HEATMAP -> HeatmapContainer(
                         index = uiState.index,
-                        height = halfWidgetHeight,
+                        height = widgetHeight,
                         unitLabel = "records",
                         isEditing = isEditing,
                         canMoveUp = canMoveUp,
@@ -200,7 +227,7 @@ fun ActivityScreenContent(
 
                     WidgetType.HISTOGRAM -> HistogramWidget(
                         index = uiState.index,
-                        height = halfWidgetHeight,
+                        height = widgetHeight,
                         labels = uiState.labels,
                         isEditing = isEditing,
                         canMoveUp = canMoveUp,
@@ -212,6 +239,25 @@ fun ActivityScreenContent(
                 }
             }
         }
+    }
+}
+
+private fun calculateWidgetHeight(
+    screenHeight: Dp,
+    density: Density,
+    bottomHeight: Dp,
+    headerHeightPx: Float
+): Dp {
+    val headerHeight = if (headerHeightPx > 0f) {
+        with(density) { headerHeightPx.toDp() }
+    } else {
+        50.dp
+    }
+    val availableHeight = screenHeight - headerHeight - bottomHeight - 40.dp
+    val rawWidgetHeight = ((availableHeight / 2) - 8.dp).coerceAtLeast(200.dp)
+
+    return with(density) {
+        rawWidgetHeight.roundToPx().toDp()
     }
 }
 
