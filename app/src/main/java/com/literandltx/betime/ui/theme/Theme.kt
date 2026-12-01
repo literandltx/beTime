@@ -1,8 +1,11 @@
 package com.literandltx.betime.ui.theme
 
 import android.app.Activity
-import android.os.Build
-import android.view.View
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -46,12 +49,7 @@ fun TimerTheme(
         AppThemeMode.LIME -> isSystemInDarkTheme()
     }
 
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            setUpEdgeToEdge(view, darkTheme)
-        }
-    }
+    SyncSystemBarsWithTheme(darkTheme = darkTheme)
 
     when (themeMode) {
         AppThemeMode.DISCORD -> {
@@ -79,22 +77,53 @@ fun TimerTheme(
     }
 }
 
-/**
- * Sets up edge-to-edge for the window of this [view]. The system icon colors are set to either
- * light or dark depending on whether the [darkTheme] is enabled or not.
- */
-private fun setUpEdgeToEdge(view: View, darkTheme: Boolean) {
-    val window = (view.context as Activity).window
-    WindowCompat.setDecorFitsSystemWindows(window, false)
-    window.statusBarColor = Color.Transparent.toArgb()
-    val navigationBarColor = when {
-        Build.VERSION.SDK_INT >= 29 -> Color.Transparent.toArgb()
-        Build.VERSION.SDK_INT >= 26 -> Color(0xFF, 0xFF, 0xFF, 0x63).toArgb()
-        // Min sdk version for this app is 24, this block is for SDK versions 24 and 25
-        else -> Color(0x00, 0x00, 0x00, 0x50).toArgb()
+@Composable
+internal fun SyncSystemBarsWithTheme(darkTheme: Boolean) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+
+    val activity = view.context.findActivity() ?: return
+    SideEffect {
+        applyEdgeToEdge(activity, darkTheme)
     }
-    window.navigationBarColor = navigationBarColor
-    val controller = WindowCompat.getInsetsController(window, view)
-    controller.isAppearanceLightStatusBars = !darkTheme
-    controller.isAppearanceLightNavigationBars = !darkTheme
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+private fun applyEdgeToEdge(activity: Activity, darkTheme: Boolean) {
+    val statusBarStyle = if (darkTheme) {
+        SystemBarStyle.dark(Color.Transparent.toArgb())
+    } else {
+        SystemBarStyle.light(
+            scrim = Color.Transparent.toArgb(),
+            darkScrim = Color(0x801B1B1B).toArgb()
+        )
+    }
+
+    val navigationBarStyle = if (darkTheme) {
+        SystemBarStyle.dark(Color.Transparent.toArgb())
+    } else {
+        SystemBarStyle.light(
+            scrim = Color.Transparent.toArgb(),
+            darkScrim = Color(0x801B1B1B).toArgb()
+        )
+    }
+
+    val componentActivity = activity as? ComponentActivity
+    if (componentActivity != null) {
+        componentActivity.enableEdgeToEdge(
+            statusBarStyle = statusBarStyle,
+            navigationBarStyle = navigationBarStyle
+        )
+    } else {
+        val window = activity.window
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !darkTheme
+        controller.isAppearanceLightNavigationBars = !darkTheme
+    }
 }
