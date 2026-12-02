@@ -3,6 +3,11 @@ package com.literandltx.betime.ui.screens.preset.labels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -21,12 +26,20 @@ import com.literandltx.betime.ui.theme.TimerTheme
 @Composable
 fun LabelsHeader(
     modifier: Modifier = Modifier,
-    onStartAddClick: () -> Unit = {}
+    onStartAddClick: () -> Unit = {},
+    onOpenArchiveClick: () -> Unit = {}
 ) {
     SectionHeader(
         title = stringResource(R.string.labelsHeaderTitle),
         modifier = modifier
     ) {
+        IconButton(onClick = onOpenArchiveClick) {
+            Icon(
+                imageVector = Icons.Outlined.Archive,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         AddIconButton(onClick = onStartAddClick)
     }
 }

@@ -88,6 +88,12 @@ class PresetViewModel(
         }
     }
 
+    fun setAsArchived(label: Label) {
+        viewModelScope.launch {
+            labelsRepository.archiveLabel(label)
+        }
+    }
+
     fun setAsActive(timerOption: TimerOption) {
         viewModelScope.launch {
             val currentPreset = activePresetRepository.getActivePresetWithDetails()?.activePreset ?: ActivePreset()

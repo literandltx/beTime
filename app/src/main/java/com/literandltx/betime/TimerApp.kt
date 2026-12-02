@@ -28,21 +28,59 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.literandltx.betime.ui.AppViewModelProvider
+import com.literandltx.betime.ui.screens.TimerScreen
 import com.literandltx.betime.ui.screens.activity.ActivityScreen
 import com.literandltx.betime.ui.screens.home.HomeScreen
+import com.literandltx.betime.ui.screens.labelarchive.LabelArchiveScreen
 import com.literandltx.betime.ui.screens.logs.LogsScreen
 import com.literandltx.betime.ui.screens.preset.PresetScreen
 import com.literandltx.betime.ui.screens.settings.SettingsScreen
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
-import com.literandltx.betime.ui.screens.TimerScreen
 import com.literandltx.betime.ui.theme.TimerTheme
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalFoundationApi::class)
+private const val ROUTE_MAIN = "main"
+private const val ROUTE_LABEL_ARCHIVE = "label_archive"
+
 @Composable
 fun TimerApp(
     viewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
+) {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = ROUTE_MAIN,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        composable(ROUTE_MAIN) {
+            MainPagerScreen(
+                viewModel = viewModel,
+                onOpenArchiveClick = {
+                    navController.navigate(ROUTE_LABEL_ARCHIVE)
+                }
+            )
+        }
+
+        composable(ROUTE_LABEL_ARCHIVE) {
+            LabelArchiveScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MainPagerScreen(
+    viewModel: SettingsViewModel,
+    onOpenArchiveClick: () -> Unit
 ) {
     val isOverscrollEnabled = false
     val screens = TimerScreen.entries
@@ -100,7 +138,9 @@ fun TimerApp(
             ) { page ->
                 when (screens[page]) {
                     TimerScreen.Settings -> SettingsScreen()
-                    TimerScreen.Preset -> PresetScreen()
+                    TimerScreen.Preset -> PresetScreen(
+                        onOpenArchiveClick = onOpenArchiveClick
+                    )
                     TimerScreen.Home -> HomeScreen(
                         onMenuVisibilityChanged = { isOpen ->
                             isRadialMenuOpen = isOpen
@@ -121,18 +161,22 @@ fun TimerBottomBar(
     onTabSelected: (Int) -> Unit
 ) {
     NavigationBar(
-        modifier = Modifier.height(dimensionResource(R.dimen.navigation_bar_height))
+        modifier = Modifier.height(
+            dimensionResource(R.dimen.navigation_bar_height)
+        )
     ) {
         screens.forEachIndexed { index, screen ->
             NavigationBarItem(
                 selected = selectedIndex == index,
-                onClick = { onTabSelected(index) },
+                onClick = {
+                    onTabSelected(index)
+                },
                 icon = {
                     Icon(
                         painter = painterResource(id = screen.iconId),
                         contentDescription = screen.name
                     )
-                },
+                }
             )
         }
     }

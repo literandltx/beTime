@@ -27,9 +27,10 @@ fun LabelsContent(
     onConfirmEdit: (Label) -> Unit,
     onCancelEdit: () -> Unit,
     onReorderFinished: (List<Label>) -> Unit,
-    modifier: Modifier = Modifier,
-    onDeleteClick: (Label) -> Unit = {},
-    onToggleClick: (Label) -> Unit = {}
+    onDeleteClick: (Label) -> Unit,
+    onArchiveClick: (Label) -> Unit,
+    onToggleClick: (Label) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var collapsedParentIds by remember { mutableStateOf(setOf<Int>()) }
 
@@ -125,6 +126,7 @@ fun LabelsContent(
             },
             onReorderFinished = onReorderFinished,
             onDeleteClick = onDeleteClick,
+            onArchiveClick = onArchiveClick,
             onToggleClick = onToggleClick
         ),
         modifier = modifier

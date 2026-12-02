@@ -55,6 +55,7 @@ private const val TAG_LABELS = "PresetLabels"
 
 @Composable
 fun PresetScreen(
+    onOpenArchiveClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PresetViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
@@ -76,6 +77,8 @@ fun PresetScreen(
         onSelectLabelClick = viewModel::setAsActive,
         onReorderFinished = viewModel::reorderLabels,
 
+        onOpenArchiveClick = onOpenArchiveClick,
+        onLabelArchiveClick = viewModel::setAsArchived,
         modifier = modifier
     )
 }
@@ -89,15 +92,17 @@ fun PresetContent(
     activeTimerId: Int?,
     modifier: Modifier = Modifier,
 
-    onAddTimerClick: (TimerOption) -> Unit = {},
-    onDeleteTimerClick: (TimerOption) -> Unit = {},
-    onSelectTimerClick: (TimerOption) -> Unit = {},
+    onOpenArchiveClick: () -> Unit,
+    onAddTimerClick: (TimerOption) -> Unit,
+    onDeleteTimerClick: (TimerOption) -> Unit,
+    onSelectTimerClick: (TimerOption) -> Unit,
 
-    onAddLabelClick: (Label) -> Unit = {},
-    onEditLabelClick: (Label) -> Unit = {},
-    onDeleteLabelClick: (Label) -> Unit = {},
-    onSelectLabelClick: (Label) -> Unit = {},
-    onReorderFinished: (List<Label>) -> Unit = {}
+    onAddLabelClick: (Label) -> Unit,
+    onEditLabelClick: (Label) -> Unit,
+    onDeleteLabelClick: (Label) -> Unit,
+    onSelectLabelClick: (Label) -> Unit,
+    onLabelArchiveClick: (Label) -> Unit,
+    onReorderFinished: (List<Label>) -> Unit
 ) {
     var isAddingLabel by remember { mutableStateOf(false) }
     var addingParentId by remember { mutableStateOf<Int?>(null) }
@@ -219,12 +224,18 @@ fun PresetContent(
                 }
             )
 
-            LabelsHeader(onStartAddClick = {
-                Log.d(TAG_LABELS, "Add Clicked: Setting isAddingLabel=true, clearing editingLabelId")
-                editingLabelId = null
-                addingParentId = null
-                isAddingLabel = true
-            })
+            LabelsHeader(
+                onStartAddClick = {
+                    Log.d(
+                        TAG_LABELS,
+                        "Add Clicked: Setting isAddingLabel=true, clearing editingLabelId"
+                    )
+                    editingLabelId = null
+                    addingParentId = null
+                    isAddingLabel = true
+                },
+                onOpenArchiveClick = onOpenArchiveClick
+            )
             LabelsContent(
                 labels = displayedLabels,
                 activeLabelId = activeLabelId,
@@ -309,6 +320,10 @@ fun PresetContent(
                 onToggleClick = { label ->
                     Log.d(TAG_LABELS, "Label Selected: '${label.name}' (ID: ${label.id})")
                     onSelectLabelClick(label)
+                },
+                onArchiveClick = { label ->
+                    Log.d(TAG_LABELS, "Label Archived: '${label.name}' (ID: ${label.id})")
+                    onLabelArchiveClick(label)
                 }
             )
         }
@@ -337,7 +352,17 @@ fun PresetScreenPreview(
                     TimerOption(id = 2, value = 60),
                 ),
                 activeLabelId = 2,
-                activeTimerId = 1
+                activeTimerId = 1,
+                onOpenArchiveClick = {},
+                onAddTimerClick = {},
+                onDeleteTimerClick = {},
+                onSelectTimerClick = {},
+                onAddLabelClick = {},
+                onEditLabelClick = {},
+                onDeleteLabelClick = {},
+                onSelectLabelClick = {},
+                onLabelArchiveClick = {},
+                onReorderFinished = {}
             )
         }
     }
