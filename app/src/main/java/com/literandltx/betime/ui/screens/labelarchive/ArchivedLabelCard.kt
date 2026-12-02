@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
@@ -187,8 +188,8 @@ private fun ArchivedStatusBadge(
 
 private fun Modifier.dashedBorder(
     color: Color,
-    strokeWidth: androidx.compose.ui.unit.Dp,
-    cornerRadius: androidx.compose.ui.unit.Dp
+    strokeWidth: Dp,
+    cornerRadius: Dp
 ): Modifier = drawWithContent {
     drawContent()
     val strokePx = strokeWidth.toPx()
