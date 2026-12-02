@@ -29,8 +29,8 @@ fun TimersHeader(
         title = stringResource(R.string.timersHeaderTitle),
         modifier = modifier
     ) {
-        EditIconButton(onClick = onEditClick)
         AddIconButton(onClick = onStartAddClick)
+        EditIconButton(onClick = onEditClick)
     }
 }
 
