@@ -24,6 +24,8 @@ fun ArchiveLabelsList(
     onUnarchiveLabel: (Label) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val labels = labels.filter { label -> label.isArchived }
+
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
