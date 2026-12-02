@@ -36,6 +36,9 @@ interface LabelDao {
     @Update
     suspend fun update(label: Label)
 
+    @Query("UPDATE labels SET is_archived = :isArchived WHERE id = :labelId")
+    suspend fun setLabelArchived(labelId: Int, isArchived: Boolean)
+
     @Update
     suspend fun updateLabels(labels: List<Label>)
 

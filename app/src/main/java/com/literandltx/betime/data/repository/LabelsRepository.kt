@@ -23,4 +23,8 @@ interface LabelsRepository {
 
     suspend fun updateLabels(labels: List<Label>)
 
+    suspend fun archiveLabel(label: Label)
+
+    suspend fun unarchiveLabel(label: Label)
+
 }

@@ -32,9 +32,11 @@ import com.literandltx.betime.data.util.DateTimePickModeConverter
         TimerRecord::class,
         DatabaseMetadata::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
-    autoMigrations = []
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2)
+    ]
 )
 @ColumnTypeConverters(DateTimePickModeConverter::class)
 abstract class TimerDatabase : RoomDatabase() {
