@@ -1,30 +1,36 @@
 package com.literandltx.betime.ui.screens.labelarchive
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.SubdirectoryArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -34,48 +40,60 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelArchiveOptionsMenu
 import com.literandltx.betime.ui.shared.LabelIcon
-import com.literandltx.betime.ui.shared.LabelOptionsMenu
-import com.literandltx.betime.ui.shared.ReorderHandleIcon
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 
 @Composable
 fun ArchivedLabelCard(
     label: Label,
+    isArchivedItem: Boolean,
     modifier: Modifier = Modifier,
-    isActive: Boolean = false,
-    hasSubLabels: Boolean = false,
-    isSubLabelsCollapsed: Boolean = false,
+    parentName: String? = null,
     shape: Shape = MaterialTheme.shapes.card,
-    dragModifier: Modifier = Modifier,
-    onToggleCollapseSubLabels: () -> Unit = {},
     onUnarchiveLabel: () -> Unit = {}
 ) {
     val isSubLabel = label.parentId != null
+    val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = if (isSubLabel) 24.dp else 0.dp),
+            .padding(start = if (isSubLabel) 24.dp else 0.dp)
+            .then(
+                if (isArchivedItem) {
+                    Modifier.dashedBorder(
+                        color = outlineColor,
+                        strokeWidth = 1.dp,
+                        cornerRadius = 12.dp
+                    )
+                } else {
+                    Modifier
+                }
+            ),
         shape = shape,
         elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        ),
-        border = BorderStroke(
-            width = if (isActive) 0.5.dp else 0.dp,
-            color = if (isActive) {
-                MaterialTheme.colorScheme.primary
+            defaultElevation = if (isArchivedItem) {
+                0.dp
             } else {
-                MaterialTheme.colorScheme.outlineVariant
+                dimensionResource(R.dimen.card_elevation)
             }
         ),
+        border = if (isArchivedItem) {
+            null
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        },
         colors = CardDefaults.cardColors(
-            containerColor = if (isSubLabel) {
-                MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = if (isArchivedItem) {
+                MaterialTheme.colorScheme.surfaceContainerLowest
             } else {
                 MaterialTheme.colorScheme.surfaceContainer
             },
-            contentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = if (isArchivedItem) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
         )
     ) {
         Row(
@@ -95,58 +113,99 @@ fun ArchivedLabelCard(
                 Icon(
                     imageVector = Icons.Outlined.SubdirectoryArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
             }
-            ReorderHandleIcon(modifier = dragModifier)
+
             LabelIcon(
-                tint = label.composeColor,
+                tint = if (isArchivedItem) {
+                    label.composeColor.copy(alpha = 0.65f)
+                } else {
+                    label.composeColor
+                },
                 modifier = Modifier.padding(
-                    horizontal = dimensionResource(R.dimen.padding_small)
+                    end = dimensionResource(R.dimen.padding_small)
                 )
             )
-            Text(
-                text = label.name,
-                style = if (isSubLabel) {
-                    MaterialTheme.typography.bodyMedium
-                } else {
-                    MaterialTheme.typography.bodyLarge
-                }
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            if (!isSubLabel && hasSubLabels) {
-                IconButton(
-                    onClick = onToggleCollapseSubLabels,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isSubLabelsCollapsed) {
-                            Icons.Outlined.ExpandMore
-                        } else {
-                            Icons.Outlined.ExpandLess
-                        },
-                        contentDescription = stringResource(
-                            if (isSubLabelsCollapsed) {
-                                R.string.showSubLabelsAction
-                            } else {
-                                R.string.hideSubLabelsAction
-                            }
-                        )
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label.name,
+                    style = if (isSubLabel) {
+                        MaterialTheme.typography.bodyMedium
+                    } else {
+                        MaterialTheme.typography.bodyLarge
+                    }
+                )
+                if (isArchivedItem && parentName != null) {
+                    Text(
+                        text = parentName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                     )
                 }
             }
-            LabelArchiveOptionsMenu(
-                onUnarchiveLabel = onUnarchiveLabel,
-            )
+
+            if (isArchivedItem) {
+                ArchivedStatusBadge()
+                Spacer(modifier = Modifier.width(4.dp))
+                LabelArchiveOptionsMenu(
+                    onUnarchiveLabel = onUnarchiveLabel
+                )
+            }
         }
     }
 }
 
+@Composable
+private fun ArchivedStatusBadge(
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Inventory2,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(13.dp)
+        )
+        Text(
+            text = "Archived",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private fun Modifier.dashedBorder(
+    color: Color,
+    strokeWidth: androidx.compose.ui.unit.Dp,
+    cornerRadius: androidx.compose.ui.unit.Dp
+): Modifier = drawWithContent {
+    drawContent()
+    val strokePx = strokeWidth.toPx()
+    val radiusPx = cornerRadius.toPx()
+    drawRoundRect(
+        color = color,
+        style = Stroke(
+            width = strokePx,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f)
+        ),
+        cornerRadius = CornerRadius(radiusPx, radiusPx)
+    )
+}
+
 @Preview(group = "Edge Cases", showBackground = true)
 @Composable
-private fun LabelCardPreview(
+private fun ArchivedLabelCardPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
     TimerTheme(themeMode = themeMode) {
@@ -154,20 +213,33 @@ private fun LabelCardPreview(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Box(
+            Column(
                 modifier = Modifier.padding(
                     dimensionResource(R.dimen.padding_content_horizontal)
-                )
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ArchivedLabelCard(
                     label = Label(
                         id = 1,
-                        name = "Work & Coding",
-                        colorArgb = 0xFF6200EE.toInt(),
-                        orderIndex = 0
+                        name = "Work",
+                        colorArgb = 0xFF2E7D32.toInt(),
+                        orderIndex = 0,
+                        isArchived = false
                     ),
-                    isActive = false,
-                    dragModifier = Modifier
+                    isArchivedItem = false
+                )
+                ArchivedLabelCard(
+                    label = Label(
+                        id = 2,
+                        name = "sub work",
+                        colorArgb = 0xFF1565C0.toInt(),
+                        orderIndex = 1,
+                        parentId = 1,
+                        isArchived = true
+                    ),
+                    isArchivedItem = true,
+                    parentName = "Work"
                 )
             }
         }
