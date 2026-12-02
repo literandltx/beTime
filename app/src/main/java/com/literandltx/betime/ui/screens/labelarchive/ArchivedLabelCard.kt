@@ -155,6 +155,8 @@ fun ArchivedLabelCard(
                 LabelArchiveOptionsMenu(
                     onUnarchiveLabel = onUnarchiveLabel
                 )
+            } else {
+                Spacer(modifier = Modifier.size(dimensionResource(R.dimen.padding_action_button_placeholder)))
             }
         }
     }
