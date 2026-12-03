@@ -43,15 +43,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -280,43 +281,6 @@ fun LogsScreenContent(
     }
 }
 
-private val sampleLabels = listOf(
-    Label(id = 1, name = "Focus", colorArgb = 0xFFFF5722.toInt(), orderIndex = 0),
-    Label(id = 2, name = "Break", colorArgb = 0xFF4CAF50.toInt(), orderIndex = 1),
-    Label(id = 3, name = "Work & Coding", colorArgb = 0xFF6200EE.toInt(), orderIndex = 2),
-    Label(id = 4, name = "English", colorArgb = 0xFF03DAC6.toInt(), orderIndex = 3)
-)
-
-private val sampleRecords = listOf(
-    TimerRecordDetails(
-        record = TimerRecord(
-            id = 1,
-            value = 1500,
-            startTimestamp = System.currentTimeMillis() - 1500000,
-            labelId = 1
-        ),
-        label = sampleLabels[0]
-    ),
-    TimerRecordDetails(
-        record = TimerRecord(
-            id = 2,
-            value = 300,
-            startTimestamp = System.currentTimeMillis() - 300000,
-            labelId = 2
-        ),
-        label = sampleLabels[1]
-    ),
-    TimerRecordDetails(
-        record = TimerRecord(
-            id = 3,
-            value = 2700,
-            startTimestamp = System.currentTimeMillis() - 2700000,
-            labelId = null
-        ),
-        label = null
-    )
-)
-
 @Preview(showBackground = true)
 @Composable
 fun LogsScreenPreview(
@@ -330,7 +294,7 @@ fun LogsScreenPreview(
             Box(modifier = Modifier.padding(4.dp)) {
                 LogsScreenContent(
                     uiState = LogsUiState(
-                        records = sampleRecords,
+                        records = sampleTimerRecordsWithLabel(),
                         labels = sampleLabels,
                         isFabEnabled = false
                     ),

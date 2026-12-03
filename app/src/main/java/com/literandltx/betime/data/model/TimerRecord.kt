@@ -45,12 +45,13 @@ data class TimerRecord(
     val dateTimeMode: DateTimePickMode = DateTimePickMode.DATE_AND_TIME,
 )
 
-data class TimerRecordDetails(
+data class TimerRecordWithLabel(
     @Embedded val record: TimerRecord,
 
     @Relation(
+        entity = Label::class,
         parentColumns = ["label_id"],
         entityColumns = ["id"]
     )
-    val label: Label?
+    val label: LabelWithColor?
 )

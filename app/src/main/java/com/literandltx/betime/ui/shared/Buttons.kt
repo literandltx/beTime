@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 
 @Composable
 fun AppIconButton(
@@ -210,9 +211,9 @@ fun TimerIconButton(
 
 @Composable
 fun LabelIconButton(
+    onClick: () -> Unit,
+    label: LabelWithColor?,
     modifier: Modifier = Modifier,
-    label: Label? = null,
-    onClick: () -> Unit = {},
     contentDescription: String? = null
 ) {
     IconButton(
@@ -220,7 +221,7 @@ fun LabelIconButton(
         modifier = modifier.size(dimensionResource(R.dimen.button_size_standard))
     ) {
         LabelIcon(
-            tint = label?.composeColor,
+            tint = label?.color?.composeColor,
             contentDescription = contentDescription
         )
     }
@@ -228,9 +229,9 @@ fun LabelIconButton(
 
 @Composable
 fun LabelIconTextButton(
-    label: Label?,
+    onClick: () -> Unit,
+    label: LabelWithColor?,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {},
     contentDescription: String? = null
 ) {
     Button(
@@ -242,12 +243,12 @@ fun LabelIconTextButton(
         )
     ) {
         LabelIcon(
-            tint = label?.composeColor,
+            tint = label?.color?.composeColor,
             contentDescription = contentDescription
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = label?.name ?: stringResource(R.string.noLabelMessage)
+            text = label?.label?.name ?: stringResource(R.string.noLabelMessage)
         )
     }
 }

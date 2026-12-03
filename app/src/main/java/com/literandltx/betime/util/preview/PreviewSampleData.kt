@@ -1,0 +1,96 @@
+package com.literandltx.betime.util.preview
+
+import com.literandltx.betime.data.model.DateTimePickMode
+import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
+import com.literandltx.betime.data.model.TimerRecord
+import com.literandltx.betime.data.model.TimerRecordWithLabel
+
+val sampleColors = listOf(
+    LabelColor(id = 1, colorArgb = 0xFF6200EE.toInt(), orderIndex = 0),
+    LabelColor(id = 2, colorArgb = 0xFF03DAC6.toInt(), orderIndex = 1),
+    LabelColor(id = 3, colorArgb = 0xFFFF5252.toInt(), orderIndex = 2),
+    LabelColor(id = 4, colorArgb = 0xFF4CAF50.toInt(), orderIndex = 3)
+)
+
+val sampleLabels = listOf(
+    Label(id = 1, name = "Work & Coding", colorId = 1, orderIndex = 0),
+    Label(id = 2, name = "English", colorId = 2, orderIndex = 1),
+    Label(id = 3, name = "Study", colorId = 3, orderIndex = 2),
+    Label(id = 4, name = "Exercise", colorId = 4, orderIndex = 3)
+)
+
+val sampleLabelsWithColor = sampleLabels.map { label ->
+    LabelWithColor(
+        label = label,
+        color = sampleColors.find { it.id == label.colorId }
+    )
+}
+
+fun sampleTimerRecordsWithLabel(now: Long = 1_700_000_000_000L) = listOf(
+    TimerRecordWithLabel(
+        record = TimerRecord(
+            id = 1,
+            value = 2700,
+            startTimestamp = now,
+            labelId = 1,
+            dateTimeMode = DateTimePickMode.DATE_AND_TIME
+        ),
+        label = sampleLabelsWithColor[0]
+    ),
+    TimerRecordWithLabel(
+        record = TimerRecord(
+            id = 2,
+            value = 1800,
+            startTimestamp = now - 86_400_000L,
+            labelId = 2,
+            dateTimeMode = DateTimePickMode.DATE_AND_TIME
+        ),
+        label = sampleLabelsWithColor[1]
+    ),
+    TimerRecordWithLabel(
+        record = TimerRecord(
+            id = 3,
+            value = 900,
+            startTimestamp = now - 172_800_000L,
+            labelId = null,
+            dateTimeMode = DateTimePickMode.DATE_AND_TIME
+        ),
+        label = null
+    )
+)
+
+val singleSampleTimerRecordWithDetails = TimerRecordWithLabel(
+    record = TimerRecord(
+        id = 1,
+        value = 145,
+        startTimestamp = System.currentTimeMillis(),
+        labelId = 1,
+        dateTimeMode = DateTimePickMode.DATE_AND_TIME
+    ),
+    label = LabelWithColor(
+        label = Label(
+            id = 1,
+            name = "Work & Coding",
+            colorId = 1,
+            orderIndex = 0
+        ),
+        color = LabelColor(
+            id = 1,
+            colorArgb = 0xFF6200EE.toInt(),
+            orderIndex = 0
+        )
+    )
+)
+
+val singleSampleTimerRecordDetailsWithoutLabel = TimerRecordWithLabel(
+    record = TimerRecord(
+        id = 2,
+        value = 1115,
+        startTimestamp = 0L,
+        labelId = null,
+        dateTimeMode = DateTimePickMode.DATE_AND_TIME
+    ),
+    label = null
+)

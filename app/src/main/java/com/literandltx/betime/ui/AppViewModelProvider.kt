@@ -5,6 +5,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.literandltx.betime.TimerApplication
+import com.literandltx.betime.data.repository.LabelColorsRepository
 import com.literandltx.betime.ui.screens.activity.ActivityViewModel
 import com.literandltx.betime.ui.screens.home.HomeViewModel
 import com.literandltx.betime.ui.screens.labelarchive.LabelArchiveViewModel
@@ -36,6 +37,7 @@ object AppViewModelProvider {
             LogsViewModel(
                 labelsRepository = timerApplication().container.labelsRepository,
                 timerRecordRepository = timerApplication().container.timerRecordRepository,
+                labelColorsRepository = timerApplication().container.labelColorsRepository,
                 settingsPreferences = timerApplication().container.settingsPreferences
             )
         }

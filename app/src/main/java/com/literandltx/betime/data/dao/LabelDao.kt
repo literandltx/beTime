@@ -5,8 +5,10 @@ import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Update
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -23,6 +25,22 @@ interface LabelDao {
 
     @Query("SELECT * FROM labels WHERE id = :id")
     fun getLabel(id: Int): Flow<Label?>
+
+    @Transaction
+    @Query("SELECT * FROM labels ORDER BY order_index ASC")
+    fun getAllLabelsWithColor(): Flow<List<LabelWithColor>>
+
+    @Transaction
+    @Query("SELECT * FROM labels WHERE parent_id IS NULL ORDER BY order_index ASC")
+    fun getRootLabelsWithColor(): Flow<List<LabelWithColor>>
+
+    @Transaction
+    @Query("SELECT * FROM labels WHERE parent_id = :parentId ORDER BY order_index ASC")
+    fun getSubLabelsWithColor(parentId: Int): Flow<List<LabelWithColor>>
+
+    @Transaction
+    @Query("SELECT * FROM labels WHERE id = :id")
+    fun getLabelWithColor(id: Int): Flow<LabelWithColor?>
 
     @Query("SELECT EXISTS(SELECT 1 FROM labels WHERE parent_id = :labelId)")
     suspend fun hasSubLabels(labelId: Int): Boolean

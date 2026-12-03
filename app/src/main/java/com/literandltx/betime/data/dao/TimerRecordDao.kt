@@ -8,7 +8,7 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -28,6 +28,6 @@ interface TimerRecordDao {
 
     @Transaction
     @Query("SELECT * FROM timer_records ORDER BY start_timestamp DESC")
-    fun getAllTimerRecordDetails(): Flow<List<TimerRecordDetails>>
+    fun getAllTimerRecordDetails(): Flow<List<TimerRecordWithLabel>>
 
 }

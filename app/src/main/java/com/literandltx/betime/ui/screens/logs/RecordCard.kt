@@ -26,9 +26,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
-import com.literandltx.betime.data.model.Label
-import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.LabelWithColor
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
@@ -36,12 +35,14 @@ import com.literandltx.betime.ui.shared.RecordOptionsMenu
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 import com.literandltx.betime.util.formatTime
+import com.literandltx.betime.util.preview.singleSampleTimerRecordWithDetails
+import com.literandltx.betime.util.preview.singleSampleTimerRecordDetailsWithoutLabel
 import java.text.SimpleDateFormat
 import java.util.Date
 
 @Composable
 fun RecordCard(
-    timerRecordDetails: TimerRecordDetails,
+    timerRecordWithDetails: TimerRecordWithLabel,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.card,
     force24Hour: Boolean? = null,
@@ -69,7 +70,7 @@ fun RecordCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             RecordCardInfo(
-                timerRecordDetails = timerRecordDetails,
+                timerRecordWithDetails = timerRecordWithDetails,
                 force24Hour = force24Hour,
                 modifier = Modifier.weight(1f)
             )
@@ -83,7 +84,7 @@ fun RecordCard(
 
 @Composable
 private fun RecordCardInfo(
-    timerRecordDetails: TimerRecordDetails,
+    timerRecordWithDetails: TimerRecordWithLabel,
     force24Hour: Boolean?,
     modifier: Modifier = Modifier
 ) {
@@ -98,19 +99,19 @@ private fun RecordCardInfo(
             Text(
                 text = stringResource(
                     R.string.recordDurationFormat,
-                    formatTime(timerRecordDetails.record.value)
+                    formatTime(timerRecordWithDetails.record.value)
                 ),
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
 
-            RecordLabelBadge(label = timerRecordDetails.label)
+            RecordLabelBadge(label = timerRecordWithDetails.label)
         }
 
         FormattedTimerText(
-            startTimestamp = timerRecordDetails.record.startTimestamp,
-            dateTimeMode = timerRecordDetails.record.dateTimeMode,
+            startTimestamp = timerRecordWithDetails.record.startTimestamp,
+            dateTimeMode = timerRecordWithDetails.record.dateTimeMode,
             force24Hour = force24Hour
         )
     }
@@ -118,7 +119,7 @@ private fun RecordCardInfo(
 
 @Composable
 private fun RecordLabelBadge(
-    label: Label?,
+    label: LabelWithColor?,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -126,9 +127,9 @@ private fun RecordLabelBadge(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
     ) {
-        LabelIcon(tint = label?.composeColor)
+        LabelIcon(tint = label?.color?.composeColor)
         Text(
-            text = label?.name ?: stringResource(R.string.noLabelMessage),
+            text = label?.label?.name ?: stringResource(R.string.noLabelMessage),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -180,22 +181,6 @@ private fun FormattedTimerText(
 private fun RecordCardPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
-    val sampleDetails = TimerRecordDetails(
-        record = TimerRecord(
-            id = 1,
-            value = 145,
-            startTimestamp = System.currentTimeMillis(),
-            labelId = 1,
-            dateTimeMode = DateTimePickMode.DATE_AND_TIME
-        ),
-        label = Label(
-            id = 1,
-            name = "Work & Coding",
-            colorArgb = 0xFF6200EE.toInt(),
-            orderIndex = 0
-        )
-    )
-
     TimerTheme(themeMode = themeMode) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -203,7 +188,7 @@ private fun RecordCardPreview(
         ) {
             Box(modifier = Modifier.padding(dimensionResource(R.dimen.padding_content_horizontal))) {
                 RecordCard(
-                    timerRecordDetails = sampleDetails,
+                    timerRecordWithDetails = singleSampleTimerRecordWithDetails,
                     onEditClick = {},
                     onDeleteClick = {}
                 )
@@ -217,24 +202,13 @@ private fun RecordCardPreview(
 private fun RecordCardNoLabelPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
-    val sampleDetailsWithoutLabel = TimerRecordDetails(
-        record = TimerRecord(
-            id = 2,
-            value = 1115,
-            startTimestamp = 0L,
-            labelId = null,
-            dateTimeMode = DateTimePickMode.DATE_AND_TIME
-        ),
-        label = null
-    )
-
     TimerTheme(themeMode = themeMode) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.background
         ) {
             Box(modifier = Modifier.padding(dimensionResource(R.dimen.padding_content_horizontal))) {
-                RecordCard(timerRecordDetails = sampleDetailsWithoutLabel)
+                RecordCard(timerRecordWithDetails = singleSampleTimerRecordDetailsWithoutLabel)
             }
         }
     }

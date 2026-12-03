@@ -1,24 +1,24 @@
 package com.literandltx.betime.ui.screens.activity.shared
 
 import com.literandltx.betime.data.model.Label
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import java.util.Calendar
 
-fun getLabelStatisticMap(records: List<TimerRecordDetails>): Map<Label?, Int> {
+fun getLabelStatisticMap(records: List<TimerRecordWithLabel>): Map<Label?, Int> {
     return records
-        .groupingBy { it.label }
+        .groupingBy { it.label?.label }
         .fold(0) { accumulator, element ->
             accumulator + element.record.value
         }
 }
 
 fun getFilteredRecords(
-    records: List<TimerRecordDetails>,
+    records: List<TimerRecordWithLabel>,
     timeSpan: TimeSpan,
     offset: Int = 0,
     customStartDate: Long? = null,
     customEndDate: Long? = null
-): List<TimerRecordDetails> {
+): List<TimerRecordWithLabel> {
 
     val calendar = Calendar.getInstance()
     calendar.set(Calendar.HOUR_OF_DAY, 0)

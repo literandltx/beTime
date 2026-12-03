@@ -5,14 +5,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.SettingsPreferences
+import com.literandltx.betime.data.repository.LabelColorsRepository
 import com.literandltx.betime.data.repository.LabelsRepository
 import com.literandltx.betime.data.repository.TimerRecordRepository
 import com.literandltx.betime.util.CsvExporter
 import com.literandltx.betime.util.CsvImporter
 import com.literandltx.betime.util.STOP_TIMEOUT_MILLIS
+import com.literandltx.betime.util.resolveLabelsForImport
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -21,21 +24,24 @@ import kotlinx.coroutines.launch
 
 data class LogsUiState(
     val labels: List<Label> = emptyList(),
-    val records: List<TimerRecordDetails> = emptyList(),
+    val records: List<TimerRecordWithLabel> = emptyList(),
+    val colors: List<LabelColor> = emptyList(),
     val isFabEnabled: Boolean = false
 )
 
 class LogsViewModel(
     private val labelsRepository: LabelsRepository,
     private val timerRecordRepository: TimerRecordRepository,
-    private val settingsPreferences: SettingsPreferences
+    private val labelColorsRepository: LabelColorsRepository,
+    settingsPreferences: SettingsPreferences
 ) : ViewModel() {
 
     val logsUiState: StateFlow<LogsUiState> = combine(
         labelsRepository.getAllLabelsStream(),
         timerRecordRepository.getAllTimerRecords(),
+        labelColorsRepository.getAllColorsStream(),
         settingsPreferences.logsFabEnabledFlow
-    ) { labels, records, isFabEnabled ->
+    ) { labels, records, colors, isFabEnabled ->
         Log.d(
             "TimerDebug",
             "LogsViewModel State Update: Fetched ${labels.size} labels, ${records.size} records, FAB: $isFabEnabled."
@@ -44,6 +50,7 @@ class LogsViewModel(
         LogsUiState(
             labels = labels,
             records = records,
+            colors = colors,
             isFabEnabled = isFabEnabled
         )
     }.stateIn(
@@ -88,8 +95,9 @@ class LogsViewModel(
 
     fun exportCsvContent(): String {
         return CsvExporter.exportCsvContent(
-            logsUiState.value.labels,
-            logsUiState.value.records.map { it.record }
+            labels = logsUiState.value.labels,
+            colors = logsUiState.value.colors,
+            records = logsUiState.value.records.map { it.record }
         )
     }
 
@@ -98,7 +106,11 @@ class LogsViewModel(
 
         viewModelScope.launch {
             if (importedData.labels.isNotEmpty()) {
-                labelsRepository.insertAll(importedData.labels)
+                val resolvedLabels = resolveLabelsForImport(
+                    drafts = importedData.labels,
+                    labelColorsRepository = labelColorsRepository
+                )
+                labelsRepository.insertAll(resolvedLabels)
             }
             if (importedData.records.isNotEmpty()) {
                 timerRecordRepository.insertAll(importedData.records)

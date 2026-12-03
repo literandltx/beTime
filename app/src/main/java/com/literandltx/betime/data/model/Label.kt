@@ -1,11 +1,12 @@
 package com.literandltx.betime.data.model
 
-import androidx.compose.ui.graphics.Color
 import androidx.room3.ColumnInfo
+import androidx.room3.Embedded
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import androidx.room3.Relation
 
 @Entity(
     tableName = "labels",
@@ -15,10 +16,17 @@ import androidx.room3.PrimaryKey
             parentColumns = ["id"],
             childColumns = ["parent_id"],
             onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = LabelColor::class,
+            parentColumns = ["id"],
+            childColumns = ["color_id"],
+            onDelete = ForeignKey.RESTRICT
         )
     ],
     indices = [
-        Index(value = ["parent_id"])
+        Index(value = ["parent_id"]),
+        Index(value = ["color_id"])
     ]
 )
 data class Label(
@@ -31,8 +39,8 @@ data class Label(
     @ColumnInfo(name = "name")
     val name: String,
 
-    @ColumnInfo(name = "color")
-    val colorArgb: Int,
+    @ColumnInfo(name = "color_id", defaultValue = "1")
+    val colorId: Int,
 
     @ColumnInfo(name = "order_index")
     val orderIndex: Int = 0,
@@ -42,6 +50,14 @@ data class Label(
 
     @ColumnInfo(name = "is_archived", defaultValue = "0")
     val isArchived: Boolean = false
-) {
-    val composeColor: Color get() = Color(colorArgb)
-}
+)
+
+data class LabelWithColor(
+    @Embedded val label: Label,
+
+    @Relation(
+        parentColumns = ["color_id"],
+        entityColumns = ["id"]
+    )
+    val color: LabelColor?
+)

@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.min
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
 import com.literandltx.betime.ui.screens.activity.IndexedRecord
 import com.literandltx.betime.ui.screens.activity.buildActivityIndex
@@ -42,6 +42,8 @@ import com.literandltx.betime.ui.screens.activity.shared.TimeSelectorModal
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -372,42 +374,6 @@ private fun DonutContent(
 fun DonutWidgetPreview(
     @PreviewParameter(HeaderPreviewProvider::class) state: HeaderPreviewState
 ) {
-    val focusLabel = Label(
-        id = 1,
-        name = "Focus",
-        colorArgb = 0xFFFF5722.toInt(),
-        orderIndex = 0
-    )
-
-    val breakLabel = Label(
-        id = 2,
-        name = "Break",
-        colorArgb = 0xFF4CAF50.toInt(),
-        orderIndex = 1
-    )
-
-    val mockLabels = listOf(focusLabel, breakLabel)
-    val now = System.currentTimeMillis()
-
-    val mockRecords = listOf(
-        TimerRecordDetails(
-            record = TimerRecord(
-                id = 1,
-                value = 5400,
-                startTimestamp = now
-            ),
-            label = focusLabel
-        ),
-        TimerRecordDetails(
-            record = TimerRecord(
-                id = 2,
-                value = 3600,
-                startTimestamp = now
-            ),
-            label = breakLabel
-        )
-    )
-
     TimerTheme(themeMode = state.themeMode) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -415,10 +381,10 @@ fun DonutWidgetPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 DonutWidget(
-                    labels = mockLabels,
+                    labels = sampleLabels,
                     index = buildActivityIndex(
-                        records = mockRecords,
-                        labels = mockLabels,
+                        records = sampleTimerRecordsWithLabel(),
+                        labels = sampleLabels,
                         zoneId = ZoneId.systemDefault()
                     ),
                     initialTimeSpan = state.timeSpan,

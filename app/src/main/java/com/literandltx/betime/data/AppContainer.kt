@@ -8,9 +8,11 @@ import com.literandltx.betime.data.repository.impl.OfflineLabelsRepository
 import com.literandltx.betime.data.repository.impl.OfflineTimerOptionsRepository
 import com.literandltx.betime.data.repository.TimerOptionsRepository
 import com.literandltx.betime.data.repository.ActivePresetRepository
+import com.literandltx.betime.data.repository.LabelColorsRepository
 import com.literandltx.betime.data.repository.impl.OfflineActivePresetRepository
 import com.literandltx.betime.data.repository.impl.OfflineTimerRecordRepository
 import com.literandltx.betime.data.repository.TimerRecordRepository
+import com.literandltx.betime.data.repository.impl.OfflineLabelColorsRepository
 import com.literandltx.betime.util.AndroidNotifier
 import com.literandltx.betime.util.Notifier
 
@@ -19,6 +21,7 @@ interface AppContainer {
     val timerOptionRepository: TimerOptionsRepository
     val activePresetRepository: ActivePresetRepository
     val timerRecordRepository: TimerRecordRepository
+    val labelColorsRepository: LabelColorsRepository
     val settingsPreferences: SettingsPreferences
     val notifier: Notifier
 }
@@ -46,6 +49,12 @@ class AppDataContainer(private val context: Context) : AppContainer {
     override val timerRecordRepository: TimerRecordRepository by lazy {
         OfflineTimerRecordRepository(
             timerRecordDao = TimerDatabase.getDatabase(context).timerRecordDao()
+        )
+    }
+
+    override val labelColorsRepository: LabelColorsRepository by lazy {
+        OfflineLabelColorsRepository(
+            labelColorDao = TimerDatabase.getDatabase(context).labelColorDao()
         )
     }
 
