@@ -42,6 +42,10 @@ class OfflineLabelsRepository(
 
     override suspend fun archiveLabel(label: Label) {
         labelDao.setLabelArchived(labelId = label.id, isArchived = true)
+
+        if (label.parentId == null) {
+            labelDao.setSubLabelsArchived(parentId = label.id, isArchived = true)
+        }
     }
 
     override suspend fun unarchiveLabel(label: Label) {
