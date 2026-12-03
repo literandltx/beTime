@@ -66,6 +66,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
@@ -74,12 +75,11 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.ui.theme.card
 import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.min
 import kotlin.math.sqrt
-import androidx.core.graphics.toColorInt
-import com.literandltx.betime.ui.theme.card
 
 @Composable
 fun ColorPickerScreen(
@@ -100,7 +100,7 @@ fun ColorPickerScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ColorPickerContent(
     colors: List<LabelColor>,
@@ -148,73 +148,18 @@ fun ColorPickerContent(
     Scaffold(
         modifier = modifier,
         topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text("Colors")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBackClick) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back"
-                            )
-                        }
-                    },
-                    actions = {
-                        IconButton(
-                            onClick = {
-                                selectedColor?.let(onDeleteColor)
-                            },
-                            enabled = selectedColor != null
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete selected color"
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
-                )
-
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
-            }
+            ColorPickerHeader(
+                selectedColor = selectedColor,
+                onBackClick = onBackClick,
+                onDeleteColor = onDeleteColor
+            )
         },
         bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface
-            ) {
-                Button(
-                    onClick = {
-                        val nextOrderIndex =
-                            (colors.maxOfOrNull { it.orderIndex } ?: -1) + 1
-
-                        onAddColor(
-                            LabelColor(
-                                colorArgb = currentColor.toArgb(),
-                                orderIndex = nextOrderIndex
-                            )
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, bottom = 36.dp)
-                        .height(52.dp),
-                    shape = MaterialTheme.shapes.card
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Palette,
-                        contentDescription = null
-                    )
-                    Spacer(Modifier.size(8.dp))
-                    Text("Add color")
-                }
-            }
+            ColorPickerBottomBar(
+                colors = colors,
+                currentColor = currentColor,
+                onAddColor = onAddColor
+            )
         }
     ) { innerPadding ->
         Column(
@@ -228,175 +173,295 @@ fun ColorPickerContent(
                 ),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    )
-                ) {
-                    if (colors.isEmpty()) {
-                        Text(
-                            text = "No saved colors yet",
-                            modifier = Modifier.padding(20.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    } else {
-                        FlowRow(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            maxItemsInEachRow = 8,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            colors.forEach { color ->
-                                val isSelected = color.id == selectedColorId
+            SavedColorsSection(
+                colors = colors,
+                selectedColorId = selectedColorId,
+                onColorSelected = { selectedColorId = it }
+            )
 
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(color.colorArgb))
-                                        .border(
-                                            width = if (isSelected) 3.dp else 1.dp,
-                                            color = if (isSelected) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.outlineVariant
-                                            },
-                                            shape = CircleShape
-                                        )
-                                        .clickable {
-                                            selectedColorId = color.id
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (isSelected) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(22.dp)
-                                                .background(
-                                                    Color.Black.copy(alpha = 0.3f),
-                                                    CircleShape
-                                                ),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Check,
-                                                contentDescription = "Selected color",
-                                                tint = Color.White,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
+            HexColorSection(
+                hex = hex,
+                currentColor = currentColor,
+                onHexChange = { value ->
+                    val normalized = value.uppercase(Locale.US)
+                    hex = normalized
+
+                    if (normalized.matches(Regex("#[0-9A-F]{6}"))) {
+                        val parsed = normalized.toColorInt()
+                        val hsv = FloatArray(3)
+                        android.graphics.Color.colorToHSV(parsed, hsv)
+
+                        hue = hsv[0]
+                        saturation = hsv[1]
+                        brightness = hsv[2]
                     }
                 }
-            }
+            )
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedTextField(
-                    value = hex,
-                    onValueChange = { value ->
-                        val normalized = value.uppercase(Locale.US)
-                        hex = normalized
+            ColorWheelSection(
+                hue = hue,
+                saturation = saturation,
+                brightness = brightness,
+                selectedColor = currentColor,
+                onColorChange = { newHue, newSaturation ->
+                    hue = newHue
+                    saturation = newSaturation
+                },
+                onBrightnessChange = { brightness = it }
+            )
+        }
+    }
+}
 
-                        if (normalized.matches(Regex("#[0-9A-F]{6}"))) {
-                            val parsed = normalized.toColorInt()
-                            val hsv = FloatArray(3)
-                            android.graphics.Color.colorToHSV(parsed, hsv)
-
-                            hue = hsv[0]
-                            saturation = hsv[1]
-                            brightness = hsv[2]
-                        }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ColorPickerHeader(
+    selectedColor: LabelColor?,
+    onBackClick: () -> Unit,
+    onDeleteColor: (LabelColor) -> Unit
+) {
+    Column {
+        CenterAlignedTopAppBar(
+            title = {
+                Text("Colors")
+            },
+            navigationIcon = {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back"
+                    )
+                }
+            },
+            actions = {
+                IconButton(
+                    onClick = {
+                        selectedColor?.let(onDeleteColor)
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    trailingIcon = {
-                        Box(
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .size(32.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(currentColor)
-                                .border(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.outlineVariant,
-                                    RoundedCornerShape(10.dp)
-                                )
-                        )
-                    }
-                )
-            }
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    )
+                    enabled = selectedColor != null
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(20.dp)
-                    ) {
-                        ColorWheel(
-                            hue = hue,
-                            saturation = saturation,
-                            selectedColor = currentColor,
-                            onColorChange = { newHue, newSaturation ->
-                                hue = newHue
-                                saturation = newSaturation
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth(0.9f)
-                                .aspectRatio(1f)
-                        )
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete selected color"
+                    )
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        )
 
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
+    }
+}
+
+@Composable
+private fun ColorPickerBottomBar(
+    colors: List<LabelColor>,
+    currentColor: Color,
+    onAddColor: (LabelColor) -> Unit
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Button(
+            onClick = {
+                val nextOrderIndex =
+                    (colors.maxOfOrNull { it.orderIndex } ?: -1) + 1
+
+                onAddColor(
+                    LabelColor(
+                        colorArgb = currentColor.toArgb(),
+                        orderIndex = nextOrderIndex
+                    )
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = 36.dp
+                )
+                .height(52.dp),
+            shape = MaterialTheme.shapes.card
+        ) {
+            Icon(
+                imageVector = Icons.Default.Palette,
+                contentDescription = null
+            )
+            Spacer(Modifier.size(8.dp))
+            Text("Add color")
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SavedColorsSection(
+    colors: List<LabelColor>,
+    selectedColorId: Int,
+    onColorSelected: (Int) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        if (colors.isEmpty()) {
+            Text(
+                text = "No saved colors yet",
+                modifier = Modifier.padding(20.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        } else {
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                maxItemsInEachRow = 8,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                colors.forEach { color ->
+                    val isSelected = color.id == selectedColorId
+
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(Color(color.colorArgb))
+                            .border(
+                                width = if (isSelected) 3.dp else 1.dp,
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                },
+                                shape = CircleShape
+                            )
+                            .clickable {
+                                onColorSelected(color.id)
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isSelected) {
+                            Box(
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .background(
+                                        Color.Black.copy(alpha = 0.3f),
+                                        CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = "Brightness",
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                                Text(
-                                    text = "${(brightness * 100).toInt()}%",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.labelMedium
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = "Selected color",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(15.dp)
                                 )
                             }
-
-                            Slider(
-                                value = brightness,
-                                onValueChange = { brightness = it },
-                                valueRange = 0f..1f
-                            )
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HexColorSection(
+    hex: String,
+    currentColor: Color,
+    onHexChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = hex,
+        onValueChange = onHexChange,
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = RoundedCornerShape(16.dp),
+        trailingIcon = {
+            Box(
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(currentColor)
+                    .border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant,
+                        RoundedCornerShape(10.dp)
+                    )
+            )
+        }
+    )
+}
+
+@Composable
+private fun ColorWheelSection(
+    hue: Float,
+    saturation: Float,
+    brightness: Float,
+    selectedColor: Color,
+    onColorChange: (Float, Float) -> Unit,
+    onBrightnessChange: (Float) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            ColorWheel(
+                hue = hue,
+                saturation = saturation,
+                selectedColor = selectedColor,
+                onColorChange = onColorChange,
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .aspectRatio(1f)
+            )
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Brightness",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        text = "${(brightness * 100).toInt()}%",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+
+                Slider(
+                    value = brightness,
+                    onValueChange = onBrightnessChange,
+                    valueRange = 0f..1f
+                )
             }
         }
     }
@@ -529,27 +594,21 @@ private fun ColorPickerContentPreview(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Box(
-                modifier = Modifier.padding(
-                    dimensionResource(R.dimen.padding_content_horizontal)
-                )
-            ) {
-                ColorPickerContent(
-                    colors = listOf(
-                        LabelColor(id = 1, colorArgb = 0xFF3478F6.toInt(), orderIndex = 0),
-                        LabelColor(id = 2, colorArgb = 0xFFF34F59.toInt(), orderIndex = 1),
-                        LabelColor(id = 3, colorArgb = 0xFF4CAF50.toInt(), orderIndex = 2),
-                        LabelColor(id = 4, colorArgb = 0xFFFFB900.toInt(), orderIndex = 3),
-                        LabelColor(id = 5, colorArgb = 0xFFAB47BC.toInt(), orderIndex = 4),
-                        LabelColor(id = 6, colorArgb = 0xFFFF7043.toInt(), orderIndex = 5),
-                        LabelColor(id = 7, colorArgb = 0xFF26A69A.toInt(), orderIndex = 6),
-                        LabelColor(id = 8, colorArgb = 0xFFEC407A.toInt(), orderIndex = 7)
-                    ),
-                    onBackClick = {},
-                    onAddColor = {},
-                    onDeleteColor = {}
-                )
-            }
+            ColorPickerContent(
+                colors = listOf(
+                    LabelColor(id = 1, colorArgb = 0xFF3478F6.toInt(), orderIndex = 0),
+                    LabelColor(id = 2, colorArgb = 0xFFF34F59.toInt(), orderIndex = 1),
+                    LabelColor(id = 3, colorArgb = 0xFF4CAF50.toInt(), orderIndex = 2),
+                    LabelColor(id = 4, colorArgb = 0xFFFFB900.toInt(), orderIndex = 3),
+                    LabelColor(id = 5, colorArgb = 0xFFAB47BC.toInt(), orderIndex = 4),
+                    LabelColor(id = 6, colorArgb = 0xFFFF7043.toInt(), orderIndex = 5),
+                    LabelColor(id = 7, colorArgb = 0xFF26A69A.toInt(), orderIndex = 6),
+                    LabelColor(id = 8, colorArgb = 0xFFEC407A.toInt(), orderIndex = 7)
+                ),
+                onBackClick = {},
+                onAddColor = {},
+                onDeleteColor = {}
+            )
         }
     }
 }
