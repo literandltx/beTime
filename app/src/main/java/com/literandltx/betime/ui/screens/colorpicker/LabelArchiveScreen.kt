@@ -1,4 +1,3 @@
-
 package com.literandltx.betime.ui.screens.colorpicker
 
 import androidx.compose.foundation.Canvas
@@ -352,22 +351,12 @@ private fun SavedColorsSection(
                         contentAlignment = Alignment.Center
                     ) {
                         if (isSelected) {
-                            Box(
-                                modifier = Modifier
-                                    .size(22.dp)
-                                    .background(
-                                        Color.Black.copy(alpha = 0.3f),
-                                        CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = "Selected color",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp)
+                            )
                         }
                     }
                 }
