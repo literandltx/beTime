@@ -28,6 +28,63 @@ val sampleLabelsWithColor = sampleLabels.map { label ->
     )
 }
 
+val sampleArchiveLabelsWithColor = listOf(
+    LabelWithColor(
+        label = Label(
+            id = 1,
+            colorId = 1,
+            name = "Work",
+            orderIndex = 0,
+            isArchived = false
+        ),
+        color = LabelColor(
+            id = 1,
+            colorArgb = 0xFF2E7D32.toInt()
+        )
+    ),
+    LabelWithColor(
+        label = Label(
+            id = 2,
+            colorId = 2,
+            name = "Focus Work",
+            orderIndex = 1,
+            parentId = 1,
+            isArchived = true
+        ),
+        color = LabelColor(
+            id = 2,
+            colorArgb = 0xFFC62828.toInt()
+        )
+    ),
+    LabelWithColor(
+        label = Label(
+            id = 3,
+            colorId = 3,
+            name = "sub 2",
+            orderIndex = 2,
+            parentId = 1,
+            isArchived = true
+        ),
+        color = LabelColor(
+            id = 3,
+            colorArgb = 0xFFF9A825.toInt()
+        )
+    ),
+    LabelWithColor(
+        label = Label(
+            id = 4,
+            colorId = 4,
+            name = "Chill",
+            orderIndex = 3,
+            isArchived = true
+        ),
+        color = LabelColor(
+            id = 4,
+            colorArgb = 0xFFC2185B.toInt()
+        )
+    )
+)
+
 fun sampleTimerRecordsWithLabel(now: Long = 1_700_000_000_000L) = listOf(
     TimerRecordWithLabel(
         record = TimerRecord(

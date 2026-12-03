@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.literandltx.betime.data.model.ActivePreset
 import com.literandltx.betime.data.model.ActivePresetWithDetails
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.repository.ActivePresetRepository
@@ -32,7 +33,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val TAG = "HomeViewModel"
 
 data class HomeUiState(
-    val labelList: List<Label> = emptyList(),
+    val labelList: List<LabelWithColor> = emptyList(),
     val timerOptions: List<TimerOption> = emptyList(),
     val activePreset: ActivePresetWithDetails? = null
 )
@@ -55,7 +56,7 @@ class HomeViewModel(
     private var wasBackgrounded = false
 
     val homeUiState: StateFlow<HomeUiState> = combine(
-        labelsRepository.getAllLabelsStream(),
+        labelsRepository.getAllLabelsWithColorStream(),
         timerOptionsRepository.getAllTimerOption(),
         activePresetRepository.observeActivePresetWithDetails()
     ) { labels, options, activePreset ->
@@ -188,7 +189,7 @@ class HomeViewModel(
         timerJob = null
         timerDeadline = null
 
-        val activeLabelName = homeUiState.value.activePreset?.label?.name
+        val activeLabelName = homeUiState.value.activePreset?.label?.label?.name
         val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
             ?: DEFAULT_INITIAL_TIME_SECONDS
 

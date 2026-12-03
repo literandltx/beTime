@@ -52,6 +52,7 @@ import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -295,7 +296,7 @@ fun LogsScreenPreview(
                 LogsScreenContent(
                     uiState = LogsUiState(
                         records = sampleTimerRecordsWithLabel(),
-                        labels = sampleLabels,
+                        labels = sampleLabelsWithColor,
                         isFabEnabled = false
                     ),
                     modifier = Modifier.fillMaxSize()

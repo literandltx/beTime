@@ -44,10 +44,11 @@ data class ActivePresetWithDetails(
     @Embedded val activePreset: ActivePreset,
 
     @Relation(
+        entity = Label::class,
         parentColumns = ["label_id"],
         entityColumns = ["id"]
     )
-    val label: Label?,
+    val label: LabelWithColor?,
 
     @Relation(
         parentColumns = ["timer_option_id"],

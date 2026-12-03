@@ -30,6 +30,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
@@ -40,7 +42,7 @@ import com.literandltx.betime.ui.theme.card
 
 @Composable
 fun LabelCard(
-    label: Label,
+    label: LabelWithColor,
     isActive: Boolean,
     modifier: Modifier = Modifier,
     hasSubLabels: Boolean = false,
@@ -54,7 +56,7 @@ fun LabelCard(
     onToggleCollapseSubLabels: () -> Unit = {},
     onAddSubLabelClick: (() -> Unit)? = null
 ) {
-    val isSubLabel = label.parentId != null
+    val isSubLabel = label.label.parentId != null
 
     Card(
         onClick = onToggleClick,
@@ -106,13 +108,13 @@ fun LabelCard(
             }
             ReorderHandleIcon(modifier = dragModifier)
             LabelIcon(
-                tint = label.composeColor,
+                tint = label.color.composeColor,
                 modifier = Modifier.padding(
                     horizontal = dimensionResource(R.dimen.padding_small)
                 )
             )
             Text(
-                text = label.name,
+                text = label.label.name,
                 style = if (isSubLabel) {
                     MaterialTheme.typography.bodyMedium
                 } else {
@@ -167,11 +169,17 @@ private fun LabelCardPreview(
                 )
             ) {
                 LabelCard(
-                    label = Label(
-                        id = 1,
-                        name = "Work & Coding",
-                        colorArgb = 0xFF6200EE.toInt(),
-                        orderIndex = 0
+                    label = LabelWithColor(
+                        label = Label(
+                            id = 1,
+                            colorId = 1,
+                            name = "Work & Coding",
+                            orderIndex = 0,
+                        ),
+                        color = LabelColor(
+                            id = 1,
+                            colorArgb = 0xFF6200EE.toInt(),
+                        )
                     ),
                     isActive = false,
                     dragModifier = Modifier,

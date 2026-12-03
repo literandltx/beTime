@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.SettingsPreferences
@@ -23,8 +24,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class LogsUiState(
-    val labels: List<Label> = emptyList(),
     val records: List<TimerRecordWithLabel> = emptyList(),
+    val labels: List<LabelWithColor> = emptyList(),
     val colors: List<LabelColor> = emptyList(),
     val isFabEnabled: Boolean = false
 )
@@ -37,7 +38,7 @@ class LogsViewModel(
 ) : ViewModel() {
 
     val logsUiState: StateFlow<LogsUiState> = combine(
-        labelsRepository.getAllLabelsStream(),
+        labelsRepository.getAllLabelsWithColorStream(),
         timerRecordRepository.getAllTimerRecords(),
         labelColorsRepository.getAllColorsStream(),
         settingsPreferences.logsFabEnabledFlow

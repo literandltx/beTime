@@ -23,18 +23,20 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 
 @Composable
 fun RecordsList(
     records: List<TimerRecordWithLabel>,
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     isAdding: Boolean,
     editingRecordId: Int?,
     onConfirmAdd: (durationSeconds: Int, startTimestamp: Long, labelId: Int?, dateTimeMode: DateTimePickMode) -> Unit,
@@ -149,7 +151,7 @@ private fun RecordsListPreview(
             Box(modifier = Modifier.padding(16.dp)) {
                 RecordsList(
                     records = sampleTimerRecordsWithLabel(),
-                    labels = sampleLabels,
+                    labels = sampleLabelsWithColor,
                     isAdding = false,
                     editingRecordId = null,
                     onConfirmAdd = { _, _, _, _ -> },
@@ -177,7 +179,7 @@ private fun RecordsListEditingPreview(
             Box(modifier = Modifier.padding(16.dp)) {
                 RecordsList(
                     records = sampleTimerRecordsWithLabel(),
-                    labels = sampleLabels,
+                    labels = sampleLabelsWithColor,
                     isAdding = true,
                     editingRecordId = 2,
                     onConfirmAdd = { _, _, _, _ -> },
@@ -205,7 +207,7 @@ private fun RecordsListEmptyPreview(
             Box(modifier = Modifier.padding(16.dp)) {
                 RecordsList(
                     records = emptyList(),
-                    labels = sampleLabels,
+                    labels = sampleLabelsWithColor,
                     isAdding = false,
                     editingRecordId = null,
                     onConfirmAdd = { _, _, _, _ -> },

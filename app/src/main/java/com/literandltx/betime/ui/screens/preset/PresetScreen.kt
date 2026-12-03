@@ -25,7 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -37,6 +37,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
@@ -64,7 +66,7 @@ fun PresetScreen(
     PresetContent(
         labels = uiState.labelList,
         timerOptions = uiState.timerOptions,
-        activeLabelId = uiState.activePreset?.label?.id,
+        activeLabelId = uiState.activePreset?.label?.label?.id,
         activeTimerId = uiState.activePreset?.timerOption?.id,
 
         onAddTimerClick = viewModel::insert,
@@ -86,7 +88,7 @@ fun PresetScreen(
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun PresetContent(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     timerOptions: List<TimerOption>,
     activeLabelId: Int?,
     activeTimerId: Int?,
@@ -97,12 +99,12 @@ fun PresetContent(
     onDeleteTimerClick: (TimerOption) -> Unit,
     onSelectTimerClick: (TimerOption) -> Unit,
 
-    onAddLabelClick: (Label) -> Unit,
-    onEditLabelClick: (Label) -> Unit,
-    onDeleteLabelClick: (Label) -> Unit,
-    onSelectLabelClick: (Label) -> Unit,
-    onLabelArchiveClick: (Label) -> Unit,
-    onReorderFinished: (List<Label>) -> Unit
+    onAddLabelClick: (Label, Color) -> Unit,
+    onEditLabelClick: (Label, Color) -> Unit,
+    onDeleteLabelClick: (LabelWithColor) -> Unit,
+    onSelectLabelClick: (LabelWithColor) -> Unit,
+    onLabelArchiveClick: (LabelWithColor) -> Unit,
+    onReorderFinished: (List<LabelWithColor>) -> Unit
 ) {
     var isAddingLabel by remember { mutableStateOf(false) }
     var addingParentId by remember { mutableStateOf<Int?>(null) }
@@ -123,7 +125,7 @@ fun PresetContent(
     DisposableEffect(Unit) {
         onDispose {
             currentDeletedIds.forEach { id ->
-                currentLabels.find { it.id == id }?.let { label ->
+                currentLabels.find { it.label.id == id }?.let { label ->
                     onDeleteLabelClick(label)
                 }
             }
@@ -132,7 +134,7 @@ fun PresetContent(
 
     val displayedLabels = remember(labels, deletedLabelIds) {
         if (deletedLabelIds.isNotEmpty()) {
-            labels.filter { it.id !in deletedLabelIds }
+            labels.filter { it.label.id !in deletedLabelIds }
         } else {
             labels
         }
@@ -250,9 +252,10 @@ fun PresetContent(
                     onAddLabelClick(
                         Label(
                             name = name,
-                            colorArgb = color.toArgb(),
+                            colorId = 1,
                             parentId = parentId
-                        )
+                        ),
+                        color
                     )
                     isAddingLabel = false
                     addingParentId = null
@@ -268,18 +271,21 @@ fun PresetContent(
                     addingParentId = parentId
                     isAddingLabel = true
                 },
-                onStartEdit = { label ->
-                    Log.d(TAG_LABELS, "Edit Label Started: '${label.name}' (ID: ${label.id})")
+                onStartEdit = { labelWithColor ->
+                    Log.d(
+                        TAG_LABELS,
+                        "Edit Label Started: '${labelWithColor.label.name}' (ID: ${labelWithColor.label.id})"
+                    )
                     isAddingLabel = false
                     addingParentId = null
-                    editingLabelId = label.id
+                    editingLabelId = labelWithColor.label.id
                 },
-                onConfirmEdit = { updatedLabel ->
+                onConfirmEdit = { updatedLabel, updatedColor ->
                     Log.i(
                         TAG_LABELS,
                         "Label Edited: '${updatedLabel.name}' (ID: ${updatedLabel.id}). Clearing editingLabelId"
                     )
-                    onEditLabelClick(updatedLabel)
+                    onEditLabelClick(updatedLabel, updatedColor)
                     editingLabelId = null
                 },
                 onCancelEdit = {
@@ -291,9 +297,12 @@ fun PresetContent(
                     onReorderFinished(reorderedList)
                 },
                 onDeleteClick = { labelToDelete ->
-                    Log.w(TAG_LABELS, "Label Deleted (Pending): '${labelToDelete.name}' (ID: ${labelToDelete.id})")
+                    Log.w(
+                        TAG_LABELS,
+                        "Label Deleted (Pending): '${labelToDelete.label.name}' (ID: ${labelToDelete.label.id})"
+                    )
 
-                    val labelId = labelToDelete.id
+                    val labelId = labelToDelete.label.id
 
                     deletedLabelIds = deletedLabelIds + labelId
 
@@ -317,13 +326,19 @@ fun PresetContent(
                     deletionJobs[labelId]?.cancel()
                     deletionJobs[labelId] = job
                 },
-                onToggleClick = { label ->
-                    Log.d(TAG_LABELS, "Label Selected: '${label.name}' (ID: ${label.id})")
-                    onSelectLabelClick(label)
+                onToggleClick = { labelWithColor ->
+                    Log.d(
+                        TAG_LABELS,
+                        "Label Selected: '${labelWithColor.label.name}' (ID: ${labelWithColor.label.id})"
+                    )
+                    onSelectLabelClick(labelWithColor)
                 },
-                onArchiveClick = { label ->
-                    Log.d(TAG_LABELS, "Label Archived: '${label.name}' (ID: ${label.id})")
-                    onLabelArchiveClick(label)
+                onArchiveClick = { labelWithColor ->
+                    Log.d(
+                        TAG_LABELS,
+                        "Label Archived: '${labelWithColor.label.name}' (ID: ${labelWithColor.label.id})"
+                    )
+                    onLabelArchiveClick(labelWithColor)
                 }
             )
         }
@@ -342,14 +357,23 @@ fun PresetScreenPreview(
         ) {
             PresetContent(
                 labels = listOf(
-                    Label(id = 1, name = "Chill", colorArgb = 0xFF2979FF.toInt(), orderIndex = 0),
-                    Label(id = 2, name = "Study", colorArgb = 0xFF4CAF50.toInt(), orderIndex = 1),
-                    Label(id = 3, name = "Work", colorArgb = 0xFFFF5252.toInt(), orderIndex = 2),
+                    LabelWithColor(
+                        label = Label(id = 1, colorId = 1, name = "Chill", orderIndex = 0),
+                        color = LabelColor(id = 1, colorArgb = 0xFF2979FF.toInt())
+                    ),
+                    LabelWithColor(
+                        label = Label(id = 2, colorId = 2, name = "Study", orderIndex = 1),
+                        color = LabelColor(id = 2, colorArgb = 0xFF4CAF50.toInt())
+                    ),
+                    LabelWithColor(
+                        label = Label(id = 3, colorId = 3, name = "Work", orderIndex = 2),
+                        color = LabelColor(id = 3, colorArgb = 0xFFFF5252.toInt())
+                    )
                 ),
                 timerOptions = listOf(
                     TimerOption(id = 0, value = 20),
                     TimerOption(id = 1, value = 45),
-                    TimerOption(id = 2, value = 60),
+                    TimerOption(id = 2, value = 60)
                 ),
                 activeLabelId = 2,
                 activeTimerId = 1,
@@ -357,8 +381,8 @@ fun PresetScreenPreview(
                 onAddTimerClick = {},
                 onDeleteTimerClick = {},
                 onSelectTimerClick = {},
-                onAddLabelClick = {},
-                onEditLabelClick = {},
+                onAddLabelClick = { _, _ -> },
+                onEditLabelClick = { _, _ -> },
                 onDeleteLabelClick = {},
                 onSelectLabelClick = {},
                 onLabelArchiveClick = {},

@@ -3,6 +3,7 @@ package com.literandltx.betime.ui.screens.labelarchive
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.repository.LabelsRepository
 import com.literandltx.betime.util.STOP_TIMEOUT_MILLIS
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,14 +13,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class LabelArchiveUiState(
-    val labelList: List<Label> = emptyList(),
+    val labelList: List<LabelWithColor> = emptyList(),
 )
 
 class LabelArchiveViewModel(
     val labelRepository: LabelsRepository,
 ) : ViewModel() {
 
-    val labelArchiveUiState: StateFlow<LabelArchiveUiState> = labelRepository.getAllLabelsStream()
+    val labelArchiveUiState: StateFlow<LabelArchiveUiState> = labelRepository.getAllLabelsWithColorStream()
         .map { labels ->
             LabelArchiveUiState(
                 labelList = labels
