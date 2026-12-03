@@ -34,6 +34,7 @@ import androidx.navigation.compose.rememberNavController
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.TimerScreen
 import com.literandltx.betime.ui.screens.activity.ActivityScreen
+import com.literandltx.betime.ui.screens.colorpicker.ColorPickerScreen
 import com.literandltx.betime.ui.screens.home.HomeScreen
 import com.literandltx.betime.ui.screens.labelarchive.LabelArchiveScreen
 import com.literandltx.betime.ui.screens.logs.LogsScreen
@@ -45,6 +46,7 @@ import kotlinx.coroutines.launch
 
 private const val ROUTE_MAIN = "main"
 private const val ROUTE_LABEL_ARCHIVE = "label_archive"
+private const val ROUTE_COLOR_PICKER = "color_picker"
 
 @Composable
 fun TimerApp(
@@ -62,12 +64,23 @@ fun TimerApp(
                 viewModel = viewModel,
                 onOpenArchiveClick = {
                     navController.navigate(ROUTE_LABEL_ARCHIVE)
+                },
+                onOpenColorPickerClick = {
+                    navController.navigate(ROUTE_COLOR_PICKER)
                 }
             )
         }
 
         composable(ROUTE_LABEL_ARCHIVE) {
             LabelArchiveScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(ROUTE_COLOR_PICKER) {
+            ColorPickerScreen(
                 onBackClick = {
                     navController.popBackStack()
                 }
@@ -80,7 +93,8 @@ fun TimerApp(
 @Composable
 private fun MainPagerScreen(
     viewModel: SettingsViewModel,
-    onOpenArchiveClick: () -> Unit
+    onOpenArchiveClick: () -> Unit,
+    onOpenColorPickerClick: () -> Unit
 ) {
     val isOverscrollEnabled = false
     val screens = TimerScreen.entries
@@ -139,7 +153,8 @@ private fun MainPagerScreen(
                 when (screens[page]) {
                     TimerScreen.Settings -> SettingsScreen()
                     TimerScreen.Preset -> PresetScreen(
-                        onOpenArchiveClick = onOpenArchiveClick
+                        onOpenArchiveClick = onOpenArchiveClick,
+                        onOpenColorPickerClick = onOpenColorPickerClick
                     )
                     TimerScreen.Home -> HomeScreen(
                         onMenuVisibilityChanged = { isOpen ->

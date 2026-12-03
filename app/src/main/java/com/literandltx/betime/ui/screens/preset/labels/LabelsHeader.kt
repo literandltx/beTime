@@ -16,6 +16,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.AddIconButton
 import com.literandltx.betime.ui.shared.ArchiveIconButton
+import com.literandltx.betime.ui.shared.ColorPickerIconButton
 import com.literandltx.betime.ui.shared.SectionHeader
 import com.literandltx.betime.ui.theme.TimerTheme
 
@@ -23,7 +24,8 @@ import com.literandltx.betime.ui.theme.TimerTheme
 fun LabelsHeader(
     modifier: Modifier = Modifier,
     onStartAddClick: () -> Unit = {},
-    onOpenArchiveClick: () -> Unit = {}
+    onOpenArchiveClick: () -> Unit = {},
+    onOpenColorPickerClick: () -> Unit = {}
 ) {
     SectionHeader(
         title = stringResource(R.string.labelsHeaderTitle),
@@ -31,6 +33,7 @@ fun LabelsHeader(
     ) {
         AddIconButton(onClick = onStartAddClick)
         ArchiveIconButton(onClick = onOpenArchiveClick)
+        ColorPickerIconButton(onClick = onOpenColorPickerClick)
     }
 }
 

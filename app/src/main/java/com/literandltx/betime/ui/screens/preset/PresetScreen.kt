@@ -58,6 +58,7 @@ private const val TAG_LABELS = "PresetLabels"
 @Composable
 fun PresetScreen(
     onOpenArchiveClick: () -> Unit,
+    onOpenColorPickerClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PresetViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
@@ -80,6 +81,7 @@ fun PresetScreen(
         onReorderFinished = viewModel::reorderLabels,
 
         onOpenArchiveClick = onOpenArchiveClick,
+        onOpenColorPickerClick = onOpenColorPickerClick,
         onLabelArchiveClick = viewModel::setAsArchived,
         modifier = modifier
     )
@@ -95,6 +97,8 @@ fun PresetContent(
     modifier: Modifier = Modifier,
 
     onOpenArchiveClick: () -> Unit,
+    onOpenColorPickerClick: () -> Unit,
+
     onAddTimerClick: (TimerOption) -> Unit,
     onDeleteTimerClick: (TimerOption) -> Unit,
     onSelectTimerClick: (TimerOption) -> Unit,
@@ -236,7 +240,8 @@ fun PresetContent(
                     addingParentId = null
                     isAddingLabel = true
                 },
-                onOpenArchiveClick = onOpenArchiveClick
+                onOpenArchiveClick = onOpenArchiveClick,
+                onOpenColorPickerClick = onOpenColorPickerClick,
             )
             LabelsContent(
                 labels = displayedLabels,
@@ -386,7 +391,8 @@ fun PresetScreenPreview(
                 onDeleteLabelClick = {},
                 onSelectLabelClick = {},
                 onLabelArchiveClick = {},
-                onReorderFinished = {}
+                onReorderFinished = {},
+                onOpenColorPickerClick = {}
             )
         }
     }

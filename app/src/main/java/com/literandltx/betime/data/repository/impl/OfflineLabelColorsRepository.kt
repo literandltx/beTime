@@ -25,7 +25,8 @@ class OfflineLabelColorsRepository(
 
     override suspend fun deleteColor(color: LabelColor) {
         if (color.id != 0 && labelColorDao.isColorInUse(color.id)) {
-            throw IllegalStateException("Color id=${color.id} is still used by labels")
+//            throw IllegalStateException("Color id=${color.id} is still used by labels")
+            return
         }
         labelColorDao.delete(color)
     }

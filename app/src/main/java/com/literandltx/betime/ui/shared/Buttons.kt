@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -99,6 +100,20 @@ fun ArchiveIconButton(
 ) {
     AppIconButton(
         imageVector = Icons.Outlined.Archive,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        onClick = onClick
+    )
+}
+
+@Composable
+fun ColorPickerIconButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+    contentDescription: String? = null
+) {
+    AppIconButton(
+        imageVector = Icons.Outlined.Palette,
         contentDescription = contentDescription,
         modifier = modifier,
         onClick = onClick
