@@ -24,7 +24,7 @@ val sampleLabels = listOf(
 val sampleLabelsWithColor = sampleLabels.map { label ->
     LabelWithColor(
         label = label,
-        color = sampleColors.find { it.id == label.colorId }
+        color = sampleColors.first { it.id == label.colorId }
     )
 }
 

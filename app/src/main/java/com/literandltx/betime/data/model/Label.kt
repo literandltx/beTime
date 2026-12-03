@@ -59,5 +59,5 @@ data class LabelWithColor(
         parentColumns = ["color_id"],
         entityColumns = ["id"]
     )
-    val color: LabelColor?
+    val color: LabelColor
 )

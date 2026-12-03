@@ -33,20 +33,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
-import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.activity.widgets.WidgetType
 import com.literandltx.betime.ui.screens.activity.widgets.calendar.CalendarWidget
 import com.literandltx.betime.ui.screens.activity.widgets.donut.DonutWidget
 import com.literandltx.betime.ui.screens.activity.widgets.heatmap.HeatmapContainer
 import com.literandltx.betime.ui.screens.activity.widgets.histogram.HistogramWidget
-import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
+import java.time.ZoneId
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import java.time.ZoneId
 
 private const val TAG = "ActivityScreen"
 
@@ -268,14 +265,14 @@ private fun calculateWidgetHeight(
 fun ActivityScreenContentPreview() {
     val index = buildActivityIndex(
         records = sampleTimerRecordsWithLabel(),
-        labels = sampleLabels,
+        labels = sampleLabelsWithColor,
         zoneId = ZoneId.systemDefault()
     )
 
     ActivityScreenContent(
         uiState = ActivityUiState(
             records = sampleTimerRecordsWithLabel(),
-            labels = sampleLabels,
+            labels = sampleLabelsWithColor,
             index = index
         )
     )

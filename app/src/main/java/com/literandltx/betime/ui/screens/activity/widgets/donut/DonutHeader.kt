@@ -28,6 +28,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.screens.activity.shared.HeaderPreviewProvider
 import com.literandltx.betime.ui.screens.activity.shared.HeaderPreviewState
 import com.literandltx.betime.ui.screens.activity.shared.LabelSelectorModal
@@ -41,22 +43,22 @@ import com.literandltx.betime.ui.theme.TimerTheme
 @Composable
 fun DonutHeader(
     timeOffset: Int,
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     selectedTimeSpan: TimeSpan,
-    selectedLabels: Set<Label>,
+    selectedLabels: Set<LabelWithColor>,
     groupSubLabels: Boolean,
     onToggleGroupSubLabels: () -> Unit,
     onPrevClick: () -> Unit,
     onNextClick: () -> Unit,
     onRangeClick: () -> Unit,
-    onLabelsChanged: (Set<Label>) -> Unit,
+    onLabelsChanged: (Set<LabelWithColor>) -> Unit,
     modifier: Modifier = Modifier,
     customStartDate: Long = 0L,
     customEndDate: Long = 0L,
     isPrevEnabled: Boolean = true,
     isNextEnabled: Boolean = true
 ) {
-    val hasSubLabels = remember(labels) { labels.any { it.parentId != null } }
+    val hasSubLabels = remember(labels) { labels.any { it.label.parentId != null } }
 
     Row(
         modifier = modifier
@@ -131,9 +133,9 @@ private fun DonutLabelToggleButton(
 
 @Composable
 private fun LabelSelector(
-    labels: List<Label>,
-    selectedLabels: Set<Label>,
-    onLabelsChanged: (Set<Label>) -> Unit,
+    labels: List<LabelWithColor>,
+    selectedLabels: Set<LabelWithColor>,
+    onLabelsChanged: (Set<LabelWithColor>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isModalOpen by remember { mutableStateOf(false) }
@@ -174,18 +176,32 @@ fun HeaderPreview(
                     selectedTimeSpan = state.timeSpan,
                     timeOffset = 0,
                     labels = listOf(
-                        Label(
-                            id = 1,
-                            name = "Work",
-                            colorArgb = 0xFFFF5722.toInt(),
-                            orderIndex = 0
+                        LabelWithColor(
+                            label = Label(
+                                id = 1,
+                                name = "Work",
+                                colorId = 1,
+                                orderIndex = 0
+                            ),
+                            color = LabelColor(
+                                id = 1,
+                                colorArgb = 0xFFFF5722.toInt(),
+                                orderIndex = 0
+                            )
                         ),
-                        Label(
-                            id = 2,
-                            parentId = 1,
-                            name = "Deep Work",
-                            colorArgb = 0xFFE64A19.toInt(),
-                            orderIndex = 0
+                        LabelWithColor(
+                            label = Label(
+                                id = 2,
+                                parentId = 1,
+                                name = "Deep Work",
+                                colorId = 2,
+                                orderIndex = 0
+                            ),
+                            color = LabelColor(
+                                id = 2,
+                                colorArgb = 0xFFE64A19.toInt(),
+                                orderIndex = 1
+                            )
                         )
                     ),
                     selectedLabels = setOf(),

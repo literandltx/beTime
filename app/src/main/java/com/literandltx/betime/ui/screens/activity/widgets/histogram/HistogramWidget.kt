@@ -39,9 +39,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
-import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordWithLabel
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
@@ -51,7 +49,7 @@ import com.literandltx.betime.ui.screens.activity.shared.ThreeOptionTimeSelector
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import java.time.LocalDate
 import java.time.YearMonth
@@ -69,7 +67,7 @@ data class ChartBucket(val label: String, val minutes: Int)
 
 @Composable
 fun HistogramWidget(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     height: Dp,
     modifier: Modifier = Modifier,
     index: ActivityDataIndex = ActivityDataIndex(),
@@ -104,7 +102,7 @@ fun HistogramWidget(
         } else {
             labels.asSequence()
                 .filter { !selectedLabels.contains(it) }
-                .map { it.id }
+                .map { it.label.id }
                 .toSet()
         }
     }
@@ -221,9 +219,9 @@ private fun LineChartModals(
     onTimeSpanSelected: (TimeSpan) -> Unit,
     showLabelSelectorModal: Boolean,
     onDismissLabelSelector: () -> Unit,
-    labels: List<Label>,
-    selectedLabels: Set<Label>,
-    onLabelsChanged: (Set<Label>) -> Unit
+    labels: List<LabelWithColor>,
+    selectedLabels: Set<LabelWithColor>,
+    onLabelsChanged: (Set<LabelWithColor>) -> Unit
 ) {
     ThreeOptionTimeSelectorModal(
         isOpen = showTimeSelectorModal,
@@ -615,10 +613,10 @@ fun HistogramWidgetPreview(
                 HistogramWidget(
                     index = buildActivityIndex(
                         records = sampleTimerRecordsWithLabel(),
-                        labels = sampleLabels,
+                        labels = sampleLabelsWithColor,
                         zoneId = ZoneId.systemDefault()
                     ),
-                    labels = sampleLabels,
+                    labels = sampleLabelsWithColor,
                     height = 320.dp,
                     showComparison = true
                 )

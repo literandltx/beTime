@@ -42,14 +42,11 @@ import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
-import com.literandltx.betime.ui.preview.sampleLabelsWithColor
-import com.literandltx.betime.ui.preview.sampleTimerRecordsWithLabel
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
 import com.literandltx.betime.ui.screens.activity.buildActivityIndex
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.DEFAULT_PADDING_CHAR
-import com.literandltx.betime.util.preview.sampleLabels
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import java.time.DayOfWeek
@@ -423,7 +420,7 @@ fun CalendarWidgetPreview(
                 CalendarWidget(
                     index = buildActivityIndex(
                         records = sampleTimerRecordsWithLabel(),
-                        labels = sampleLabels,
+                        labels = sampleLabelsWithColor,
                         zoneId = ZoneId.systemDefault()
                     ),
                     height = 320.dp,
