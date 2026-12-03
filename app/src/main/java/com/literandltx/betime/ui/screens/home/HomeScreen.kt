@@ -300,6 +300,8 @@ fun LabelsModalContent(
     onLabelSelected: (Label) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val labels = labels.filterNot { label -> label.isArchived }
+
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
