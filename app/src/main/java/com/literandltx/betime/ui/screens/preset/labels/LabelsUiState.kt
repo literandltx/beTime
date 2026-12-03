@@ -27,5 +27,6 @@ data class LabelsListActions(
     val onToggleCollapseSubLabels: (parentId: Int) -> Unit,
     val onReorderFinished: (List<Label>) -> Unit,
     val onDeleteClick: (Label) -> Unit,
+    val onArchiveClick: (Label) -> Unit,
     val onToggleClick: (Label) -> Unit
 )

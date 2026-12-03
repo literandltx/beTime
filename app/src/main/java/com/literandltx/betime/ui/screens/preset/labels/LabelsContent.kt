@@ -27,19 +27,24 @@ fun LabelsContent(
     onConfirmEdit: (Label) -> Unit,
     onCancelEdit: () -> Unit,
     onReorderFinished: (List<Label>) -> Unit,
-    modifier: Modifier = Modifier,
-    onDeleteClick: (Label) -> Unit = {},
-    onToggleClick: (Label) -> Unit = {}
+    onDeleteClick: (Label) -> Unit,
+    onArchiveClick: (Label) -> Unit,
+    onToggleClick: (Label) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var collapsedParentIds by remember { mutableStateOf(setOf<Int>()) }
 
-    val parentIdsWithSubLabels = remember(labels) {
-        labels.mapNotNull { it.parentId }.toSet()
+    val activeLabels = remember(labels) {
+        labels.filterNot { it.isArchived }
     }
 
-    val orderedHierarchy = remember(labels, collapsedParentIds) {
-        val roots = labels.filter { it.parentId == null }.sortedBy { it.orderIndex }
-        val subsByParent = labels
+    val parentIdsWithSubLabels = remember(activeLabels) {
+        activeLabels.mapNotNull { it.parentId }.toSet()
+    }
+
+    val orderedHierarchy = remember(activeLabels, collapsedParentIds) {
+        val roots = activeLabels.filter { it.parentId == null }.sortedBy { it.orderIndex }
+        val subsByParent = activeLabels
             .filter { it.parentId != null }
             .sortedBy { it.orderIndex }
             .groupBy { it.parentId }
@@ -125,6 +130,7 @@ fun LabelsContent(
             },
             onReorderFinished = onReorderFinished,
             onDeleteClick = onDeleteClick,
+            onArchiveClick = onArchiveClick,
             onToggleClick = onToggleClick
         ),
         modifier = modifier

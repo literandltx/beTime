@@ -46,12 +46,13 @@ fun LabelCard(
     hasSubLabels: Boolean = false,
     isSubLabelsCollapsed: Boolean = false,
     shape: Shape = MaterialTheme.shapes.card,
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    onArchiveClick: () -> Unit,
+    onToggleClick: () -> Unit,
     dragModifier: Modifier = Modifier,
     onToggleCollapseSubLabels: () -> Unit = {},
-    onAddSubLabelClick: (() -> Unit)? = null,
-    onEditClick: () -> Unit = {},
-    onDeleteClick: () -> Unit = {},
-    onToggleClick: () -> Unit = {}
+    onAddSubLabelClick: (() -> Unit)? = null
 ) {
     val isSubLabel = label.parentId != null
 
@@ -143,6 +144,7 @@ fun LabelCard(
             LabelOptionsMenu(
                 onEditClick = onEditClick,
                 onDeleteClick = onDeleteClick,
+                onArchiveClick = onArchiveClick,
                 onAddSubLabelClick = if (!isSubLabel) onAddSubLabelClick else null
             )
         }
@@ -172,7 +174,11 @@ private fun LabelCardPreview(
                         orderIndex = 0
                     ),
                     isActive = false,
-                    dragModifier = Modifier
+                    dragModifier = Modifier,
+                    onEditClick = { },
+                    onDeleteClick = { },
+                    onArchiveClick = { },
+                    onToggleClick = { }
                 )
             }
         }

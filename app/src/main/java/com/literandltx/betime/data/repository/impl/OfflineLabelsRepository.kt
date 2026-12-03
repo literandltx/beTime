@@ -40,6 +40,18 @@ class OfflineLabelsRepository(
         labelDao.updateLabels(labels)
     }
 
+    override suspend fun archiveLabel(label: Label) {
+        labelDao.setLabelArchived(labelId = label.id, isArchived = true)
+
+        if (label.parentId == null) {
+            labelDao.setSubLabelsArchived(parentId = label.id, isArchived = true)
+        }
+    }
+
+    override suspend fun unarchiveLabel(label: Label) {
+        labelDao.setLabelArchived(labelId = label.id, isArchived = false)
+    }
+
     private suspend fun validateHierarchy(label: Label) {
         val targetParentId = label.parentId ?: return
 

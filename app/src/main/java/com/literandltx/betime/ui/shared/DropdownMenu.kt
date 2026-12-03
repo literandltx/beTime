@@ -4,9 +4,11 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.SubdirectoryArrowRight
+import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
+import com.literandltx.betime.data.model.Label
 
 data class OptionMenuItem(
     @StringRes val resId: Int,
@@ -66,6 +69,7 @@ fun OptionsMenu(
 fun LabelOptionsMenu(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    onArchiveClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAddSubLabelClick: (() -> Unit)? = null
 ) {
@@ -89,9 +93,39 @@ fun LabelOptionsMenu(
             )
             add(
                 OptionMenuItem(
+                    resId = R.string.archiveAction,
+                    icon = Icons.Outlined.Archive,
+                    onClick = onArchiveClick
+                )
+            )
+            add(
+                OptionMenuItem(
                     resId = R.string.deleteAction,
                     icon = Icons.Outlined.Delete,
                     onClick = onDeleteClick
+                )
+            )
+        }
+    }
+
+    OptionsMenu(
+        items = items,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun LabelArchiveOptionsMenu(
+    onUnarchiveLabel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val items = remember(onUnarchiveLabel) {
+        buildList {
+            add(
+                OptionMenuItem(
+                    resId = R.string.unarchiveAction,
+                    icon = Icons.Outlined.Unarchive,
+                    onClick = onUnarchiveLabel
                 )
             )
         }

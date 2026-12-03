@@ -18,8 +18,10 @@
     <dimen name="padding_medium">12.dp</dimen>
     <dimen name="padding_large">16.dp</dimen>
     <dimen name="padding_extra_large">24.dp</dimen>
+    <dimen name="padding_extra_extra_large">36.dp</dimen>
 
     <dimen name="timer_delete_badge_size">24.dp</dimen>
 
     <dimen name="padding_content_horizontal">@dimen/padding_large</dimen>
+    <dimen name="padding_action_button_placeholder">@dimen/padding_extra_extra_large</dimen>
 </resources>

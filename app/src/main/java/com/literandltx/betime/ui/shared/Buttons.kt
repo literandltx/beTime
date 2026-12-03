@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -83,6 +84,20 @@ fun AddIconButton(
 ) {
     AppIconButton(
         imageVector = Icons.Default.Add,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        onClick = onClick
+    )
+}
+
+@Composable
+fun ArchiveIconButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+    contentDescription: String? = null
+) {
+    AppIconButton(
+        imageVector = Icons.Outlined.Archive,
         contentDescription = contentDescription,
         modifier = modifier,
         onClick = onClick

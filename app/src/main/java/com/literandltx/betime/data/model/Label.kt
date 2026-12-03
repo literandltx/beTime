@@ -38,7 +38,10 @@ data class Label(
     val orderIndex: Int = 0,
 
     @ColumnInfo(name = "is_uncertain_only")
-    val isUncertainOnly: Boolean = true
+    val isUncertainOnly: Boolean = true,
+
+    @ColumnInfo(name = "is_archived", defaultValue = "0")
+    val isArchived: Boolean = false
 ) {
     val composeColor: Color get() = Color(colorArgb)
 }

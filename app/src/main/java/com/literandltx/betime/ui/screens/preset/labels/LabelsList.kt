@@ -81,6 +81,7 @@ fun LabelsList(
                         onAddSubLabelClick = { actions.onStartAddSubLabel(label.id) },
                         onEditClick = { actions.onStartEdit(label) },
                         onDeleteClick = { actions.onDeleteClick(label) },
+                        onArchiveClick = { actions.onArchiveClick(label) },
                         onToggleClick = { actions.onToggleClick(label) }
                     )
                 }

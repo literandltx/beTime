@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.literandltx.betime.TimerApplication
 import com.literandltx.betime.ui.screens.activity.ActivityViewModel
 import com.literandltx.betime.ui.screens.home.HomeViewModel
+import com.literandltx.betime.ui.screens.labelarchive.LabelArchiveViewModel
 import com.literandltx.betime.ui.screens.logs.LogsViewModel
 import com.literandltx.betime.ui.screens.preset.PresetViewModel
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
@@ -50,6 +51,12 @@ object AppViewModelProvider {
         initializer {
             SettingsViewModel(
                 settingsPreferences = timerApplication().container.settingsPreferences
+            )
+        }
+
+        initializer {
+            LabelArchiveViewModel(
+                labelRepository = timerApplication().container.labelsRepository
             )
         }
     }

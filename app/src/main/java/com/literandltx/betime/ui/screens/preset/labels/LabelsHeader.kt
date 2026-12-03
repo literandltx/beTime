@@ -15,19 +15,22 @@ import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.AddIconButton
+import com.literandltx.betime.ui.shared.ArchiveIconButton
 import com.literandltx.betime.ui.shared.SectionHeader
 import com.literandltx.betime.ui.theme.TimerTheme
 
 @Composable
 fun LabelsHeader(
     modifier: Modifier = Modifier,
-    onStartAddClick: () -> Unit = {}
+    onStartAddClick: () -> Unit = {},
+    onOpenArchiveClick: () -> Unit = {}
 ) {
     SectionHeader(
         title = stringResource(R.string.labelsHeaderTitle),
         modifier = modifier
     ) {
         AddIconButton(onClick = onStartAddClick)
+        ArchiveIconButton(onClick = onOpenArchiveClick)
     }
 }
 
