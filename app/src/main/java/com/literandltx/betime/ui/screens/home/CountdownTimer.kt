@@ -84,11 +84,7 @@ fun CountdownTimer(
     onMenuVisibilityChanged: (Boolean) -> Unit = {}
 ) {
     val scaleController = rememberTimerScaleController()
-    val coroutineScope = rememberCoroutineScope()
-
-    val currentIsStartIconEnabled by rememberUpdatedState(isStartIconEnabled)
-    var showStartIcon by remember { mutableStateOf(false) }
-    val timerStartIndicatorIconAlpha = remember { Animatable(0f) }
+    val startIndicatorController = rememberTimerStartIndicatorController(isEnabled = isStartIconEnabled)
 
     var isMenuVisible by remember { mutableStateOf(false) }
     var boxCenter by remember { mutableStateOf(Offset.Zero) }
@@ -157,24 +153,6 @@ fun CountdownTimer(
 
     LaunchedEffect(isMenuVisible) {
         onMenuVisibilityChanged(isMenuVisible)
-    }
-
-    fun triggerStartIndicator() {
-        if (currentIsStartIconEnabled) {
-            showStartIcon = true
-            coroutineScope.launch {
-                timerStartIndicatorIconAlpha.snapTo(1f)
-                delay(TimerConstants.TIMER_ICON_VISIBLE_DURATION_MS.milliseconds)
-                timerStartIndicatorIconAlpha.animateTo(
-                    targetValue = 0f,
-                    animationSpec = tween(
-                        durationMillis = TimerConstants.TIMER_ICON_FADE_OUT_DURATION_MS,
-                        easing = LinearEasing
-                    )
-                )
-                showStartIcon = false
-            }
-        }
     }
 
     BoxWithConstraints(
@@ -295,7 +273,7 @@ fun CountdownTimer(
 
                                 if (!isDoubleClickEnabled) {
                                     scaleController.animateClick()
-                                    triggerStartIndicator()
+                                    startIndicatorController.trigger()
                                     onPauseToggle()
                                 } else {
                                     val now = System.currentTimeMillis()
@@ -323,7 +301,7 @@ fun CountdownTimer(
                                             }
                                         } else {
                                             scaleController.animateClick()
-                                            triggerStartIndicator()
+                                            startIndicatorController.trigger()
                                             onPauseToggle()
                                         }
                                     }
@@ -354,8 +332,8 @@ fun CountdownTimer(
         }
 
         TimerStartIndicator(
-            isVisible = isStartIconEnabled && showStartIcon,
-            alpha = timerStartIndicatorIconAlpha.value
+            isVisible = startIndicatorController.isVisible,
+            alpha = startIndicatorController.alpha
         )
 
         if (isMenuVisible && boxCenter != Offset.Zero) {
@@ -534,6 +512,57 @@ private fun rememberTimerScaleController(): TimerScaleController {
             scaleAnim = scaleAnim,
             coroutineScope = coroutineScope
         )
+    }
+}
+
+@Composable
+private fun rememberTimerStartIndicatorController(
+    isEnabled: Boolean
+): TimerStartIndicatorController {
+    val coroutineScope = rememberCoroutineScope()
+    val alphaAnim = remember { Animatable(0f) }
+    var isVisible by remember { mutableStateOf(false) }
+    val currentEnabled by rememberUpdatedState(isEnabled)
+
+    return remember(coroutineScope) {
+        TimerStartIndicatorController(
+            alphaAnim = alphaAnim,
+            coroutineScope = coroutineScope,
+            isEnabled = { currentEnabled },
+            setVisible = { isVisible = it },
+            readVisible = { isVisible }
+        )
+    }
+}
+
+private class TimerStartIndicatorController(
+    private val alphaAnim: Animatable<Float, *>,
+    private val coroutineScope: kotlinx.coroutines.CoroutineScope,
+    private val isEnabled: () -> Boolean,
+    private val setVisible: (Boolean) -> Unit,
+    private val readVisible: () -> Boolean
+) {
+    val isVisible: Boolean
+        get() = isEnabled() && readVisible()
+
+    val alpha: Float
+        get() = alphaAnim.value
+
+    fun trigger() {
+        if (!isEnabled()) return
+        setVisible(true)
+        coroutineScope.launch {
+            alphaAnim.snapTo(1f)
+            delay(TimerConstants.TIMER_ICON_VISIBLE_DURATION_MS.milliseconds)
+            alphaAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(
+                    durationMillis = TimerConstants.TIMER_ICON_FADE_OUT_DURATION_MS,
+                    easing = LinearEasing
+                )
+            )
+            setVisible(false)
+        }
     }
 }
 
