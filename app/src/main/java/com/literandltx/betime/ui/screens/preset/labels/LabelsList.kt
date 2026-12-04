@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
+import com.literandltx.betime.data.model.LabelColor
 import sh.calvin.reorderable.ReorderableItem
 
 @Composable
@@ -34,6 +35,7 @@ fun LabelsList(
         if (state.isAdding && state.addingParentId == null) {
             item(key = "add_label_form") {
                 AddLabelItem(
+                    colors = state.colors,
                     parentId = null,
                     onConfirm = actions.onConfirmAdd,
                     onCancel = actions.onCancelAdd
@@ -52,13 +54,13 @@ fun LabelsList(
             key = { it.label.id }
         ) { labelWithColor ->
             val itemLabel = labelWithColor.label
-            val itemColor = labelWithColor.color?.composeColor ?: MaterialTheme.colorScheme.primary
 
             ReorderableItem(state.reorderableLazyColumnState, key = itemLabel.id) { _ ->
                 if (state.editingLabelId == itemLabel.id) {
                     EditorLabelCard(
                         initialName = itemLabel.name,
-                        initialColor = itemColor,
+                        initialColor = labelWithColor.color,
+                        colors = state.colors,
                         parentId = itemLabel.parentId,
                         onConfirm = { updatedName, updatedColor, updatedParentId ->
                             actions.onConfirmEdit(
@@ -75,23 +77,39 @@ fun LabelsList(
                     LabelCard(
                         label = labelWithColor,
                         isActive = itemLabel.id == state.activeLabelId,
-                        hasSubLabels = itemLabel.parentId == null && itemLabel.id in state.parentIdsWithSubLabels,
+                        hasSubLabels = itemLabel.parentId == null &&
+                                itemLabel.id in state.parentIdsWithSubLabels,
                         isSubLabelsCollapsed = itemLabel.id in state.collapsedParentIds,
                         dragModifier = Modifier.draggableHandle(
-                            onDragStopped = { actions.onReorderFinished(state.list.toList()) }
+                            onDragStopped = {
+                                actions.onReorderFinished(state.list.toList())
+                            }
                         ),
-                        onToggleCollapseSubLabels = { actions.onToggleCollapseSubLabels(itemLabel.id) },
-                        onAddSubLabelClick = { actions.onStartAddSubLabel(itemLabel.id) },
-                        onEditClick = { actions.onStartEdit(labelWithColor) },
-                        onDeleteClick = { actions.onDeleteClick(labelWithColor) },
-                        onArchiveClick = { actions.onArchiveClick(labelWithColor) },
-                        onToggleClick = { actions.onToggleClick(labelWithColor) }
+                        onToggleCollapseSubLabels = {
+                            actions.onToggleCollapseSubLabels(itemLabel.id)
+                        },
+                        onAddSubLabelClick = {
+                            actions.onStartAddSubLabel(itemLabel.id)
+                        },
+                        onEditClick = {
+                            actions.onStartEdit(labelWithColor)
+                        },
+                        onDeleteClick = {
+                            actions.onDeleteClick(labelWithColor)
+                        },
+                        onArchiveClick = {
+                            actions.onArchiveClick(labelWithColor)
+                        },
+                        onToggleClick = {
+                            actions.onToggleClick(labelWithColor)
+                        }
                     )
                 }
             }
 
             if (state.isAdding && state.addingParentId == itemLabel.id) {
                 AddLabelItem(
+                    colors = state.colors,
                     parentId = itemLabel.id,
                     onConfirm = actions.onConfirmAdd,
                     onCancel = actions.onCancelAdd,
@@ -104,14 +122,18 @@ fun LabelsList(
 
 @Composable
 private fun AddLabelItem(
+    colors: List<LabelColor>,
     parentId: Int?,
-    onConfirm: (name: String, color: Color, parentId: Int?) -> Unit,
+    onConfirm: (name: String, color: LabelColor, parentId: Int?) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val initialColor = colors.firstOrNull() ?: return
+
     EditorLabelCard(
         initialName = "",
-        initialColor = PRESET_LABEL_COLORS.first(),
+        initialColor = initialColor,
+        colors = colors,
         parentId = parentId,
         placeholder = stringResource(R.string.newLabelPlaceholder),
         onConfirm = onConfirm,

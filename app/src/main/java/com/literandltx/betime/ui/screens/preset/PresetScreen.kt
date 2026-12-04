@@ -49,6 +49,7 @@ import com.literandltx.betime.ui.screens.preset.timers.TimersContent
 import com.literandltx.betime.ui.screens.preset.timers.TimersHeader
 import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -66,6 +67,7 @@ fun PresetScreen(
 
     PresetContent(
         labels = uiState.labelList,
+        colors = uiState.colorList,
         timerOptions = uiState.timerOptions,
         activeLabelId = uiState.activePreset?.label?.label?.id,
         activeTimerId = uiState.activePreset?.timerOption?.id,
@@ -91,6 +93,7 @@ fun PresetScreen(
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun PresetContent(
     labels: List<LabelWithColor>,
+    colors: List<LabelColor>,
     timerOptions: List<TimerOption>,
     activeLabelId: Int?,
     activeTimerId: Int?,
@@ -103,8 +106,8 @@ fun PresetContent(
     onDeleteTimerClick: (TimerOption) -> Unit,
     onSelectTimerClick: (TimerOption) -> Unit,
 
-    onAddLabelClick: (Label, Color) -> Unit,
-    onEditLabelClick: (Label, Color) -> Unit,
+    onAddLabelClick: (Label, LabelColor) -> Unit,
+    onEditLabelClick: (Label, LabelColor) -> Unit,
     onDeleteLabelClick: (LabelWithColor) -> Unit,
     onSelectLabelClick: (LabelWithColor) -> Unit,
     onLabelArchiveClick: (LabelWithColor) -> Unit,
@@ -245,6 +248,7 @@ fun PresetContent(
             )
             LabelsContent(
                 labels = displayedLabels,
+                colors = colors,
                 activeLabelId = activeLabelId,
                 isAdding = isAddingLabel,
                 addingParentId = addingParentId,
@@ -375,6 +379,7 @@ fun PresetScreenPreview(
                         color = LabelColor(id = 3, colorArgb = 0xFFFF5252.toInt())
                     )
                 ),
+                colors = sampleColors,
                 timerOptions = listOf(
                     TimerOption(id = 0, value = 20),
                     TimerOption(id = 1, value = 45),

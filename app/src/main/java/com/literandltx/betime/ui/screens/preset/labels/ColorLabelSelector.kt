@@ -28,9 +28,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleColors
+import com.literandltx.betime.util.preview.sampleLabels
 
 val PRESET_LABEL_COLORS = listOf(
     Color(0xFF2979FF),
@@ -45,8 +48,9 @@ val PRESET_LABEL_COLORS = listOf(
 
 @Composable
 fun LabelSelector(
-    selectedColor: Color,
-    onColorSelected: (Color) -> Unit,
+    colors: List<LabelColor>,
+    selectedColor: LabelColor?,
+    onColorSelected: (LabelColor) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyRow(
@@ -54,25 +58,24 @@ fun LabelSelector(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        items(PRESET_LABEL_COLORS) { color ->
-            val isSelected = color == selectedColor
-
-            val borderWidth = if (isSelected) 1.dp else 0.5.dp
-
-            val borderColor = if (isSelected) {
-                MaterialTheme.colorScheme.tertiary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            }
+        items(
+            items = colors,
+            key = { it.id }
+        ) { color ->
+            val isSelected = color.id == selectedColor?.id
 
             Box(
                 modifier = Modifier
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(color)
+                    .background(Color(color.colorArgb))
                     .border(
-                        width = borderWidth,
-                        color = borderColor,
+                        width = if (isSelected) 1.dp else 0.5.dp,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
                         shape = CircleShape
                     )
                     .clickable { onColorSelected(color) },
@@ -101,9 +104,10 @@ fun LabelSelectorPreview(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.background
         ) {
-            var selected by remember { mutableStateOf(PRESET_LABEL_COLORS.first()) }
+            var selected by remember { mutableStateOf(sampleColors.first()) }
 
             LabelSelector(
+                colors = sampleColors,
                 selectedColor = selected,
                 onColorSelected = { selected = it },
                 modifier = Modifier.padding(16.dp)

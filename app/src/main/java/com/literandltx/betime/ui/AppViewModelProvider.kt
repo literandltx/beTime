@@ -18,6 +18,7 @@ object AppViewModelProvider {
         initializer {
             PresetViewModel(
                 labelsRepository = timerApplication().container.labelsRepository,
+                labelColorsRepository = timerApplication().container.labelColorsRepository,
                 timerOptionsRepository = timerApplication().container.timerOptionRepository,
                 activePresetRepository = timerApplication().container.activePresetRepository
             )

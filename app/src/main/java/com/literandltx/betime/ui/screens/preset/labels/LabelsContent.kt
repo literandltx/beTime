@@ -11,21 +11,23 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Composable
 fun LabelsContent(
     labels: List<LabelWithColor>,
+    colors: List<LabelColor>,
     activeLabelId: Int?,
     isAdding: Boolean,
     addingParentId: Int?,
     editingLabelId: Int?,
-    onConfirmAdd: (name: String, color: Color, parentId: Int?) -> Unit,
+    onConfirmAdd: (name: String, color: LabelColor, parentId: Int?) -> Unit,
     onCancelAdd: () -> Unit,
     onStartAddSubLabel: (parentId: Int) -> Unit,
     onStartEdit: (LabelWithColor) -> Unit,
-    onConfirmEdit: (Label, Color) -> Unit,
+    onConfirmEdit: (Label, LabelColor) -> Unit,
     onCancelEdit: () -> Unit,
     onReorderFinished: (List<LabelWithColor>) -> Unit,
     onDeleteClick: (LabelWithColor) -> Unit,
@@ -105,6 +107,7 @@ fun LabelsContent(
     LabelsList(
         state = LabelsListState(
             list = list,
+            colors = colors,
             parentIdsWithSubLabels = parentIdsWithSubLabels,
             activeLabelId = activeLabelId,
             isAdding = isAdding,

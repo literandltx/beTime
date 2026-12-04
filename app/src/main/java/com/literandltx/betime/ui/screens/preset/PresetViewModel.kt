@@ -1,15 +1,15 @@
 package com.literandltx.betime.ui.screens.preset
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.literandltx.betime.data.model.ActivePreset
 import com.literandltx.betime.data.model.ActivePresetWithDetails
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.repository.ActivePresetRepository
+import com.literandltx.betime.data.repository.LabelColorsRepository
 import com.literandltx.betime.data.repository.LabelsRepository
 import com.literandltx.betime.data.repository.TimerOptionsRepository
 import com.literandltx.betime.util.STOP_TIMEOUT_MILLIS
@@ -21,23 +21,27 @@ import kotlinx.coroutines.launch
 
 data class PresetUiState(
     val labelList: List<LabelWithColor> = emptyList(),
+    val colorList: List<LabelColor> = emptyList(),
     val timerOptions: List<TimerOption> = emptyList(),
     val activePreset: ActivePresetWithDetails? = null
 )
 
 class PresetViewModel(
     private val labelsRepository: LabelsRepository,
+    val labelColorsRepository: LabelColorsRepository,
     private val timerOptionsRepository: TimerOptionsRepository,
     private val activePresetRepository: ActivePresetRepository
 ) : ViewModel() {
 
     val presetUiState: StateFlow<PresetUiState> = combine(
         labelsRepository.getAllLabelsWithColorStream(),
+        labelColorsRepository.getAllColorsStream(),
         timerOptionsRepository.getAllTimerOption(),
         activePresetRepository.observeActivePresetWithDetails()
-    ) { labels, options, activePreset ->
+    ) { labels, colors, options, activePreset ->
         PresetUiState(
             labelList = labels,
+            colorList = colors,
             timerOptions = options,
             activePreset = activePreset
         )
@@ -47,7 +51,7 @@ class PresetViewModel(
         initialValue = PresetUiState()
     )
 
-    fun insert(label: Label, color: Color) {
+    fun insert(label: Label, color: LabelColor) {
         viewModelScope.launch {
             val siblingCount = presetUiState.value.labelList.count { it.label.parentId == label.parentId }
             val colorId = resolveColorId(color)
@@ -66,7 +70,7 @@ class PresetViewModel(
         }
     }
 
-    fun update(label: Label, color: Color) {
+    fun update(label: Label, color: LabelColor) {
         viewModelScope.launch {
             val colorId = resolveColorId(color)
             labelsRepository.updateLabel(label.copy(colorId = colorId))
@@ -120,10 +124,10 @@ class PresetViewModel(
         }
     }
 
-    private fun resolveColorId(color: Color): Int {
-        val targetArgb = color.toArgb()
+    private fun resolveColorId(color: LabelColor): Int {
+        val targetArgb = color.colorArgb
         return presetUiState.value.labelList
-            .firstOrNull { it.color?.colorArgb == targetArgb }
+            .firstOrNull { it.color.colorArgb == targetArgb }
             ?.color
             ?.id
             ?: 1
