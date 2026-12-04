@@ -75,6 +75,7 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
+import com.literandltx.betime.util.preview.sampleColors
 import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.min
@@ -328,7 +329,7 @@ private fun SavedColorsSection(
                     .padding(vertical = 8.dp),
                 maxItemsInEachRow = 8,
                 horizontalArrangement = Arrangement.spacedBy(
-                    4.dp,
+                    8.dp,
                     Alignment.CenterHorizontally
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -338,11 +339,11 @@ private fun SavedColorsSection(
 
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(32.dp)
                             .clip(CircleShape)
                             .background(Color(color.colorArgb))
                             .border(
-                                width = if (isSelected) 3.dp else 1.dp,
+                                width = if (isSelected) 1.dp else 0.5.dp,
                                 color = if (isSelected) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -589,16 +590,7 @@ private fun ColorPickerContentPreview(
             color = MaterialTheme.colorScheme.background
         ) {
             ColorPickerContent(
-                colors = listOf(
-                    LabelColor(id = 1, colorArgb = 0xFF3478F6.toInt(), orderIndex = 0),
-                    LabelColor(id = 2, colorArgb = 0xFFF34F59.toInt(), orderIndex = 1),
-                    LabelColor(id = 3, colorArgb = 0xFF4CAF50.toInt(), orderIndex = 2),
-                    LabelColor(id = 4, colorArgb = 0xFFFFB900.toInt(), orderIndex = 3),
-                    LabelColor(id = 5, colorArgb = 0xFFAB47BC.toInt(), orderIndex = 4),
-                    LabelColor(id = 6, colorArgb = 0xFFFF7043.toInt(), orderIndex = 5),
-                    LabelColor(id = 7, colorArgb = 0xFF26A69A.toInt(), orderIndex = 6),
-                    LabelColor(id = 8, colorArgb = 0xFFEC407A.toInt(), orderIndex = 7)
-                ),
+                colors = sampleColors,
                 onBackClick = {},
                 onAddColor = {},
                 onDeleteColor = {}

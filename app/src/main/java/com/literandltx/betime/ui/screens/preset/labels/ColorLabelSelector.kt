@@ -5,11 +5,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -33,8 +33,8 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleColors
-import com.literandltx.betime.util.preview.sampleLabels
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LabelSelector(
     colors: List<LabelColor>,
@@ -42,23 +42,23 @@ fun LabelSelector(
     onColorSelected: (LabelColor) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyRow(
-        modifier = modifier,
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        maxItemsInEachRow = 8,
         horizontalArrangement = Arrangement.spacedBy(
             space = 8.dp,
             alignment = Alignment.CenterHorizontally
         ),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(
-            items = colors,
-            key = { it.id }
-        ) { color ->
+        colors.forEach { color ->
             val isSelected = color.id == selectedColor?.id
 
             Box(
                 modifier = Modifier
-                    .size(26.dp)
+                    .size(24.dp)
                     .clip(CircleShape)
                     .background(Color(color.colorArgb))
                     .border(

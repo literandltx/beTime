@@ -159,7 +159,7 @@ fun EditorLabelCard(
                 onColorSelected = { selectedColor = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp, start = 32.dp, end = 32.dp)
+                    .padding(top = 2.dp, start = 16.dp, end = 16.dp)
             )
         }
     }

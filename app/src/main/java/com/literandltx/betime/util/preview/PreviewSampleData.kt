@@ -8,10 +8,15 @@ import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
 
 val sampleColors = listOf(
-    LabelColor(id = 1, colorArgb = 0xFF6200EE.toInt(), orderIndex = 0),
-    LabelColor(id = 2, colorArgb = 0xFF03DAC6.toInt(), orderIndex = 1),
-    LabelColor(id = 3, colorArgb = 0xFFFF5252.toInt(), orderIndex = 2),
-    LabelColor(id = 4, colorArgb = 0xFF4CAF50.toInt(), orderIndex = 3)
+    LabelColor(id = 1, colorArgb = 0xFF3478F6.toInt(), orderIndex = 0),
+    LabelColor(id = 2, colorArgb = 0xFFF34F59.toInt(), orderIndex = 1),
+    LabelColor(id = 3, colorArgb = 0xFF4CAF50.toInt(), orderIndex = 2),
+    LabelColor(id = 4, colorArgb = 0xFFFFB900.toInt(), orderIndex = 3),
+    LabelColor(id = 5, colorArgb = 0xFFAB47BC.toInt(), orderIndex = 4),
+    LabelColor(id = 6, colorArgb = 0xFFFF7043.toInt(), orderIndex = 5),
+    LabelColor(id = 7, colorArgb = 0xFF26A69A.toInt(), orderIndex = 6),
+    LabelColor(id = 8, colorArgb = 0xFFEC407A.toInt(), orderIndex = 7),
+    LabelColor(id = 8, colorArgb = 0xAFEC40AA.toInt(), orderIndex = 8)
 )
 
 val sampleLabels = listOf(
