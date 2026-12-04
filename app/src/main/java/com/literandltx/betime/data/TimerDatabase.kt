@@ -96,26 +96,33 @@ abstract class TimerDatabase : RoomDatabase() {
             timerOptionDao: TimerOptionDao,
             activePresetDao: ActivePresetDao
         ) {
-            val greenArgb = Color(0xFF4CAF50).toArgb()
-            val amberArgb = Color(0xFFFFB300).toArgb()
-            val coralArgb = Color(0xFFFF7043).toArgb()
-
             val defaultColors = listOf(
-                LabelColor(colorArgb = greenArgb, orderIndex = 0),
-                LabelColor(colorArgb = amberArgb, orderIndex = 1),
-                LabelColor(colorArgb = coralArgb, orderIndex = 2)
+                "blue" to Color(0xFF2979FF),
+                "red" to Color(0xFFFF5252),
+                "green" to Color(0xFF4CAF50),
+                "amber" to Color(0xFFFFB300),
+                "purple" to Color(0xFFAB47BC),
+                "coral" to Color(0xFFFF7043),
+                "teal" to Color(0xFF26A69A),
+                "pink" to Color(0xFFEC407A)
             )
-            defaultColors.forEach { labelColorDao.insert(it) }
+
+            defaultColors.forEachIndexed { index, (_, color) ->
+                labelColorDao.insert(
+                    LabelColor(
+                        colorArgb = color.toArgb(),
+                        orderIndex = index
+                    )
+                )
+            }
 
             val insertedColors = labelColorDao.getAllColorsOnce()
-            val greenId = insertedColors.first { it.colorArgb == greenArgb }.id
-            val amberId = insertedColors.first { it.colorArgb == amberArgb }.id
-            val coralId = insertedColors.first { it.colorArgb == coralArgb }.id
+            val colorIds = insertedColors.associate { it.colorArgb to it.id }
 
             val defaultLabels = listOf(
-                Label(name = "Work", colorId = greenId, orderIndex = 0),
-                Label(name = "Rest", colorId = amberId, orderIndex = 1),
-                Label(name = "Study", colorId = coralId, orderIndex = 2)
+                Label(name = "Work", colorId = colorIds.getValue(Color(0xFF4CAF50).toArgb()), orderIndex = 0),
+                Label(name = "Rest", colorId = colorIds.getValue(Color(0xFFFFB300).toArgb()), orderIndex = 1),
+                Label(name = "Study", colorId = colorIds.getValue(Color(0xFFFF7043).toArgb()), orderIndex = 2)
             )
             defaultLabels.forEach { labelDao.insert(it) }
 

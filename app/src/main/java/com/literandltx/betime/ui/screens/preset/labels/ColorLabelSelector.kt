@@ -35,17 +35,6 @@ import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleColors
 import com.literandltx.betime.util.preview.sampleLabels
 
-val PRESET_LABEL_COLORS = listOf(
-    Color(0xFF2979FF),
-    Color(0xFFFF5252),
-    Color(0xFF4CAF50),
-    Color(0xFFFFB300),
-    Color(0xFFAB47BC),
-    Color(0xFFFF7043),
-    Color(0xFF26A69A),
-    Color(0xFFEC407A),
-)
-
 @Composable
 fun LabelSelector(
     colors: List<LabelColor>,
@@ -55,7 +44,10 @@ fun LabelSelector(
 ) {
     LazyRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(
+            space = 8.dp,
+            alignment = Alignment.CenterHorizontally
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(
