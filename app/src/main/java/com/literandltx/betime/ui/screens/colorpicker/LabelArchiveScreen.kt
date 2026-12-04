@@ -10,6 +10,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -35,6 +38,7 @@ import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
+import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleColors
 import java.util.Locale
@@ -48,9 +52,26 @@ fun ColorPickerScreen(
     )
 ) {
     val uiState by viewModel.colorPickerUiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val errorColorInUseMessage = stringResource(R.string.error_color_in_use)
+
+    LaunchedEffect(viewModel.events) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is ColorPickerEvent.ShowSnackbar -> {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(
+                        message = errorColorInUseMessage,
+                        actionLabel = event.actionLabel
+                    )
+                }
+            }
+        }
+    }
 
     ColorPickerContent(
         colors = uiState.labelColorList,
+        snackbarHostState = snackbarHostState,
         onBackClick = onBackClick,
         onAddColor = viewModel::insert,
         onDeleteColor = viewModel::delete,
@@ -62,6 +83,7 @@ fun ColorPickerScreen(
 @Composable
 fun ColorPickerContent(
     colors: List<LabelColor>,
+    snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onAddColor: (LabelColor) -> Unit,
     onDeleteColor: (LabelColor) -> Unit,
@@ -105,6 +127,11 @@ fun ColorPickerContent(
 
     Scaffold(
         modifier = modifier,
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { data ->
+                AppSnackbar(snackbarData = data)
+            }
+        },
         topBar = {
             ColorPickerHeader(
                 selectedColor = selectedColor,
@@ -185,7 +212,8 @@ private fun ColorPickerContentPreview(
                 colors = sampleColors,
                 onBackClick = {},
                 onAddColor = {},
-                onDeleteColor = {}
+                onDeleteColor = {},
+                snackbarHostState = SnackbarHostState()
             )
         }
     }

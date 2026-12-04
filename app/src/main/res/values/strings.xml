@@ -42,6 +42,7 @@
     <string name="noItemsMessage">No items available</string>
     <string name="recordDeletedMessage">Record deleted</string>
     <string name="labelDeletedMessage">Label deleted</string>
+    <string name="error_color_in_use">Cannot delete color because it is currently used by a label</string>
     <string name="noDateTime">No date / time</string>
 
     <string name="notificationsTitle">Notifications</string>
