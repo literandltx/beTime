@@ -54,6 +54,7 @@ import com.literandltx.betime.ui.shared.HourglassIcon
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.TimerConstants
 import com.literandltx.betime.util.formatTime
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -82,7 +83,7 @@ fun CountdownTimer(
     onSwipeBottom: () -> Unit = {},
     onMenuVisibilityChanged: (Boolean) -> Unit = {}
 ) {
-    val scaleAnim = remember { Animatable(1f) }
+    val scaleController = rememberTimerScaleController()
     val coroutineScope = rememberCoroutineScope()
 
     val currentIsStartIconEnabled by rememberUpdatedState(isStartIconEnabled)
@@ -156,6 +157,24 @@ fun CountdownTimer(
 
     LaunchedEffect(isMenuVisible) {
         onMenuVisibilityChanged(isMenuVisible)
+    }
+
+    fun triggerStartIndicator() {
+        if (currentIsStartIconEnabled) {
+            showStartIcon = true
+            coroutineScope.launch {
+                timerStartIndicatorIconAlpha.snapTo(1f)
+                delay(TimerConstants.TIMER_ICON_VISIBLE_DURATION_MS.milliseconds)
+                timerStartIndicatorIconAlpha.animateTo(
+                    targetValue = 0f,
+                    animationSpec = tween(
+                        durationMillis = TimerConstants.TIMER_ICON_FADE_OUT_DURATION_MS,
+                        easing = LinearEasing
+                    )
+                )
+                showStartIcon = false
+            }
+        }
     }
 
     BoxWithConstraints(
@@ -267,22 +286,7 @@ fun CountdownTimer(
                                     val dy = currentPosition.y - downPosition.y
 
                                     if (isSwipeBottomEnabled && dy > swipeDownThreshold && dy > abs(dx)) {
-                                        coroutineScope.launch {
-                                            scaleAnim.animateTo(
-                                                targetValue = TimerConstants.DOUBLE_CLICK_SCALE_TARGET,
-                                                animationSpec = tween(
-                                                    durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_IN_DURATION_MS,
-                                                    easing = FastOutLinearInEasing
-                                                )
-                                            )
-                                            scaleAnim.animateTo(
-                                                targetValue = 1f,
-                                                animationSpec = tween(
-                                                    durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_OUT_DURATION_MS,
-                                                    easing = LinearEasing
-                                                )
-                                            )
-                                        }
+                                        scaleController.animateSecondaryAction()
                                         onSwipeBottom()
                                         lastTapTime = 0L
                                     }
@@ -290,50 +294,13 @@ fun CountdownTimer(
                                 }
 
                                 if (!isDoubleClickEnabled) {
-                                    coroutineScope.launch {
-                                        scaleAnim.animateTo(
-                                            targetValue = TimerConstants.CLICK_SCALE_IN_TARGET,
-                                            animationSpec = tween(
-                                                durationMillis = TimerConstants.CLICK_SCALE_ANIMATION_IN_DURATION_MS,
-                                                easing = FastOutLinearInEasing
-                                            )
-                                        )
-                                        scaleAnim.animateTo(
-                                            targetValue = 1f,
-                                            animationSpec = tween(
-                                                durationMillis = TimerConstants.CLICK_SCALE_ANIMATION_OUT_DURATION_MS,
-                                                easing = LinearEasing
-                                            )
-                                        )
-                                    }
-
-                                    if (currentIsStartIconEnabled) {
-                                        showStartIcon = true
-                                        coroutineScope.launch {
-                                            timerStartIndicatorIconAlpha.snapTo(1f)
-                                            delay(TimerConstants.TIMER_ICON_VISIBLE_DURATION_MS.milliseconds)
-                                            timerStartIndicatorIconAlpha.animateTo(
-                                                targetValue = 0f,
-                                                animationSpec = tween(durationMillis = TimerConstants.TIMER_ICON_FADE_OUT_DURATION_MS, easing = LinearEasing)
-                                            )
-                                            showStartIcon = false
-                                        }
-                                    }
-
+                                    scaleController.animateClick()
+                                    triggerStartIndicator()
                                     onPauseToggle()
                                 } else {
                                     val now = System.currentTimeMillis()
                                     if (now - lastTapTime < TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
-                                        coroutineScope.launch {
-                                            scaleAnim.animateTo(
-                                                targetValue = TimerConstants.DOUBLE_CLICK_SCALE_TARGET,
-                                                animationSpec = tween(durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_IN_DURATION_MS, easing = FastOutLinearInEasing)
-                                            )
-                                            scaleAnim.animateTo(
-                                                targetValue = 1f,
-                                                animationSpec = tween(durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_OUT_DURATION_MS, easing = LinearEasing)
-                                            )
-                                        }
+                                        scaleController.animateSecondaryAction()
                                         onReset()
                                         lastTapTime = 0L
                                     } else {
@@ -342,16 +309,7 @@ fun CountdownTimer(
                                             awaitFirstDown(false)
                                         }
                                         if (secondDown != null) {
-                                            coroutineScope.launch {
-                                                scaleAnim.animateTo(
-                                                    targetValue = TimerConstants.DOUBLE_CLICK_SCALE_TARGET,
-                                                    animationSpec = tween(durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_IN_DURATION_MS, easing = FastOutLinearInEasing)
-                                                )
-                                                scaleAnim.animateTo(
-                                                    targetValue = 1f,
-                                                    animationSpec = tween(durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_OUT_DURATION_MS, easing = LinearEasing)
-                                                )
-                                            }
+                                            scaleController.animateSecondaryAction()
                                             onSwipeRight()
                                             lastTapTime = 0L
                                             try {
@@ -364,36 +322,8 @@ fun CountdownTimer(
                                             } catch (_: Exception) {
                                             }
                                         } else {
-                                            coroutineScope.launch {
-                                                scaleAnim.animateTo(
-                                                    targetValue = TimerConstants.CLICK_SCALE_IN_TARGET,
-                                                    animationSpec = tween(
-                                                        durationMillis = TimerConstants.CLICK_SCALE_ANIMATION_IN_DURATION_MS,
-                                                        easing = FastOutLinearInEasing
-                                                    )
-                                                )
-                                                scaleAnim.animateTo(
-                                                    targetValue = 1f,
-                                                    animationSpec = tween(
-                                                        durationMillis = TimerConstants.CLICK_SCALE_ANIMATION_OUT_DURATION_MS,
-                                                        easing = LinearEasing
-                                                    )
-                                                )
-                                            }
-
-                                            if (currentIsStartIconEnabled) {
-                                                showStartIcon = true
-                                                coroutineScope.launch {
-                                                    timerStartIndicatorIconAlpha.snapTo(1f)
-                                                    delay(TimerConstants.TIMER_ICON_VISIBLE_DURATION_MS.milliseconds)
-                                                    timerStartIndicatorIconAlpha.animateTo(
-                                                        targetValue = 0f,
-                                                        animationSpec = tween(durationMillis = TimerConstants.TIMER_ICON_FADE_OUT_DURATION_MS, easing = LinearEasing)
-                                                    )
-                                                    showStartIcon = false
-                                                }
-                                            }
-
+                                            scaleController.animateClick()
+                                            triggerStartIndicator()
                                             onPauseToggle()
                                         }
                                     }
@@ -415,7 +345,7 @@ fun CountdownTimer(
 
             TimerDisplay(
                 timeLeft = timeLeft,
-                scale = scaleAnim.value,
+                scale = scaleController.scale,
                 isRunning = isRunning,
                 isNotActive = timeLeft == totalTimeSeconds || timeLeft <= 0,
                 isHintsEnabled = isHintsEnabled,
@@ -589,6 +519,66 @@ internal fun TimerStartIndicator(
                 modifier = Modifier
                     .offset(y = (-60).dp)
                     .alpha(alpha)
+            )
+        }
+    }
+}
+
+@Composable
+private fun rememberTimerScaleController(): TimerScaleController {
+    val scaleAnim = remember { Animatable(1f) }
+    val coroutineScope = rememberCoroutineScope()
+
+    return remember(coroutineScope) {
+        TimerScaleController(
+            scaleAnim = scaleAnim,
+            coroutineScope = coroutineScope
+        )
+    }
+}
+
+private class TimerScaleController(
+    private val scaleAnim: Animatable<Float, *>,
+    private val coroutineScope: kotlinx.coroutines.CoroutineScope
+) {
+    val scale: Float
+        get() = scaleAnim.value
+
+    fun animateClick() {
+        animateScale(
+            targetValue = TimerConstants.CLICK_SCALE_IN_TARGET,
+            inDurationMs = TimerConstants.CLICK_SCALE_ANIMATION_IN_DURATION_MS,
+            outDurationMs = TimerConstants.CLICK_SCALE_ANIMATION_OUT_DURATION_MS
+        )
+    }
+
+    fun animateSecondaryAction() {
+        animateScale(
+            targetValue = TimerConstants.DOUBLE_CLICK_SCALE_TARGET,
+            inDurationMs = TimerConstants.DOUBLE_CLICK_SCALE_IN_DURATION_MS,
+            outDurationMs = TimerConstants.DOUBLE_CLICK_SCALE_OUT_DURATION_MS
+        )
+    }
+
+    private fun animateScale(
+        targetValue: Float,
+        inDurationMs: Int,
+        outDurationMs: Int
+    ) {
+        coroutineScope.launch {
+            scaleAnim.animateTo(
+                targetValue = targetValue,
+                animationSpec = tween(
+                    durationMillis = inDurationMs,
+                    easing = FastOutLinearInEasing
+                )
+            )
+            scaleAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = outDurationMs,
+                    easing = LinearEasing
+                )
             )
         }
     }
