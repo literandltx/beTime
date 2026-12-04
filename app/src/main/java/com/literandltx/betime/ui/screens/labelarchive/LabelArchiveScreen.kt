@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.AppViewModelProvider
 
 @Composable
@@ -33,7 +34,7 @@ fun LabelArchiveScreen(
 
 @Composable
 private fun LabelArchiveContent(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     onBackClick: () -> Unit,
     onUnarchiveLabel: (Label) -> Unit,
     modifier: Modifier = Modifier

@@ -27,14 +27,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.shared.LabelIcon
 import com.literandltx.betime.util.formatDetailedTime
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatsList(
-    stats: Map<Label?, Int>,
+    stats: Map<LabelWithColor?, Int>,
     modifier: Modifier = Modifier,
     initialShowPercentage: Boolean = false
 ) {
@@ -53,9 +53,9 @@ fun StatsList(
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        sortedStats.forEach { (label, time) ->
+        sortedStats.forEach { (labelWithColor, time) ->
             StatsListItem(
-                label = label,
+                labelWithColor = labelWithColor,
                 time = time,
                 showPercentage = showPercentage,
                 totalTimeAll = totalTimeAll
@@ -66,7 +66,7 @@ fun StatsList(
 
 @Composable
 fun StatsListItem(
-    label: Label?,
+    labelWithColor: LabelWithColor?,
     time: Int,
     showPercentage: Boolean,
     totalTimeAll: Int,
@@ -76,7 +76,7 @@ fun StatsListItem(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.padding(vertical = 2.dp)
     ) {
-        if (label?.parentId != null) {
+        if (labelWithColor?.label?.parentId != null) {
             Icon(
                 imageVector = Icons.Outlined.SubdirectoryArrowRight,
                 contentDescription = null,
@@ -87,11 +87,11 @@ fun StatsListItem(
             )
         }
 
-        LabelIcon(tint = label?.composeColor)
+        LabelIcon(tint = labelWithColor?.color?.composeColor)
 
         Spacer(modifier = Modifier.width(6.dp))
 
-        val labelName = label?.name ?: stringResource(R.string.noLabelMessage)
+        val labelName = labelWithColor?.label?.name ?: stringResource(R.string.noLabelMessage)
         val displayValue = if (showPercentage && totalTimeAll > 0) {
             val percentage = (time.toFloat() / totalTimeAll) * 100
             if (percentage in 0.0..<0.1) {

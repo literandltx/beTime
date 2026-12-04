@@ -2,6 +2,7 @@ package com.literandltx.betime.data.repository.impl
 
 import com.literandltx.betime.data.dao.LabelDao
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.repository.LabelsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
@@ -12,11 +13,15 @@ class OfflineLabelsRepository(
 
     override fun getAllLabelsStream(): Flow<List<Label>> = labelDao.getAllLabels()
 
+    override fun getAllLabelsWithColorStream(): Flow<List<LabelWithColor>> = labelDao.getAllLabelsWithColor()
+
     override fun getRootLabelsStream(): Flow<List<Label>> = labelDao.getRootLabels()
 
     override fun getSubLabelsStream(parentId: Int): Flow<List<Label>> = labelDao.getSubLabels(parentId)
 
     override fun getLabelStream(id: Int): Flow<Label?> = labelDao.getLabel(id)
+
+    override fun getLabelWithColorStream(id: Int): Flow<LabelWithColor?> = labelDao.getLabelWithColor(id)
 
     override suspend fun insertLabel(label: Label) {
         validateHierarchy(label)

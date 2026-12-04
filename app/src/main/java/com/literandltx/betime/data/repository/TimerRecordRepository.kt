@@ -1,7 +1,7 @@
 package com.literandltx.betime.data.repository
 
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import kotlinx.coroutines.flow.Flow
 
 interface TimerRecordRepository {
@@ -14,6 +14,6 @@ interface TimerRecordRepository {
 
     suspend fun delete(record: TimerRecord)
 
-    fun getAllTimerRecords(): Flow<List<TimerRecordDetails>>
+    fun getAllTimerRecords(): Flow<List<TimerRecordWithLabel>>
 
 }

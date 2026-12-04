@@ -2,7 +2,7 @@ package com.literandltx.betime.data.repository.impl
 
 import com.literandltx.betime.data.dao.TimerRecordDao
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.repository.TimerRecordRepository
 import kotlinx.coroutines.flow.Flow
 
@@ -26,7 +26,7 @@ class OfflineTimerRecordRepository(
         timerRecordDao.delete(record)
     }
 
-    override fun getAllTimerRecords(): Flow<List<TimerRecordDetails>> {
+    override fun getAllTimerRecords(): Flow<List<TimerRecordWithLabel>> {
         return timerRecordDao.getAllTimerRecordDetails()
     }
 

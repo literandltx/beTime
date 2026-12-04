@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 
 @Composable
 fun AppIconButton(
@@ -98,6 +100,20 @@ fun ArchiveIconButton(
 ) {
     AppIconButton(
         imageVector = Icons.Outlined.Archive,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        onClick = onClick
+    )
+}
+
+@Composable
+fun ColorPickerIconButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+    contentDescription: String? = null
+) {
+    AppIconButton(
+        imageVector = Icons.Outlined.Palette,
         contentDescription = contentDescription,
         modifier = modifier,
         onClick = onClick
@@ -210,9 +226,9 @@ fun TimerIconButton(
 
 @Composable
 fun LabelIconButton(
+    onClick: () -> Unit,
+    label: LabelWithColor?,
     modifier: Modifier = Modifier,
-    label: Label? = null,
-    onClick: () -> Unit = {},
     contentDescription: String? = null
 ) {
     IconButton(
@@ -220,7 +236,7 @@ fun LabelIconButton(
         modifier = modifier.size(dimensionResource(R.dimen.button_size_standard))
     ) {
         LabelIcon(
-            tint = label?.composeColor,
+            tint = label?.color?.composeColor,
             contentDescription = contentDescription
         )
     }
@@ -228,9 +244,9 @@ fun LabelIconButton(
 
 @Composable
 fun LabelIconTextButton(
-    label: Label?,
+    onClick: () -> Unit,
+    label: LabelWithColor?,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {},
     contentDescription: String? = null
 ) {
     Button(
@@ -242,12 +258,12 @@ fun LabelIconTextButton(
         )
     ) {
         LabelIcon(
-            tint = label?.composeColor,
+            tint = label?.color?.composeColor,
             contentDescription = contentDescription
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = label?.name ?: stringResource(R.string.noLabelMessage)
+            text = label?.label?.name ?: stringResource(R.string.noLabelMessage)
         )
     }
 }

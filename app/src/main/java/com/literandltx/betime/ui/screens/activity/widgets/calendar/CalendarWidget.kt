@@ -2,7 +2,6 @@ package com.literandltx.betime.ui.screens.activity.widgets.calendar
 
 import android.content.Context
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,9 +40,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
-import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
@@ -51,6 +47,8 @@ import com.literandltx.betime.ui.screens.activity.buildActivityIndex
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.DEFAULT_PADDING_CHAR
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
@@ -372,12 +370,14 @@ private fun buildWeekColumnsFromIndex(
 
             if (visibleDuration <= 0f) return@mapNotNull null
 
+            val labelWithColor = rec.label
+
             TimelineBlock(
                 id = rec.id.toString(),
                 topFraction = (visibleStart - config.startHour) / config.totalHours,
                 heightFraction = visibleDuration / config.totalHours,
-                color = rec.label?.composeColor ?: config.fallbackBlockColor,
-                labelName = rec.label?.name ?: noLabelText
+                color = labelWithColor?.color?.composeColor ?: config.fallbackBlockColor,
+                labelName = labelWithColor?.label?.name ?: noLabelText
             )
         }
 
@@ -409,21 +409,7 @@ private fun startOfWeekDate(date: LocalDate, firstDayOfWeek: Int): LocalDate {
 fun CalendarWidgetPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
-    val workLabel = Label(id = 1, name = "Work", colorArgb = 0xFF4285F4.toInt(), orderIndex = 0)
-    val studyLabel = Label(id = 2, name = "Study", colorArgb = 0xFF34A853.toInt(), orderIndex = 1)
     val config = CalendarWidgetConfig()
-    val nowMillis = System.currentTimeMillis()
-
-    val sampleRecords = listOf(
-        TimerRecordDetails(
-            record = TimerRecord(id = 1, value = 7200, startTimestamp = nowMillis, labelId = 1),
-            label = workLabel
-        ),
-        TimerRecordDetails(
-            record = TimerRecord(id = 2, value = 5400, startTimestamp = nowMillis - 3_600_000L, labelId = 2),
-            label = studyLabel
-        )
-    )
 
     TimerTheme(themeMode = themeMode) {
         Surface(
@@ -433,8 +419,8 @@ fun CalendarWidgetPreview(
             Box(modifier = Modifier.padding(16.dp)) {
                 CalendarWidget(
                     index = buildActivityIndex(
-                        records = sampleRecords,
-                        labels = listOf(workLabel, studyLabel),
+                        records = sampleTimerRecordsWithLabel(),
+                        labels = sampleLabelsWithColor,
                         zoneId = ZoneId.systemDefault()
                     ),
                     height = 320.dp,

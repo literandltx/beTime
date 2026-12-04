@@ -33,16 +33,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
-import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
@@ -52,6 +49,8 @@ import com.literandltx.betime.ui.screens.activity.shared.ThreeOptionTimeSelector
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -68,7 +67,7 @@ data class ChartBucket(val label: String, val minutes: Int)
 
 @Composable
 fun HistogramWidget(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     height: Dp,
     modifier: Modifier = Modifier,
     index: ActivityDataIndex = ActivityDataIndex(),
@@ -103,7 +102,7 @@ fun HistogramWidget(
         } else {
             labels.asSequence()
                 .filter { !selectedLabels.contains(it) }
-                .map { it.id }
+                .map { it.label.id }
                 .toSet()
         }
     }
@@ -220,9 +219,9 @@ private fun LineChartModals(
     onTimeSpanSelected: (TimeSpan) -> Unit,
     showLabelSelectorModal: Boolean,
     onDismissLabelSelector: () -> Unit,
-    labels: List<Label>,
-    selectedLabels: Set<Label>,
-    onLabelsChanged: (Set<Label>) -> Unit
+    labels: List<LabelWithColor>,
+    selectedLabels: Set<LabelWithColor>,
+    onLabelsChanged: (Set<LabelWithColor>) -> Unit
 ) {
     ThreeOptionTimeSelectorModal(
         isOpen = showTimeSelectorModal,
@@ -605,29 +604,6 @@ private fun niceMax(value: Float): Float {
 fun HistogramWidgetPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
-    val sampleLabels = listOf(
-        Label(id = 1, name = "Work", colorArgb = 0xFFFF5252.toInt(), orderIndex = 0),
-        Label(id = 2, name = "Study", colorArgb = 0xFF4CAF50.toInt(), orderIndex = 1),
-        Label(id = 3, name = "Exercise", colorArgb = 0xFF2196F3.toInt(), orderIndex = 2)
-    )
-
-    val nowMillis = System.currentTimeMillis()
-    val sampleRecords = listOf(
-        TimerRecordDetails(
-            record = TimerRecord(id = 1, labelId = 1, startTimestamp = nowMillis, value = 5400),
-            label = sampleLabels[0]
-        ),
-        TimerRecordDetails(
-            record = TimerRecord(
-                id = 2,
-                labelId = 2,
-                startTimestamp = nowMillis - 86_400_000L,
-                value = 3600
-            ),
-            label = sampleLabels[1]
-        )
-    )
-
     TimerTheme(themeMode = themeMode) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -636,11 +612,11 @@ fun HistogramWidgetPreview(
             Box(modifier = Modifier.padding(16.dp)) {
                 HistogramWidget(
                     index = buildActivityIndex(
-                        records = sampleRecords,
-                        labels = sampleLabels,
+                        records = sampleTimerRecordsWithLabel(),
+                        labels = sampleLabelsWithColor,
                         zoneId = ZoneId.systemDefault()
                     ),
-                    labels = sampleLabels,
+                    labels = sampleLabelsWithColor,
                     height = 320.dp,
                     showComparison = true
                 )

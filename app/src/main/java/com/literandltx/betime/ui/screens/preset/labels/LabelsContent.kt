@@ -11,49 +11,54 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Composable
 fun LabelsContent(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
+    colors: List<LabelColor>,
     activeLabelId: Int?,
     isAdding: Boolean,
     addingParentId: Int?,
     editingLabelId: Int?,
-    onConfirmAdd: (name: String, color: Color, parentId: Int?) -> Unit,
+    onConfirmAdd: (name: String, color: LabelColor, parentId: Int?) -> Unit,
     onCancelAdd: () -> Unit,
     onStartAddSubLabel: (parentId: Int) -> Unit,
-    onStartEdit: (Label) -> Unit,
-    onConfirmEdit: (Label) -> Unit,
+    onStartEdit: (LabelWithColor) -> Unit,
+    onConfirmEdit: (Label, LabelColor) -> Unit,
     onCancelEdit: () -> Unit,
-    onReorderFinished: (List<Label>) -> Unit,
-    onDeleteClick: (Label) -> Unit,
-    onArchiveClick: (Label) -> Unit,
-    onToggleClick: (Label) -> Unit,
+    onReorderFinished: (List<LabelWithColor>) -> Unit,
+    onDeleteClick: (LabelWithColor) -> Unit,
+    onArchiveClick: (LabelWithColor) -> Unit,
+    onToggleClick: (LabelWithColor) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var collapsedParentIds by remember { mutableStateOf(setOf<Int>()) }
 
     val activeLabels = remember(labels) {
-        labels.filterNot { it.isArchived }
+        labels.filterNot { it.label.isArchived }
     }
 
     val parentIdsWithSubLabels = remember(activeLabels) {
-        activeLabels.mapNotNull { it.parentId }.toSet()
+        activeLabels.mapNotNull { it.label.parentId }.toSet()
     }
 
     val orderedHierarchy = remember(activeLabels, collapsedParentIds) {
-        val roots = activeLabels.filter { it.parentId == null }.sortedBy { it.orderIndex }
+        val roots = activeLabels
+            .filter { it.label.parentId == null }
+            .sortedBy { it.label.orderIndex }
         val subsByParent = activeLabels
-            .filter { it.parentId != null }
-            .sortedBy { it.orderIndex }
-            .groupBy { it.parentId }
+            .filter { it.label.parentId != null }
+            .sortedBy { it.label.orderIndex }
+            .groupBy { it.label.parentId }
 
         buildList {
             roots.forEach { root ->
                 add(root)
-                if (root.id !in collapsedParentIds) {
-                    addAll(subsByParent[root.id].orEmpty())
+                if (root.label.id !in collapsedParentIds) {
+                    addAll(subsByParent[root.label.id].orEmpty())
                 }
             }
         }
@@ -78,7 +83,7 @@ fun LabelsContent(
         if (fromIndex in list.indices && toIndex in list.indices) {
             val movingItem = list[fromIndex]
             val targetItem = list[toIndex]
-            if (movingItem.parentId == targetItem.parentId) {
+            if (movingItem.label.parentId == targetItem.label.parentId) {
                 list.add(toIndex, list.removeAt(fromIndex))
             }
         }
@@ -93,7 +98,7 @@ fun LabelsContent(
     LaunchedEffect(editingLabelId) {
         if (isAdding || editingLabelId == null) return@LaunchedEffect
 
-        val labelIndex = list.indexOfFirst { it.id == editingLabelId }
+        val labelIndex = list.indexOfFirst { it.label.id == editingLabelId }
         if (labelIndex < 0) return@LaunchedEffect
 
         lazyListState.animateScrollToItem(index = hasTopAddHeader + labelIndex)
@@ -102,6 +107,7 @@ fun LabelsContent(
     LabelsList(
         state = LabelsListState(
             list = list,
+            colors = colors,
             parentIdsWithSubLabels = parentIdsWithSubLabels,
             activeLabelId = activeLabelId,
             isAdding = isAdding,

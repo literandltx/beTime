@@ -22,13 +22,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.util.formatTime
 import kotlin.math.atan2
 
 @Composable
 fun DonutElement(
-    stats: Map<Label?, Int>,
+    stats: Map<LabelWithColor?, Int>,
     modifier: Modifier = Modifier,
     gapSizeDegrees: Float = 2f,
     strokeWidth: Dp = 12.dp
@@ -93,11 +93,11 @@ fun DonutElement(
                 val availableDegrees = 360f - totalGapDegrees
 
                 activeStats.forEach { entry ->
-                    val label = entry.key
+                    val labelWithColor = entry.key
                     val time = entry.value
 
                     val sweepAngle = (time.toFloat() / totalTime) * availableDegrees
-                    val segmentColor = label?.composeColor ?: Color.Gray
+                    val segmentColor = labelWithColor?.color?.composeColor ?: Color.Gray
 
                     drawArc(
                         color = segmentColor,

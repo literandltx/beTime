@@ -29,9 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
-import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
 import com.literandltx.betime.ui.screens.activity.IndexedRecord
 import com.literandltx.betime.ui.screens.activity.buildActivityIndex
@@ -42,6 +40,8 @@ import com.literandltx.betime.ui.screens.activity.shared.TimeSelectorModal
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -51,7 +51,7 @@ import java.time.temporal.TemporalAdjusters
 
 @Composable
 fun DonutWidget(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     height: Dp,
     modifier: Modifier = Modifier,
     index: ActivityDataIndex = ActivityDataIndex(),
@@ -76,7 +76,7 @@ fun DonutWidget(
     var customStartDate by remember { mutableLongStateOf(0L) }
     var customEndDate by remember { mutableLongStateOf(0L) }
 
-    val fullyFilteredStats: Map<Label?, Int> = remember(
+    val fullyFilteredStats: Map<LabelWithColor?, Int> = remember(
         index,
         labels,
         selectedTimeSpan,
@@ -95,21 +95,22 @@ fun DonutWidget(
         )
 
         val includeAllLabels = selectedLabels.size == labels.size
-        val map = LinkedHashMap<Label?, Int>()
+        val map = LinkedHashMap<LabelWithColor?, Int>()
         val labelsById = if (groupSubLabels) {
-            labels.associateBy { it.id } + rawMap.keys.filterNotNull().associateBy { it.id }
+            labels.associateBy { it.label.id } + rawMap.keys.filterNotNull().associateBy { it.label.id }
         } else {
             emptyMap()
         }
 
-        for ((label, duration) in rawMap) {
-            if (label != null && !includeAllLabels && !selectedLabels.contains(label)) {
+        for ((labelWithColor, duration) in rawMap) {
+            if (labelWithColor != null && !includeAllLabels && !selectedLabels.contains(labelWithColor)) {
                 continue
             }
-            val targetLabel = if (groupSubLabels && label?.parentId != null) {
-                labelsById[label.parentId] ?: label
+            val parentId = labelWithColor?.label?.parentId
+            val targetLabel = if (groupSubLabels && parentId != null) {
+                labelsById[parentId] ?: labelWithColor
             } else {
-                label
+                labelWithColor
             }
             map[targetLabel] = (map[targetLabel] ?: 0) + duration
         }
@@ -195,8 +196,8 @@ private fun computeStatsFromIndex(
     timeOffset: Int,
     customStartMillis: Long,
     customEndMillis: Long
-): Map<Label?, Int> {
-    val result = HashMap<Label?, Int>()
+): Map<LabelWithColor?, Int> {
+    val result = HashMap<LabelWithColor?, Int>()
     val today = LocalDate.now()
     val zone = ZoneId.systemDefault()
 
@@ -270,7 +271,7 @@ private fun computeStatsFromIndex(
 
 @Composable
 private fun DonutContent(
-    stats: Map<Label?, Int>,
+    stats: Map<LabelWithColor?, Int>,
     initialShowPercentage: Boolean,
     selectedTimeSpan: TimeSpan,
     timeOffset: Int,
@@ -372,42 +373,6 @@ private fun DonutContent(
 fun DonutWidgetPreview(
     @PreviewParameter(HeaderPreviewProvider::class) state: HeaderPreviewState
 ) {
-    val focusLabel = Label(
-        id = 1,
-        name = "Focus",
-        colorArgb = 0xFFFF5722.toInt(),
-        orderIndex = 0
-    )
-
-    val breakLabel = Label(
-        id = 2,
-        name = "Break",
-        colorArgb = 0xFF4CAF50.toInt(),
-        orderIndex = 1
-    )
-
-    val mockLabels = listOf(focusLabel, breakLabel)
-    val now = System.currentTimeMillis()
-
-    val mockRecords = listOf(
-        TimerRecordDetails(
-            record = TimerRecord(
-                id = 1,
-                value = 5400,
-                startTimestamp = now
-            ),
-            label = focusLabel
-        ),
-        TimerRecordDetails(
-            record = TimerRecord(
-                id = 2,
-                value = 3600,
-                startTimestamp = now
-            ),
-            label = breakLabel
-        )
-    )
-
     TimerTheme(themeMode = state.themeMode) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -415,10 +380,10 @@ fun DonutWidgetPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 DonutWidget(
-                    labels = mockLabels,
+                    labels = sampleLabelsWithColor,
                     index = buildActivityIndex(
-                        records = mockRecords,
-                        labels = mockLabels,
+                        records = sampleTimerRecordsWithLabel(),
+                        labels = sampleLabelsWithColor,
                         zoneId = ZoneId.systemDefault()
                     ),
                     initialTimeSpan = state.timeSpan,

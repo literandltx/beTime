@@ -5,11 +5,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -28,51 +28,46 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleColors
 
-val PRESET_LABEL_COLORS = listOf(
-    Color(0xFF2979FF),
-    Color(0xFFFF5252),
-    Color(0xFF4CAF50),
-    Color(0xFFFFB300),
-    Color(0xFFAB47BC),
-    Color(0xFFFF7043),
-    Color(0xFF26A69A),
-    Color(0xFFEC407A),
-)
-
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LabelSelector(
-    selectedColor: Color,
-    onColorSelected: (Color) -> Unit,
+    colors: List<LabelColor>,
+    selectedColor: LabelColor?,
+    onColorSelected: (LabelColor) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        maxItemsInEachRow = 8,
+        horizontalArrangement = Arrangement.spacedBy(
+            space = 8.dp,
+            alignment = Alignment.CenterHorizontally
+        ),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(PRESET_LABEL_COLORS) { color ->
-            val isSelected = color == selectedColor
-
-            val borderWidth = if (isSelected) 1.dp else 0.5.dp
-
-            val borderColor = if (isSelected) {
-                MaterialTheme.colorScheme.tertiary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            }
+        colors.forEach { color ->
+            val isSelected = color.id == selectedColor?.id
 
             Box(
                 modifier = Modifier
-                    .size(26.dp)
+                    .size(24.dp)
                     .clip(CircleShape)
-                    .background(color)
+                    .background(Color(color.colorArgb))
                     .border(
-                        width = borderWidth,
-                        color = borderColor,
+                        width = if (isSelected) 1.dp else 0.5.dp,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
                         shape = CircleShape
                     )
                     .clickable { onColorSelected(color) },
@@ -101,9 +96,10 @@ fun LabelSelectorPreview(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.background
         ) {
-            var selected by remember { mutableStateOf(PRESET_LABEL_COLORS.first()) }
+            var selected by remember { mutableStateOf(sampleColors.first()) }
 
             LabelSelector(
+                colors = sampleColors,
                 selectedColor = selected,
                 onColorSelected = { selected = it },
                 modifier = Modifier.padding(16.dp)

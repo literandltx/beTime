@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelArchiveOptionsMenu
@@ -46,14 +48,14 @@ import com.literandltx.betime.ui.theme.card
 
 @Composable
 fun ArchivedLabelCard(
-    label: Label,
+    label: LabelWithColor,
     isArchivedItem: Boolean,
     modifier: Modifier = Modifier,
     parentName: String? = null,
     shape: Shape = MaterialTheme.shapes.card,
     onUnarchiveLabel: () -> Unit = {}
 ) {
-    val isSubLabel = label.parentId != null
+    val isSubLabel = label.label.parentId != null
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
     Card(
@@ -122,9 +124,9 @@ fun ArchivedLabelCard(
 
             LabelIcon(
                 tint = if (isArchivedItem) {
-                    label.composeColor.copy(alpha = 0.65f)
+                    label.color.composeColor.copy(alpha = 0.65f)
                 } else {
-                    label.composeColor
+                    label.color.composeColor
                 },
                 modifier = Modifier.padding(
                     end = dimensionResource(R.dimen.padding_small)
@@ -133,7 +135,7 @@ fun ArchivedLabelCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = label.name,
+                    text = label.label.name,
                     style = if (isSubLabel) {
                         MaterialTheme.typography.bodyMedium
                     } else {
@@ -223,23 +225,35 @@ private fun ArchivedLabelCardPreview(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ArchivedLabelCard(
-                    label = Label(
-                        id = 1,
-                        name = "Work",
-                        colorArgb = 0xFF2E7D32.toInt(),
-                        orderIndex = 0,
-                        isArchived = false
+                    label = LabelWithColor(
+                        label = Label(
+                            id = 1,
+                            colorId = 1,
+                            name = "Work",
+                            orderIndex = 0,
+                            isArchived = false
+                        ),
+                        color = LabelColor(
+                            id = 1,
+                            colorArgb = 0xFF2E7D32.toInt(),
+                        )
                     ),
                     isArchivedItem = false
                 )
                 ArchivedLabelCard(
-                    label = Label(
-                        id = 2,
-                        name = "sub work",
-                        colorArgb = 0xFF1565C0.toInt(),
-                        orderIndex = 1,
-                        parentId = 1,
-                        isArchived = true
+                    label = LabelWithColor(
+                        label = Label(
+                            id = 2,
+                            colorId = 2,
+                            name = "sub work",
+                            orderIndex = 1,
+                            parentId = 1,
+                            isArchived = true
+                        ),
+                        color = LabelColor(
+                            id = 2,
+                            colorArgb = 0xFF1565C0.toInt(),
+                        )
                     ),
                     isArchivedItem = true,
                     parentName = "Work"

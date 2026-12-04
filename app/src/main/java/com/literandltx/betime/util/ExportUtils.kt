@@ -1,16 +1,25 @@
 package com.literandltx.betime.util
 
-import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerRecord
 
 object CsvExporter {
-    fun exportCsvContent(labels: List<Label>, records: List<TimerRecord>): String {
+    fun exportCsvContent(
+        labels: List<LabelWithColor>,
+        colors: List<LabelColor>,
+        records: List<TimerRecord>
+    ): String {
+        val colorsById = colors.associateBy { it.id }
         val csvRows = mutableListOf<String>()
 
         csvRows.add("--- LABELS ---")
         csvRows.add("id,name,colorArgb,orderIndex")
-        labels.forEach { l ->
-            csvRows.add("${l.id},\"${l.name}\",${l.colorArgb},${l.orderIndex}")
+        labels
+            .map { l -> l.label }
+            .forEach { l ->
+            val colorArgb = colorsById[l.colorId]?.colorArgb ?: 0
+            csvRows.add("${l.id},\"${l.name}\",${colorArgb},${l.orderIndex}")
         }
 
         csvRows.add("")

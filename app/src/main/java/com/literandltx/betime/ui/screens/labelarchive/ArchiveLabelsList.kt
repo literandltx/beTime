@@ -23,40 +23,46 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleArchiveLabelsWithColor
 
 private data class ArchiveListItem(
-    val label: Label,
+    val label: LabelWithColor,
     val isArchivedItem: Boolean,
     val parentName: String? = null
 )
 
 @Composable
 fun ArchiveLabelsList(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     onUnarchiveLabel: (Label) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val archiveItems = remember(labels) {
-        val labelsById = labels.associateBy { it.id }
-        val roots = labels.filter { it.parentId == null }.sortedBy { it.orderIndex }
+        val labelsById = labels.associateBy { it.label.id }
+        val roots = labels
+            .filter { it.label.parentId == null }
+            .sortedBy { it.label.orderIndex }
         val subsByParent = labels
-            .filter { it.parentId != null }
-            .sortedBy { it.orderIndex }
-            .groupBy { it.parentId }
+            .filter { it.label.parentId != null }
+            .sortedBy { it.label.orderIndex }
+            .groupBy { it.label.parentId }
 
         buildList {
             roots.forEach { root ->
-                val archivedSubs = subsByParent[root.id].orEmpty().filter { it.isArchived }
+                val archivedSubs = subsByParent[root.label.id]
+                    .orEmpty()
+                    .filter { it.label.isArchived }
                 val hasArchivedSubs = archivedSubs.isNotEmpty()
 
-                if (root.isArchived || hasArchivedSubs) {
+                if (root.label.isArchived || hasArchivedSubs) {
                     add(
                         ArchiveListItem(
                             label = root,
-                            isArchivedItem = root.isArchived,
+                            isArchivedItem = root.label.isArchived,
                             parentName = null
                         )
                     )
@@ -67,22 +73,22 @@ fun ArchiveLabelsList(
                         ArchiveListItem(
                             label = sub,
                             isArchivedItem = true,
-                            parentName = labelsById[sub.parentId]?.name
+                            parentName = labelsById[sub.label.parentId]?.label?.name
                         )
                     )
                 }
             }
 
-            val rootIds = roots.map { it.id }.toSet()
+            val rootIds = roots.map { it.label.id }.toSet()
             labels
-                .filter { it.isArchived && it.parentId != null && it.parentId !in rootIds }
-                .sortedBy { it.orderIndex }
+                .filter { it.label.isArchived && it.label.parentId != null && it.label.parentId !in rootIds }
+                .sortedBy { it.label.orderIndex }
                 .forEach { orphanSub ->
                     add(
                         ArchiveListItem(
                             label = orphanSub,
                             isArchivedItem = true,
-                            parentName = labelsById[orphanSub.parentId]?.name
+                            parentName = labelsById[orphanSub.label.parentId]?.label?.name
                         )
                     )
                 }
@@ -101,13 +107,13 @@ fun ArchiveLabelsList(
         } else {
             items(
                 items = archiveItems,
-                key = { item -> "${if (item.isArchivedItem) "arch" else "ctx"}_${item.label.id}" }
+                key = { item -> "${if (item.isArchivedItem) "arch" else "ctx"}_${item.label.label.id}" }
             ) { item ->
                 ArchivedLabelCard(
                     label = item.label,
                     isArchivedItem = item.isArchivedItem,
                     parentName = item.parentName,
-                    onUnarchiveLabel = { onUnarchiveLabel(item.label) }
+                    onUnarchiveLabel = { onUnarchiveLabel(item.label.label) }
                 )
             }
         }
@@ -143,38 +149,7 @@ private fun ArchiveLabelsListPreview(
             color = MaterialTheme.colorScheme.background
         ) {
             ArchiveLabelsList(
-                labels = listOf(
-                    Label(
-                        id = 1,
-                        name = "Work",
-                        colorArgb = 0xFF2E7D32.toInt(),
-                        orderIndex = 0,
-                        isArchived = false
-                    ),
-                    Label(
-                        id = 2,
-                        name = "Focus Work",
-                        colorArgb = 0xFFC62828.toInt(),
-                        orderIndex = 1,
-                        parentId = 1,
-                        isArchived = true
-                    ),
-                    Label(
-                        id = 3,
-                        name = "sub 2",
-                        colorArgb = 0xFFF9A825.toInt(),
-                        orderIndex = 2,
-                        parentId = 1,
-                        isArchived = true
-                    ),
-                    Label(
-                        id = 4,
-                        name = "Chill",
-                        colorArgb = 0xFFC2185B.toInt(),
-                        orderIndex = 3,
-                        isArchived = true
-                    )
-                ),
+                labels = sampleArchiveLabelsWithColor,
                 onUnarchiveLabel = {},
                 modifier = Modifier.padding(
                     dimensionResource(R.dimen.padding_content_horizontal)

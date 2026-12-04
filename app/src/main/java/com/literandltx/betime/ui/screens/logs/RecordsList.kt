@@ -23,16 +23,20 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordDetails
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 
 @Composable
 fun RecordsList(
-    records: List<TimerRecordDetails>,
-    labels: List<Label>,
+    records: List<TimerRecordWithLabel>,
+    labels: List<LabelWithColor>,
     isAdding: Boolean,
     editingRecordId: Int?,
     onConfirmAdd: (durationSeconds: Int, startTimestamp: Long, labelId: Int?, dateTimeMode: DateTimePickMode) -> Unit,
@@ -125,7 +129,7 @@ fun RecordsList(
                 )
             } else {
                 RecordCard(
-                    timerRecordDetails = item,
+                    timerRecordWithDetails = item,
                     onEditClick = { onStartEdit(item.record) },
                     onDeleteClick = { onDeleteClick(item.record) },
                 )
@@ -133,26 +137,6 @@ fun RecordsList(
         }
     }
 }
-
-private val sampleLabels = listOf(
-    Label(id = 1, name = "Work & Coding", colorArgb = 0xFF6200EE.toInt(), orderIndex = 0),
-    Label(id = 2, name = "English", colorArgb = 0xFF03DAC6.toInt(), orderIndex = 1)
-)
-
-private val sampleRecords = listOf(
-    TimerRecordDetails(
-        record = TimerRecord(id = 1, value = 2700, startTimestamp = System.currentTimeMillis(), labelId = 1),
-        label = sampleLabels[0]
-    ),
-    TimerRecordDetails(
-        record = TimerRecord(id = 2, value = 1800, startTimestamp = System.currentTimeMillis() - 86400000L, labelId = 2),
-        label = sampleLabels[1]
-    ),
-    TimerRecordDetails(
-        record = TimerRecord(id = 3, value = 900, startTimestamp = System.currentTimeMillis() - 172800000L, labelId = null),
-        label = null
-    )
-)
 
 @Preview(group = "List States", showBackground = true)
 @Composable
@@ -166,8 +150,8 @@ private fun RecordsListPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 RecordsList(
-                    records = sampleRecords,
-                    labels = sampleLabels,
+                    records = sampleTimerRecordsWithLabel(),
+                    labels = sampleLabelsWithColor,
                     isAdding = false,
                     editingRecordId = null,
                     onConfirmAdd = { _, _, _, _ -> },
@@ -194,8 +178,8 @@ private fun RecordsListEditingPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 RecordsList(
-                    records = sampleRecords,
-                    labels = sampleLabels,
+                    records = sampleTimerRecordsWithLabel(),
+                    labels = sampleLabelsWithColor,
                     isAdding = true,
                     editingRecordId = 2,
                     onConfirmAdd = { _, _, _, _ -> },
@@ -223,7 +207,7 @@ private fun RecordsListEmptyPreview(
             Box(modifier = Modifier.padding(16.dp)) {
                 RecordsList(
                     records = emptyList(),
-                    labels = sampleLabels,
+                    labels = sampleLabelsWithColor,
                     isAdding = false,
                     editingRecordId = null,
                     onConfirmAdd = { _, _, _, _ -> },

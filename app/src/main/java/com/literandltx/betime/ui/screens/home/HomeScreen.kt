@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,6 +34,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
@@ -209,7 +210,7 @@ fun HomeScreenContent(
 
 @Composable
 fun HomeBottomControls(
-    activeLabel: Label?,
+    activeLabel: LabelWithColor?,
     isTimerButtonEnabled: Boolean,
     isLabelButtonEnabled: Boolean,
     onTimersClick: () -> Unit,
@@ -240,7 +241,7 @@ fun HomeBottomControls(
                 onClick = {
                     Log.d(
                         "TimerDebug",
-                        "Label button clicked (active label: ${activeLabel?.name ?: "None"})"
+                        "Label button clicked (active label: ${activeLabel?.label?.name ?: "None"})"
                     )
                     onLabelsClick()
                 }
@@ -252,9 +253,9 @@ fun HomeBottomControls(
 @Composable
 private fun HomeModalsProcess(
     currentModal: ModalType,
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     timers: List<TimerOption>,
-    activeLabel: Label?,
+    activeLabel: LabelWithColor?,
     activeTimer: TimerOption?,
     onLabelSelected: (Label) -> Unit,
     onTimerSelected: (TimerOption) -> Unit,
@@ -269,7 +270,7 @@ private fun HomeModalsProcess(
             ) {
                 LabelsModalContent(
                     labels = labels,
-                    activeLabel = activeLabel,
+                    activeLabel = activeLabel?.label,
                     onLabelSelected = onLabelSelected
                 )
             }
@@ -295,23 +296,24 @@ private fun HomeModalsProcess(
 
 @Composable
 fun LabelsModalContent(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     activeLabel: Label?,
     onLabelSelected: (Label) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val labels = labels.filterNot { label -> label.isArchived }
+    val visibleLabels = labels.filterNot { item -> item.label.isArchived }
+    val defaultBorderColor = MaterialTheme.colorScheme.outlineVariant
 
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
     ) {
-        labels.forEach { label ->
+        visibleLabels.forEach { item ->
             SelectableChip(
-                text = label.name,
-                isSelected = label.id == activeLabel?.id,
-                onClick = { onLabelSelected(label) },
-                borderColor = Color(label.colorArgb)
+                text = item.label.name,
+                isSelected = item.label.id == activeLabel?.id,
+                onClick = { onLabelSelected(item.label) },
+                borderColor = item.color?.composeColor ?: defaultBorderColor
             )
         }
     }
@@ -346,9 +348,18 @@ fun HomeScreenPreview(
 ) {
     val mockState = HomeUiState(
         labelList = listOf(
-            Label(id = 1, name = "Work", colorArgb = 0xFF4CAF50.toInt()),
-            Label(id = 2, name = "Study", colorArgb = 0xFF2196F3.toInt()),
-            Label(id = 3, name = "Exercise", colorArgb = 0xFFFF9800.toInt())
+            LabelWithColor(
+                label = Label(id = 1, colorId = 1, name = "Work"),
+                color = LabelColor(id = 1, colorArgb = 0xFF4CAF50.toInt())
+            ),
+            LabelWithColor(
+                label = Label(id = 2, colorId = 2, name = "Study"),
+                color = LabelColor(id = 2, colorArgb = 0xFF2196F3.toInt())
+            ),
+            LabelWithColor(
+                label = Label(id = 3, colorId = 3, name = "Exercise"),
+                color = LabelColor(id = 3, colorArgb = 0xFFFF9800.toInt())
+            )
         ),
         timerOptions = listOf(
             TimerOption(id = 1, value = 5),
@@ -379,14 +390,38 @@ fun HomeModalsProcessLabelsFullscreenPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
     val mockLabels = listOf(
-        Label(id = 1, name = "Work", colorArgb = 0xFF4CAF50.toInt()),
-        Label(id = 2, name = "Study", colorArgb = 0xFF2196F3.toInt()),
-        Label(id = 3, name = "Exercise", colorArgb = 0xFFFF9800.toInt()),
-        Label(id = 4, name = "Reading", colorArgb = 0xFF9C27B0.toInt()),
-        Label(id = 5, name = "Chill", colorArgb = 0xFF00BCD4.toInt()),
-        Label(id = 6, name = "Gaming", colorArgb = 0xFFE91E63.toInt()),
-        Label(id = 7, name = "Side Project", colorArgb = 0xFF3F51B5.toInt()),
-        Label(id = 8, name = "Meditation", colorArgb = 0xFF009688.toInt())
+        LabelWithColor(
+            label = Label(id = 1, colorId = 1, name = "Work"),
+            color = LabelColor(id = 1, colorArgb = 0xFF4CAF50.toInt())
+        ),
+        LabelWithColor(
+            label = Label(id = 2, colorId = 2, name = "Study"),
+            color = LabelColor(id = 2, colorArgb = 0xFF2196F3.toInt())
+        ),
+        LabelWithColor(
+            label = Label(id = 3, colorId = 3, name = "Exercise"),
+            color = LabelColor(id = 3, colorArgb = 0xFFFF9800.toInt())
+        ),
+        LabelWithColor(
+            label = Label(id = 4, colorId = 4, name = "Reading"),
+            color = LabelColor(id = 4, colorArgb = 0xFF9C27B0.toInt())
+        ),
+        LabelWithColor(
+            label = Label(id = 5, colorId = 5, name = "Chill"),
+            color = LabelColor(id = 5, colorArgb = 0xFF00BCD4.toInt())
+        ),
+        LabelWithColor(
+            label = Label(id = 6, colorId = 6, name = "Gaming"),
+            color = LabelColor(id = 6, colorArgb = 0xFFE91E63.toInt())
+        ),
+        LabelWithColor(
+            label = Label(id = 7, colorId = 7, name = "Side Project"),
+            color = LabelColor(id = 7, colorArgb = 0xFF3F51B5.toInt())
+        ),
+        LabelWithColor(
+            label = Label(id = 8, colorId = 8, name = "Meditation"),
+            color = LabelColor(id = 8, colorArgb = 0xFF009688.toInt())
+        )
     )
 
     TimerTheme(themeMode = themeMode) {

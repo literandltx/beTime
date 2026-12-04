@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
@@ -42,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
+import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.CloseIconButton
@@ -49,6 +49,7 @@ import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
+import com.literandltx.betime.util.preview.sampleColors
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -56,8 +57,9 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun EditorLabelCard(
     initialName: String,
-    initialColor: Color,
-    onConfirm: (name: String, color: Color, parentId: Int?) -> Unit,
+    initialColor: LabelColor,
+    colors: List<LabelColor>,
+    onConfirm: (name: String, color: LabelColor, parentId: Int?) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     parentId: Int? = null,
@@ -127,14 +129,14 @@ fun EditorLabelCard(
                 Icon(
                     imageVector = Icons.Outlined.LocalOffer,
                     contentDescription = null,
-                    tint = selectedColor,
-                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large)),
+                    tint = selectedColor.composeColor,
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
                 )
                 Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
                 EditableTextField(
                     state = nameState,
                     placeholder = placeholder,
-                    cursorColor = selectedColor,
+                    cursorColor = selectedColor.composeColor,
                     onConfirm = submitForm,
                     modifier = Modifier
                         .weight(1f)
@@ -152,11 +154,12 @@ fun EditorLabelCard(
             }
 
             LabelSelector(
+                colors = colors,
                 selectedColor = selectedColor,
                 onColorSelected = { selectedColor = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp, start = 32.dp)
+                    .padding(top = 2.dp, start = 16.dp, end = 16.dp)
             )
         }
     }
@@ -175,9 +178,10 @@ private fun EditorLabelCardEditModePreview(
             Box(modifier = Modifier.padding(dimensionResource(R.dimen.padding_content_horizontal))) {
                 EditorLabelCard(
                     initialName = "Deep Work",
-                    initialColor = Color(0xFFF4B41A),
+                    initialColor = sampleColors[1],
                     onConfirm = { _, _, _ -> },
-                    onCancel = {}
+                    onCancel = {},
+                    colors = sampleColors
                 )
             }
         }

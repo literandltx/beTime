@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.CloseIconButton
@@ -78,6 +79,8 @@ import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 import com.literandltx.betime.ui.theme.dialog
 import com.literandltx.betime.ui.theme.smallElement
+import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -92,7 +95,7 @@ fun EditorRecordCard(
     initialValueSeconds: Int,
     initialStartTimestamp: Long,
     initialLabelId: Int?,
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     onConfirm: (durationSeconds: Int, startTimestamp: Long, labelId: Int?, dateTimeMode: DateTimePickMode) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -121,9 +124,9 @@ fun EditorRecordCard(
     }
 
     val selectedLabel = remember(labels, selectedLabelId) {
-        labels.find { it.id == selectedLabelId }
+        labels.find { it.label.id == selectedLabelId }
     }
-    val isUncertainSelected = selectedLabel?.isUncertainOnly == true
+    val isUncertainSelected = selectedLabel?.label?.isUncertainOnly == true
 
     var hasDateTime by remember(initialStartTimestamp, isUncertainSelected) {
         mutableStateOf(!isUncertainSelected || initialStartTimestamp > UNSPECIFIED_TIMESTAMP)
@@ -619,13 +622,13 @@ private fun EditorTimeDialog(
 
 @Composable
 fun EditorLabelPicker(
-    labels: List<Label>,
+    labels: List<LabelWithColor>,
     selectedLabelId: Int?,
     onLabelSelected: (Int?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val activeLabel = labels.find { it.id == selectedLabelId }
+    val activeLabel = labels.find { it.label.id == selectedLabelId }
     val noLabelText = stringResource(R.string.noLabelMessage)
 
     Box(modifier = modifier) {
@@ -640,13 +643,13 @@ fun EditorLabelPicker(
             Icon(
                 imageVector = Icons.Outlined.LocalOffer,
                 contentDescription = null,
-                tint = activeLabel?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = activeLabel?.color?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(dimensionResource(R.dimen.icon_size_medium))
             )
             Text(
-                text = activeLabel?.name ?: noLabelText,
+                text = activeLabel?.label?.name ?: noLabelText,
                 style = MaterialTheme.typography.labelMedium,
-                color = activeLabel?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant
+                color = activeLabel?.color?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -670,16 +673,16 @@ fun EditorLabelPicker(
             )
             labels.forEach { label ->
                 DropdownMenuItem(
-                    text = { Text(label.name) },
+                    text = { Text(label.label.name) },
                     onClick = {
-                        onLabelSelected(label.id)
+                        onLabelSelected(label.label.id)
                         expanded = false
                     },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.LocalOffer,
                             contentDescription = null,
-                            tint = label.composeColor
+                            tint = label.color.composeColor
                         )
                     }
                 )
@@ -722,12 +725,6 @@ private fun applyTimeToLocalMillis(baseMillis: Long, hour: Int, minute: Int): Lo
     }.timeInMillis
 }
 
-private val sampleLabels = listOf(
-    Label(id = 1, name = "Work & Coding", colorArgb = 0xFF6200EE.toInt(), orderIndex = 0),
-    Label(id = 2, name = "English", colorArgb = 0xFF03DAC6.toInt(), orderIndex = 1),
-    Label(id = 3, name = "Uncertain", colorArgb = 0xFF90A4AE.toInt(), orderIndex = 2, isUncertainOnly = true)
-)
-
 @Preview(group = "Themes", showBackground = true)
 @Composable
 private fun EditorRecordCardEditModePreview(
@@ -743,7 +740,7 @@ private fun EditorRecordCardEditModePreview(
                     initialValueSeconds = 2700,
                     initialStartTimestamp = System.currentTimeMillis(),
                     initialLabelId = 1,
-                    labels = sampleLabels,
+                    labels = sampleLabelsWithColor,
                     onConfirm = { _, _, _, _ -> },
                     onCancel = {}
                 )
@@ -767,7 +764,7 @@ private fun EditorRecordCardUncertainPreview(
                     initialValueSeconds = 0,
                     initialStartTimestamp = UNSPECIFIED_TIMESTAMP,
                     initialLabelId = 3,
-                    labels = sampleLabels,
+                    labels = sampleLabelsWithColor,
                     onConfirm = { _, _, _, _ -> },
                     onCancel = {}
                 )

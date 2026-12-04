@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.screens.activity.shared.RangeSelectorWithTextButton
@@ -26,13 +27,15 @@ import com.literandltx.betime.ui.shared.NextIconButton
 import com.literandltx.betime.ui.shared.PreviousIconButton
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.formatDetailedTime
+import com.literandltx.betime.util.preview.sampleLabels
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
 
 @Composable
 fun HistogramHeader(
     avgMinutes: Int,
     timeOffset: Int,
     selectedTimeSpan: TimeSpan,
-    selectedLabels: Set<Label>,
+    selectedLabels: Set<LabelWithColor>,
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
     onTitleClick: () -> Unit,
@@ -80,13 +83,6 @@ fun HistogramHeader(
 fun ChartHeaderPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
-    val sampleLabels = remember {
-        setOf(
-            Label(id = 1, name = "Work", colorArgb = 0xFFFF5252.toInt(), orderIndex = 0),
-            Label(id = 2, name = "Study", colorArgb = 0xFF4CAF50.toInt(), orderIndex = 1)
-        )
-    }
-
     TimerTheme(themeMode = themeMode) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -101,7 +97,7 @@ fun ChartHeaderPreview(
                     timeOffset = 0,
                     selectedTimeSpan = TimeSpan.MONTH,
                     avgMinutes = 42,
-                    selectedLabels = sampleLabels,
+                    selectedLabels = setOf(sampleLabelsWithColor[0], sampleLabelsWithColor[3]),
                     onPreviousClick = {},
                     onNextClick = {},
                     onTitleClick = {},
