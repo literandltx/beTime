@@ -1,5 +1,6 @@
 package com.literandltx.betime.ui.screens.activity
 
+import android.content.res.Configuration
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -70,6 +72,7 @@ fun ActivityScreenContent(
     val focusManager = LocalFocusManager.current
     var isEditing by remember { mutableStateOf(false) }
 
+    val configuration = LocalConfiguration.current
     val windowInfo = LocalWindowInfo.current
     val density = LocalDensity.current
 
@@ -81,12 +84,20 @@ fun ActivityScreenContent(
     }
 
     var headerHeightPx by remember { mutableFloatStateOf(0f) }
-    val halfWidgetHeight = remember(screenHeight, density, bottomHeight, headerHeightPx) {
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val halfWidgetHeight = remember(
+        screenHeight,
+        density,
+        bottomHeight,
+        headerHeightPx,
+        isLandscape
+    ) {
         calculateWidgetHeight(
             screenHeight = screenHeight,
             density = density,
             bottomHeight = bottomHeight,
-            headerHeightPx = headerHeightPx
+            headerHeightPx = headerHeightPx,
+            isLandscape = isLandscape
         )
     }
 
@@ -245,7 +256,8 @@ private fun calculateWidgetHeight(
     screenHeight: Dp,
     density: Density,
     bottomHeight: Dp,
-    headerHeightPx: Float
+    headerHeightPx: Float,
+    isLandscape: Boolean
 ): Dp {
     val headerHeight = if (headerHeightPx > 0f) {
         with(density) { headerHeightPx.toDp() }
@@ -253,10 +265,15 @@ private fun calculateWidgetHeight(
         50.dp
     }
     val availableHeight = screenHeight - headerHeight - bottomHeight - 40.dp
-    val rawWidgetHeight = ((availableHeight / 2) - 8.dp).coerceAtLeast(200.dp)
+
+    val rawWidgetHeight = if (isLandscape) {
+        availableHeight - 8.dp
+    } else {
+        (availableHeight / 2) - 8.dp
+    }
 
     return with(density) {
-        rawWidgetHeight.roundToPx().toDp()
+        rawWidgetHeight.coerceAtLeast(200.dp).roundToPx().toDp()
     }
 }
 
