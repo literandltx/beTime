@@ -223,17 +223,18 @@ private fun ActivityWidgetList(
                         dragModifier = dragModifier
                     )
 
-                    WidgetType.HEATMAP -> HeatmapContainer(
-                        index = uiState.index,
-                        height = widgetHeight,
-                        unitLabel = "records",
-                        isEditing = isEditing,
-                        canMoveUp = canMoveUp,
-                        canMoveDown = canMoveDown,
-                        onMoveUp = moveUpAction,
-                        onMoveDown = moveDownAction,
-                        dragModifier = dragModifier
-                    )
+                    WidgetType.HEATMAP -> {}
+//                    WidgetType.HEATMAP -> HeatmapContainer(
+//                        index = uiState.index,
+//                        height = widgetHeight,
+//                        unitLabel = "records",
+//                        isEditing = isEditing,
+//                        canMoveUp = canMoveUp,
+//                        canMoveDown = canMoveDown,
+//                        onMoveUp = moveUpAction,
+//                        onMoveDown = moveDownAction,
+//                        dragModifier = dragModifier
+//                    )
 
                     WidgetType.HISTOGRAM -> HistogramWidget(
                         index = uiState.index,
