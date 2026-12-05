@@ -85,6 +85,11 @@ fun CountdownTimer(
 ) {
     val scaleController = rememberTimerScaleController()
     val startIndicatorController = rememberTimerStartIndicatorController(isEnabled = isStartIconEnabled)
+    val animatedProgress = rememberTimerProgress(
+        timeLeft = timeLeft,
+        totalTimeSeconds = totalTimeSeconds,
+        isRunning = isRunning
+    )
 
     var isMenuVisible by remember { mutableStateOf(false) }
     var boxCenter by remember { mutableStateOf(Offset.Zero) }
@@ -106,50 +111,6 @@ fun CountdownTimer(
         }
     )
     val totalSectors = menuItems.size
-
-    val progressAnim = remember { Animatable(if (totalTimeSeconds > 0) timeLeft.toFloat() / totalTimeSeconds.toFloat() else 1f) }
-
-    LaunchedEffect(isRunning) {
-        if (isRunning) {
-            val currentFraction = if (totalTimeSeconds > 0) {
-                timeLeft.toFloat() / totalTimeSeconds.toFloat()
-            } else {
-                0f
-            }
-            progressAnim.snapTo(currentFraction)
-
-            val duration = timeLeft * 1000L
-            if (duration > 0) {
-                progressAnim.animateTo(
-                    targetValue = 0f,
-                    animationSpec = tween(
-                        durationMillis = duration.toInt(),
-                        easing = LinearEasing
-                    )
-                )
-            }
-        } else {
-            progressAnim.stop()
-        }
-    }
-
-    LaunchedEffect(timeLeft, totalTimeSeconds) {
-        if (!isRunning) {
-            val targetProgress = if (totalTimeSeconds > 0) timeLeft.toFloat() / totalTimeSeconds.toFloat() else 1f
-            if (timeLeft <= 0 && totalTimeSeconds > 0) {
-                progressAnim.snapTo(0f)
-                progressAnim.animateTo(
-                    targetValue = 1f,
-                    animationSpec = tween(
-                        durationMillis = TimerConstants.TIMER_FINISH_SWEEP_DURATION_MS,
-                        easing = LinearEasing
-                    )
-                )
-            } else {
-                progressAnim.snapTo(targetProgress)
-            }
-        }
-    }
 
     LaunchedEffect(isMenuVisible) {
         onMenuVisibilityChanged(isMenuVisible)
@@ -314,7 +275,7 @@ fun CountdownTimer(
             contentAlignment = Alignment.Center
         ) {
             TimerProgressRing(
-                animatedProgress = progressAnim.value,
+                animatedProgress = animatedProgress,
                 isRunning = isRunning,
                 isDotEnabled = isDotEnabled,
                 timeLeft = timeLeft,
@@ -500,6 +461,68 @@ internal fun TimerStartIndicator(
             )
         }
     }
+}
+
+@Composable
+private fun rememberTimerProgress(
+    timeLeft: Int,
+    totalTimeSeconds: Int,
+    isRunning: Boolean
+): Float {
+    val initialFraction = if (totalTimeSeconds > 0) {
+        timeLeft.toFloat() / totalTimeSeconds.toFloat()
+    } else {
+        1f
+    }
+    val progressAnim = remember { Animatable(initialFraction) }
+
+    LaunchedEffect(isRunning) {
+        if (isRunning) {
+            val currentFraction = if (totalTimeSeconds > 0) {
+                timeLeft.toFloat() / totalTimeSeconds.toFloat()
+            } else {
+                0f
+            }
+            progressAnim.snapTo(currentFraction)
+
+            val duration = timeLeft * 1000L
+            if (duration > 0) {
+                progressAnim.animateTo(
+                    targetValue = 0f,
+                    animationSpec = tween(
+                        durationMillis = duration.toInt(),
+                        easing = LinearEasing
+                    )
+                )
+            }
+        } else {
+            progressAnim.stop()
+        }
+    }
+
+    LaunchedEffect(timeLeft, totalTimeSeconds) {
+        if (!isRunning) {
+            val targetProgress = if (totalTimeSeconds > 0) {
+                timeLeft.toFloat() / totalTimeSeconds.toFloat()
+            } else {
+                1f
+            }
+            if (timeLeft <= 0 && totalTimeSeconds > 0) {
+                progressAnim.snapTo(0f)
+                progressAnim.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(
+                        durationMillis = TimerConstants.TIMER_FINISH_SWEEP_DURATION_MS,
+                        easing = LinearEasing
+                    )
+                )
+            } else {
+                progressAnim.snapTo(targetProgress)
+            }
+        }
+    }
+
+    return progressAnim.value
 }
 
 @Composable
