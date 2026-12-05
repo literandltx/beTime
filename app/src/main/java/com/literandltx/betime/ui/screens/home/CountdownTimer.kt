@@ -174,29 +174,13 @@ fun CountdownTimer(
 
                                         if (change != null) {
                                             currentPosition = change.position
-                                            val dx = currentPosition.x - localCenter.x
-                                            val dy = currentPosition.y - localCenter.y
-                                            val distance = hypot(dx, dy)
-
-                                            if (distance > TimerConstants.RADIAL_DEADZONE_RADIUS) {
-                                                var angle = atan2(dy, dx) * (180f / Math.PI)
-
-                                                angle += 90.0
-                                                if (angle < 0) {
-                                                    angle += 360.0
-                                                }
-
-                                                angle = (angle + 45.0) % 360.0
-
-                                                val sweepAngle = 360.0 / totalSectors
-                                                val calculatedIndex = (angle / sweepAngle).toInt() % totalSectors
-
-                                                currentSectorIndex = calculatedIndex
-                                                activeSectorIndex = currentSectorIndex
-                                            } else {
-                                                currentSectorIndex = null
-                                                activeSectorIndex = null
-                                            }
+                                            val calculatedIndex = calculateRadialSectorIndex(
+                                                pointerPosition = currentPosition,
+                                                center = localCenter,
+                                                totalSectors = totalSectors
+                                            )
+                                            currentSectorIndex = calculatedIndex
+                                            activeSectorIndex = calculatedIndex
                                         }
 
                                         if (!event.changes.any { it.pressed }) break
@@ -634,6 +618,29 @@ private class TimerScaleController(
             )
         }
     }
+}
+
+private fun calculateRadialSectorIndex(
+    pointerPosition: Offset,
+    center: Offset,
+    totalSectors: Int,
+    deadzoneRadius: Float = TimerConstants.RADIAL_DEADZONE_RADIUS
+): Int? {
+    if (totalSectors <= 0) return null
+
+    val dx = pointerPosition.x - center.x
+    val dy = pointerPosition.y - center.y
+    if (hypot(dx, dy) <= deadzoneRadius) return null
+
+    var angle = atan2(dy, dx) * (180.0 / Math.PI)
+    angle += 90.0
+    if (angle < 0.0) {
+        angle += 360.0
+    }
+    angle = (angle + 45.0) % 360.0
+
+    val sweepAngle = 360.0 / totalSectors
+    return (angle / sweepAngle).toInt() % totalSectors
 }
 
 @Preview(group = "Timer States", name = "Default State", showBackground = true)
