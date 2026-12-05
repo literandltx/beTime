@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlin.math.ceil
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -46,8 +47,8 @@ data class TimerUiState(
 )
 
 class HomeViewModel(
-    private val labelsRepository: LabelsRepository,
-    private val timerOptionsRepository: TimerOptionsRepository,
+    labelsRepository: LabelsRepository,
+    timerOptionsRepository: TimerOptionsRepository,
     private val activePresetRepository: ActivePresetRepository,
     private val timerRecordRepository: TimerRecordRepository,
     private val notifier: Notifier
@@ -78,6 +79,7 @@ class HomeViewModel(
 
     private var timerJob: Job? = null
     private var timerDeadline: Long? = null
+    private var remainingMillisOnPause: Long? = null
 
     fun updateTimerDuration(duration: Int) {
         if (duration <= 0) return
@@ -92,9 +94,7 @@ class HomeViewModel(
             return
         }
 
-        timerJob?.cancel()
-        timerJob = null
-        timerDeadline = null
+        clearTimerRunState()
 
         _timerState.value = TimerUiState(
             totalSeconds = duration,
@@ -117,16 +117,27 @@ class HomeViewModel(
         val currentState = _timerState.value
         if (currentState.timeLeft <= 0) return
 
-        val initialDisplaySeconds = (currentState.timeLeft - 1).coerceAtLeast(0)
+        val pausedMillis = remainingMillisOnPause
+        val resumeMillis: Long
+        val initialDisplaySeconds: Int
 
-        timerDeadline = SystemClock.elapsedRealtime() + (initialDisplaySeconds * 1000L)
+        if (pausedMillis != null) {
+            resumeMillis = pausedMillis
+            initialDisplaySeconds = ceil(resumeMillis / 1000.0).toInt().coerceAtLeast(0)
+        } else {
+            initialDisplaySeconds = (currentState.timeLeft - 1).coerceAtLeast(0)
+            resumeMillis = initialDisplaySeconds * 1000L
+        }
+
+        remainingMillisOnPause = null
+        timerDeadline = SystemClock.elapsedRealtime() + resumeMillis
 
         _timerState.value = currentState.copy(
             timeLeft = initialDisplaySeconds,
             isRunning = true
         )
 
-        if (initialDisplaySeconds <= 0) {
+        if (resumeMillis <= 0L) {
             finishTimer()
             return
         }
@@ -136,19 +147,19 @@ class HomeViewModel(
             while (true) {
                 val currentDeadline = timerDeadline ?: break
 
-                val remainingMillis = currentDeadline - SystemClock.elapsedRealtime()
-                val remainingSeconds = ceil(
-                    remainingMillis.coerceAtLeast(0L) / 1000.0
-                ).toInt()
+                val remainingMillis = (currentDeadline - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+                val remainingSeconds = ceil(remainingMillis / 1000.0).toInt()
 
-                if (remainingSeconds <= 0) {
+                if (remainingMillis <= 0L) {
                     finishTimer()
                     break
                 }
 
-                _timerState.value = _timerState.value.copy(
-                    timeLeft = remainingSeconds
-                )
+                if (_timerState.value.timeLeft != remainingSeconds) {
+                    _timerState.value = _timerState.value.copy(
+                        timeLeft = remainingSeconds
+                    )
+                }
 
                 delay(TimerConstants.TIMER_TICK_INTERVAL_MS.milliseconds)
             }
@@ -159,17 +170,16 @@ class HomeViewModel(
 
     private fun pauseTimer() {
         val deadline = timerDeadline ?: return
+        val remainingMillis = (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
 
         timerJob?.cancel()
         timerJob = null
         timerDeadline = null
+        remainingMillisOnPause = remainingMillis
 
-        val remainingMillis = deadline - SystemClock.elapsedRealtime()
-        val remainingSeconds = ceil(
-            remainingMillis.coerceAtLeast(0L) / 1000.0
-        ).toInt()
+        val remainingSeconds = ceil(remainingMillis / 1000.0).toInt()
 
-        if (remainingSeconds <= 0) {
+        if (remainingMillis <= 0L) {
             finishTimer()
             return
         }
@@ -185,9 +195,7 @@ class HomeViewModel(
     private fun finishTimer() {
         val completedTime = _timerState.value.totalSeconds
 
-        timerJob?.cancel()
-        timerJob = null
-        timerDeadline = null
+        clearTimerRunState()
 
         val activeLabelName = homeUiState.value.activePreset?.label?.label?.name
         val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
@@ -211,9 +219,7 @@ class HomeViewModel(
     }
 
     fun resetTimer() {
-        timerJob?.cancel()
-        timerJob = null
-        timerDeadline = null
+        clearTimerRunState()
 
         val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
             ?: DEFAULT_INITIAL_TIME_SECONDS
@@ -235,6 +241,9 @@ class HomeViewModel(
 
         if (currentState.isRunning && timerDeadline != null) {
             timerDeadline = timerDeadline!! + TimerConstants.MILLISECONDS_PER_MINUTE
+        } else {
+            val baseMillis = remainingMillisOnPause ?: (currentState.timeLeft * 1000L)
+            remainingMillisOnPause = baseMillis + TimerConstants.MILLISECONDS_PER_MINUTE
         }
 
         _timerState.value = currentState.copy(
@@ -249,9 +258,7 @@ class HomeViewModel(
         val currentState = _timerState.value
         val elapsedActiveTime = currentState.totalSeconds - currentState.timeLeft
 
-        timerJob?.cancel()
-        timerJob = null
-        timerDeadline = null
+        clearTimerRunState()
 
         val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
             ?: DEFAULT_INITIAL_TIME_SECONDS
@@ -288,6 +295,7 @@ class HomeViewModel(
                 activePresetRepository.getActivePresetWithDetails()?.activePreset
                     ?: ActivePreset()
 
+            clearTimerRunState()
             _timerState.value = _timerState.value.copy(isCustomSession = false)
 
             activePresetRepository.setActivePreset(
@@ -327,17 +335,23 @@ class HomeViewModel(
         val deadline = timerDeadline
 
         if (_timerState.value.isRunning && deadline != null) {
-            val remainingMillis = deadline - SystemClock.elapsedRealtime()
-            val remainingSeconds = ceil(
-                remainingMillis.coerceAtLeast(0L) / 1000.0
-            ).toInt()
+            val remainingMillis = (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+            val remainingSeconds = ceil(remainingMillis / 1000.0).toInt()
 
-            _timerState.value = _timerState.value.copy(timeLeft = remainingSeconds)
-            if (remainingSeconds <= 0) {
+            if (remainingMillis <= 0L) {
                 finishTimer()
+            } else {
+                _timerState.value = _timerState.value.copy(timeLeft = remainingSeconds)
             }
         }
         Log.d(TAG, "App returned to foreground.")
+    }
+
+    private fun clearTimerRunState() {
+        timerJob?.cancel()
+        timerJob = null
+        timerDeadline = null
+        remainingMillisOnPause = null
     }
 
     override fun onCleared() {
@@ -346,17 +360,15 @@ class HomeViewModel(
         if (currentState.isRunning) {
             val deadline = timerDeadline
             val elapsedTime = if (deadline != null) {
-                val remainingMillis = deadline - SystemClock.elapsedRealtime()
-                val remainingSeconds = ceil(
-                    remainingMillis.coerceAtLeast(0L) / 1000.0
-                ).toInt()
-                currentState.totalSeconds - remainingSeconds
+                val remainingMillis = (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+                val remainingSeconds = ceil(remainingMillis / 1000.0).toInt()
+                (currentState.totalSeconds - remainingSeconds).coerceAtLeast(0)
             } else {
                 0
             }
 
             if (elapsedTime > 0) {
-                kotlinx.coroutines.runBlocking {
+                runBlocking {
                     val currentLabelId = activePresetRepository.getActivePresetWithDetails()?.activePreset?.labelId
                     val record = TimerRecord(
                         value = elapsedTime,
@@ -368,5 +380,7 @@ class HomeViewModel(
                 Log.d(TAG, "App killed/cleared. Saved elapsed time: ${elapsedTime}s")
             }
         }
+
+        clearTimerRunState()
     }
 }
