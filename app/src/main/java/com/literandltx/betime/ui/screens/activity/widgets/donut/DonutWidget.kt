@@ -342,7 +342,9 @@ private fun LandscapeDonutLayout(
         ) {
             DonutElement(
                 stats = if (hasData) stats else mapOf(null to 1),
-                modifier = Modifier.size(donutSize)
+                modifier = Modifier
+                    .size(donutSize)
+                    .padding(start = 32.dp)
             )
         }
 
@@ -354,7 +356,7 @@ private fun LandscapeDonutLayout(
             contentAlignment = Alignment.Center
         ) {
             if (hasData) {
-                StatsList(
+                ColumnStatsList(
                     stats = stats,
                     initialShowPercentage = initialShowPercentage,
                     modifier = Modifier.fillMaxWidth()
@@ -410,7 +412,7 @@ private fun PortraitDonutLayout(
                     .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
-                StatsList(
+                RowStatsList(
                     stats = stats,
                     initialShowPercentage = initialShowPercentage,
                     modifier = Modifier.fillMaxWidth()
