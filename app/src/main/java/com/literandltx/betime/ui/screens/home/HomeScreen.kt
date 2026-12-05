@@ -34,7 +34,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.Label
-import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.preferences.AppThemeMode
@@ -48,10 +47,22 @@ import com.literandltx.betime.ui.shared.TimerIconButton
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.DEFAULT_INITIAL_TIME_SECONDS
 import com.literandltx.betime.util.SECONDS_PER_MINUTE
+import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.util.preview.sampleTimerOptions
 
 private enum class ModalType {
     NONE, TIMERS, LABELS
 }
+
+private data class HomeTimerSettings(
+    val isTimerButtonEnabled: Boolean = false,
+    val isLabelButtonEnabled: Boolean = false,
+    val isDotEnabled: Boolean = true,
+    val isHintsEnabled: Boolean = true,
+    val isStartIconEnabled: Boolean = true,
+    val isDoubleClickEnabled: Boolean = true,
+    val isSwipeBottomEnabled: Boolean = true
+)
 
 @Composable
 fun HomeScreen(
@@ -60,18 +71,9 @@ fun HomeScreen(
     settingsViewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory),
     onMenuVisibilityChanged: (Boolean) -> Unit = {}
 ) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-
     val uiState by homeViewModel.homeUiState.collectAsState()
     val timerState by homeViewModel.timerState.collectAsState()
-
-    val isTimerButtonEnabled by settingsViewModel.isBottomTimerButtonEnabled.collectAsState()
-    val isLabelButtonEnabled by settingsViewModel.isBottomLabelButtonEnabled.collectAsState()
-    val isTimerDotEnabled by settingsViewModel.isTimerDotEnabled.collectAsState()
-    val isTimerHintsEnabled by settingsViewModel.isTimerHintsEnabled.collectAsState()
-    val isTimerStartIconEnabled by settingsViewModel.isTimerStartIconEnabled.collectAsState()
-    val isTimerDoubleClickEnabled by settingsViewModel.isTimerDoubleClickEnabled.collectAsState()
-    val isTimerSwipeBottomEnabled by settingsViewModel.isTimerSwipeBottomEnabled.collectAsState()
+    val timerSettings = rememberHomeTimerSettings(settingsViewModel = settingsViewModel)
 
     val initialTimeSeconds =
         uiState.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
@@ -81,42 +83,25 @@ fun HomeScreen(
         homeViewModel.updateTimerDuration(initialTimeSeconds)
     }
 
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_STOP -> {
-                    homeViewModel.onAppBackgrounded()
-                }
-
-                Lifecycle.Event.ON_START -> {
-                    homeViewModel.onAppForegrounded()
-                }
-
-                else -> {}
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
+    TimerLifecycleEffects(
+        onStop = { homeViewModel.onAppBackgrounded() },
+        onStart = { homeViewModel.onAppForegrounded() }
+    )
 
     HomeScreenContent(
         uiState = uiState,
         timerState = timerState,
-        isTimerButtonEnabled = isTimerButtonEnabled,
-        isLabelButtonEnabled = isLabelButtonEnabled,
-        isTimerDotEnabled = isTimerDotEnabled,
-        isTimerHintsEnabled = isTimerHintsEnabled,
-        isTimerStartIconEnabled = isTimerStartIconEnabled,
-        isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
-        isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+        isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
+        isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
+        isTimerDotEnabled = timerSettings.isDotEnabled,
+        isTimerHintsEnabled = timerSettings.isHintsEnabled,
+        isTimerStartIconEnabled = timerSettings.isStartIconEnabled,
+        isTimerDoubleClickEnabled = timerSettings.isDoubleClickEnabled,
+        isTimerSwipeBottomEnabled = timerSettings.isSwipeBottomEnabled,
         onTimerToggle = { homeViewModel.toggleTimer() },
         onTimerReset = { homeViewModel.resetTimer() },
         onAddMinute = { homeViewModel.addMinute() },
-        onFinishSession = {
-            homeViewModel.finishCurrentSession()
-        },
+        onFinishSession = { homeViewModel.finishCurrentSession() },
         onLabelSelected = { homeViewModel.setAsActive(it) },
         onTimerSelected = { homeViewModel.setAsActive(it) },
         onMenuVisibilityChanged = onMenuVisibilityChanged,
@@ -145,7 +130,6 @@ fun HomeScreenContent(
     onMenuVisibilityChanged: (Boolean) -> Unit = {}
 ) {
     var currentModal by remember { mutableStateOf(ModalType.NONE) }
-    var isRadialMenuOpen by remember { mutableStateOf(false) }
 
     val activeLabel = uiState.activePreset?.label
     val activeTimer = uiState.activePreset?.timerOption
@@ -179,10 +163,7 @@ fun HomeScreenContent(
                     onSwipeLeft = onTimerReset,
                     onSwipeRight = onFinishSession,
                     onSwipeBottom = onFinishSession,
-                    onMenuVisibilityChanged = { isOpen ->
-                        isRadialMenuOpen = isOpen
-                        onMenuVisibilityChanged(isOpen)
-                    }
+                    onMenuVisibilityChanged = onMenuVisibilityChanged
                 )
             }
 
@@ -302,7 +283,6 @@ fun LabelsModalContent(
     modifier: Modifier = Modifier
 ) {
     val visibleLabels = labels.filterNot { item -> item.label.isArchived }
-    val defaultBorderColor = MaterialTheme.colorScheme.outlineVariant
 
     FlowRow(
         modifier = modifier.fillMaxWidth(),
@@ -313,7 +293,7 @@ fun LabelsModalContent(
                 text = item.label.name,
                 isSelected = item.label.id == activeLabel?.id,
                 onClick = { onLabelSelected(item.label) },
-                borderColor = item.color?.composeColor ?: defaultBorderColor
+                borderColor = item.color.composeColor
             )
         }
     }
@@ -341,40 +321,66 @@ fun TimersModalContent(
     }
 }
 
+@Composable
+private fun rememberHomeTimerSettings(
+    settingsViewModel: SettingsViewModel
+): HomeTimerSettings {
+    val isTimerButtonEnabled by settingsViewModel.isBottomTimerButtonEnabled.collectAsState()
+    val isLabelButtonEnabled by settingsViewModel.isBottomLabelButtonEnabled.collectAsState()
+    val isDotEnabled by settingsViewModel.isTimerDotEnabled.collectAsState()
+    val isHintsEnabled by settingsViewModel.isTimerHintsEnabled.collectAsState()
+    val isStartIconEnabled by settingsViewModel.isTimerStartIconEnabled.collectAsState()
+    val isDoubleClickEnabled by settingsViewModel.isTimerDoubleClickEnabled.collectAsState()
+    val isSwipeBottomEnabled by settingsViewModel.isTimerSwipeBottomEnabled.collectAsState()
+
+    return HomeTimerSettings(
+        isTimerButtonEnabled = isTimerButtonEnabled,
+        isLabelButtonEnabled = isLabelButtonEnabled,
+        isDotEnabled = isDotEnabled,
+        isHintsEnabled = isHintsEnabled,
+        isStartIconEnabled = isStartIconEnabled,
+        isDoubleClickEnabled = isDoubleClickEnabled,
+        isSwipeBottomEnabled = isSwipeBottomEnabled
+    )
+}
+
+@Composable
+private fun TimerLifecycleEffects(
+    onStop: () -> Unit,
+    onStart: () -> Unit
+) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, onStop, onStart) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> onStop()
+                Lifecycle.Event.ON_START -> onStart()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+}
+
 @Preview(name = "Home Screen", showSystemUi = true)
 @Composable
 fun HomeScreenPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
-    val mockState = HomeUiState(
-        labelList = listOf(
-            LabelWithColor(
-                label = Label(id = 1, colorId = 1, name = "Work"),
-                color = LabelColor(id = 1, colorArgb = 0xFF4CAF50.toInt())
-            ),
-            LabelWithColor(
-                label = Label(id = 2, colorId = 2, name = "Study"),
-                color = LabelColor(id = 2, colorArgb = 0xFF2196F3.toInt())
-            ),
-            LabelWithColor(
-                label = Label(id = 3, colorId = 3, name = "Exercise"),
-                color = LabelColor(id = 3, colorArgb = 0xFFFF9800.toInt())
-            )
-        ),
-        timerOptions = listOf(
-            TimerOption(id = 1, value = 5),
-            TimerOption(id = 2, value = 15),
-            TimerOption(id = 3, value = 25)
-        )
-    )
-
     TimerTheme(themeMode = themeMode) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
             HomeScreenContent(
-                uiState = mockState,
+                uiState = HomeUiState(
+                    labelList = sampleLabelsWithColor.take(3),
+                    timerOptions = sampleTimerOptions,
+                ),
                 isTimerButtonEnabled = true,
                 isLabelButtonEnabled = true,
                 onLabelSelected = {},
@@ -389,41 +395,6 @@ fun HomeScreenPreview(
 fun HomeModalsProcessLabelsFullscreenPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
-    val mockLabels = listOf(
-        LabelWithColor(
-            label = Label(id = 1, colorId = 1, name = "Work"),
-            color = LabelColor(id = 1, colorArgb = 0xFF4CAF50.toInt())
-        ),
-        LabelWithColor(
-            label = Label(id = 2, colorId = 2, name = "Study"),
-            color = LabelColor(id = 2, colorArgb = 0xFF2196F3.toInt())
-        ),
-        LabelWithColor(
-            label = Label(id = 3, colorId = 3, name = "Exercise"),
-            color = LabelColor(id = 3, colorArgb = 0xFFFF9800.toInt())
-        ),
-        LabelWithColor(
-            label = Label(id = 4, colorId = 4, name = "Reading"),
-            color = LabelColor(id = 4, colorArgb = 0xFF9C27B0.toInt())
-        ),
-        LabelWithColor(
-            label = Label(id = 5, colorId = 5, name = "Chill"),
-            color = LabelColor(id = 5, colorArgb = 0xFF00BCD4.toInt())
-        ),
-        LabelWithColor(
-            label = Label(id = 6, colorId = 6, name = "Gaming"),
-            color = LabelColor(id = 6, colorArgb = 0xFFE91E63.toInt())
-        ),
-        LabelWithColor(
-            label = Label(id = 7, colorId = 7, name = "Side Project"),
-            color = LabelColor(id = 7, colorArgb = 0xFF3F51B5.toInt())
-        ),
-        LabelWithColor(
-            label = Label(id = 8, colorId = 8, name = "Meditation"),
-            color = LabelColor(id = 8, colorArgb = 0xFF009688.toInt())
-        )
-    )
-
     TimerTheme(themeMode = themeMode) {
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -431,9 +402,9 @@ fun HomeModalsProcessLabelsFullscreenPreview(
         ) {
             HomeModalsProcess(
                 currentModal = ModalType.LABELS,
-                labels = mockLabels,
+                labels = sampleLabelsWithColor.take(3),
                 timers = emptyList(),
-                activeLabel = mockLabels.first(),
+                activeLabel = sampleLabelsWithColor.take(3).first(),
                 activeTimer = null,
                 onLabelSelected = {},
                 onTimerSelected = {},
@@ -448,16 +419,6 @@ fun HomeModalsProcessLabelsFullscreenPreview(
 fun HomeModalsProcessTimersFullscreenPreview(
     @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
 ) {
-    val mockTimers = listOf(
-        TimerOption(id = 1, value = 5),
-        TimerOption(id = 2, value = 10),
-        TimerOption(id = 3, value = 15),
-        TimerOption(id = 4, value = 25),
-        TimerOption(id = 5, value = 45),
-        TimerOption(id = 6, value = 60),
-        TimerOption(id = 7, value = 90)
-    )
-
     TimerTheme(themeMode = themeMode) {
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -466,9 +427,9 @@ fun HomeModalsProcessTimersFullscreenPreview(
             HomeModalsProcess(
                 currentModal = ModalType.TIMERS,
                 labels = emptyList(),
-                timers = mockTimers,
+                timers = sampleTimerOptions.take(4),
                 activeLabel = null,
-                activeTimer = mockTimers[3],
+                activeTimer = sampleTimerOptions[3],
                 onLabelSelected = {},
                 onTimerSelected = {},
                 onDismiss = {}

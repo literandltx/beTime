@@ -9,14 +9,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlusOne
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,15 +22,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
@@ -78,6 +75,7 @@ internal fun TimerRadialMenuOverlay(
     if (totalSectors == 0) return
 
     val sweepAngle = 360f / totalSectors
+    val midRadius = (innerRadius + outerRadius) / 2f
 
     val backgroundColor = MaterialTheme.colorScheme.surface
     val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
@@ -85,72 +83,115 @@ internal fun TimerRadialMenuOverlay(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            menuItems.forEachIndexed { index, _ ->
-                val startAngle = (index * sweepAngle) - 90f - (sweepAngle / 2f)
-                val colorToDraw = if (activeSectorIndex == index) {
-                    primaryContainerColor
-                } else {
-                    surfaceVariantColor
-                }
-
-                drawArc(
-                    color = colorToDraw,
-                    startAngle = startAngle,
-                    sweepAngle = sweepAngle,
-                    useCenter = true,
-                    topLeft = Offset(boxCenter.x - outerRadius, boxCenter.y - outerRadius),
-                    size = Size(outerRadius * 2, outerRadius * 2),
-                    style = androidx.compose.ui.graphics.drawscope.Fill
-                )
-            }
-
-            if (sectorDividerWidth > 0f) {
-                for (index in 0 until totalSectors) {
-                    val angleDeg = (index * sweepAngle) - 90f - (sweepAngle / 2f)
-                    val rad = Math.toRadians(angleDeg.toDouble())
-
-                    val startX = boxCenter.x + (innerRadius * cos(rad)).toFloat()
-                    val startY = boxCenter.y + (innerRadius * sin(rad)).toFloat()
-                    val endX = boxCenter.x + (outerRadius * cos(rad)).toFloat()
-                    val endY = boxCenter.y + (outerRadius * sin(rad)).toFloat()
-
-                    drawLine(
-                        color = backgroundColor,
-                        start = Offset(startX, startY),
-                        end = Offset(endX, endY),
-                        strokeWidth = sectorDividerWidth
-                    )
-                }
-            }
-
-            drawCircle(
-                color = backgroundColor,
-                radius = innerRadius,
-                center = boxCenter
+            drawRadialMenuCanvas(
+                boxCenter = boxCenter,
+                activeSectorIndex = activeSectorIndex,
+                outerRadius = outerRadius,
+                innerRadius = innerRadius,
+                sectorDividerWidth = sectorDividerWidth,
+                totalSectors = totalSectors,
+                sweepAngle = sweepAngle,
+                backgroundColor = backgroundColor,
+                primaryContainerColor = primaryContainerColor,
+                surfaceVariantColor = surfaceVariantColor
             )
         }
 
-        val midRadius = (innerRadius + outerRadius) / 2f
+        RadialMenuSectorItems(
+            boxCenter = boxCenter,
+            activeSectorIndex = activeSectorIndex,
+            midRadius = midRadius,
+            sweepAngle = sweepAngle,
+            menuItems = menuItems
+        )
+    }
+}
 
-        menuItems.forEachIndexed { index, item ->
-            val angleDeg = (index * sweepAngle) - 90f
-            val rad = Math.toRadians(angleDeg.toDouble())
+private fun DrawScope.drawRadialMenuCanvas(
+    boxCenter: Offset,
+    activeSectorIndex: Int?,
+    outerRadius: Float,
+    innerRadius: Float,
+    sectorDividerWidth: Float,
+    totalSectors: Int,
+    sweepAngle: Float,
+    backgroundColor: Color,
+    primaryContainerColor: Color,
+    surfaceVariantColor: Color
+) {
+    val topLeft = Offset(boxCenter.x - outerRadius, boxCenter.y - outerRadius)
+    val arcSize = Size(outerRadius * 2f, outerRadius * 2f)
 
-            val x = boxCenter.x + (midRadius * cos(rad)).toFloat()
-            val y = boxCenter.y + (midRadius * sin(rad)).toFloat()
+    for (index in 0 until totalSectors) {
+        val startAngle = (index * sweepAngle) - 90f - (sweepAngle / 2f)
+        val sectorColor = if (activeSectorIndex == index) {
+            primaryContainerColor
+        } else {
+            surfaceVariantColor
+        }
 
-            val isSelected = activeSectorIndex == index
+        drawArc(
+            color = sectorColor,
+            startAngle = startAngle,
+            sweepAngle = sweepAngle,
+            useCenter = true,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Fill
+        )
+    }
 
-            Box(
-                modifier = Modifier
-                    .offset {
-                        IntOffset((x - 24.dp.toPx()).roundToInt(), (y - 24.dp.toPx()).roundToInt())
-                    }
-                    .size(48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                item.content(isSelected)
-            }
+    if (sectorDividerWidth > 0f) {
+        for (index in 0 until totalSectors) {
+            val angleDeg = (index * sweepAngle) - 90f - (sweepAngle / 2f)
+            drawLine(
+                color = backgroundColor,
+                start = pointOnCircle(center = boxCenter, radius = innerRadius, angleDeg = angleDeg),
+                end = pointOnCircle(center = boxCenter, radius = outerRadius, angleDeg = angleDeg),
+                strokeWidth = sectorDividerWidth
+            )
+        }
+    }
+
+    drawCircle(
+        color = backgroundColor,
+        radius = innerRadius,
+        center = boxCenter
+    )
+}
+
+@Composable
+private fun RadialMenuSectorItems(
+    boxCenter: Offset,
+    activeSectorIndex: Int?,
+    midRadius: Float,
+    sweepAngle: Float,
+    menuItems: List<RadialMenuItem>
+) {
+    val itemSize = 48.dp
+
+    menuItems.forEachIndexed { index, item ->
+        val angleDeg = (index * sweepAngle) - 90f
+        val itemCenter = pointOnCircle(
+            center = boxCenter,
+            radius = midRadius,
+            angleDeg = angleDeg
+        )
+        val isSelected = activeSectorIndex == index
+
+        Box(
+            modifier = Modifier
+                .offset {
+                    val halfSizePx = (itemSize / 2).toPx()
+                    IntOffset(
+                        x = (itemCenter.x - halfSizePx).roundToInt(),
+                        y = (itemCenter.y - halfSizePx).roundToInt()
+                    )
+                }
+                .size(itemSize),
+            contentAlignment = Alignment.Center
+        ) {
+            item.content(isSelected)
         }
     }
 }
@@ -219,6 +260,18 @@ fun SectorContent(
             style = MaterialTheme.typography.labelSmall
         )
     }
+}
+
+private fun pointOnCircle(
+    center: Offset,
+    radius: Float,
+    angleDeg: Float
+): Offset {
+    val rad = Math.toRadians(angleDeg.toDouble())
+    return Offset(
+        x = center.x + (radius * cos(rad)).toFloat(),
+        y = center.y + (radius * sin(rad)).toFloat()
+    )
 }
 
 @Preview(group = "Timer States", name = "Radial Menu Overlay Preview", showBackground = true, backgroundColor = 0xFF141416)
