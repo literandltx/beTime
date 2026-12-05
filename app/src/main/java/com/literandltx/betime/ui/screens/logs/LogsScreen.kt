@@ -1,8 +1,15 @@
 package com.literandltx.betime.ui.screens.logs
 
 import android.annotation.SuppressLint
+import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +39,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -43,15 +51,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleLabels
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 import kotlinx.coroutines.Job
@@ -67,6 +72,8 @@ fun LogsScreen(
     val uiState by viewModel.logsUiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val formatter = SimpleDateFormat("yy:MM:dd:HH:mm", LocalLocale.current.platformLocale)
     val formattedDate = formatter.format(Date())
@@ -106,6 +113,8 @@ fun LogsScreen(
     LogsScreenContent(
         uiState = uiState,
         modifier = modifier,
+        isImeVisible = isImeVisible,
+        isLandscape = isLandscape,
         onAddClick = viewModel::insert,
         onEditClick = viewModel::update,
         onDeleteClick = viewModel::delete,
@@ -123,6 +132,8 @@ fun LogsScreen(
 fun LogsScreenContent(
     uiState: LogsUiState,
     modifier: Modifier = Modifier,
+    isImeVisible: Boolean,
+    isLandscape: Boolean,
     onAddClick: (TimerRecord) -> Unit = {},
     onEditClick: (TimerRecord) -> Unit = {},
     onDeleteClick: (TimerRecord) -> Unit = {},
@@ -217,12 +228,26 @@ fun LogsScreenContent(
                     bottom = 24.dp
                 )
         ) {
-            LogsHeader(
-                showAddButton = !uiState.isFabEnabled,
-                onStartAddClick = startAddAction,
-                onExportCsv = onExportCsv,
-                onImportCsv = onImportCsv
-            )
+            AnimatedVisibility(
+                visible = !(isLandscape && isImeVisible),
+                enter = fadeIn(
+                    animationSpec = tween(150)
+                ) + expandVertically(
+                    animationSpec = tween(150)
+                ),
+                exit = fadeOut(
+                    animationSpec = tween(0)
+                ) + shrinkVertically(
+                    animationSpec = tween(0)
+                )
+            ) {
+                LogsHeader(
+                    showAddButton = !uiState.isFabEnabled,
+                    onStartAddClick = startAddAction,
+                    onExportCsv = onExportCsv,
+                    onImportCsv = onImportCsv
+                )
+            }
 
             RecordsList(
                 records = displayedRecords,
@@ -299,6 +324,8 @@ fun LogsScreenPreview(
                         labels = sampleLabelsWithColor,
                         isFabEnabled = false
                     ),
+                    isImeVisible = false,
+                    isLandscape = false,
                     modifier = Modifier.fillMaxSize()
                 )
             }
