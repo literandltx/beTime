@@ -3,13 +3,19 @@ package com.literandltx.betime.ui.screens.home
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -27,6 +33,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -134,46 +141,68 @@ fun HomeScreenContent(
     val activeLabel = uiState.activePreset?.label
     val activeTimer = uiState.activePreset?.timerOption
     val isModalOpen = currentModal != ModalType.NONE
+    val horizontalPadding = dimensionResource(R.dimen.padding_content_horizontal)
+
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(all = dimensionResource(R.dimen.padding_content_horizontal))
                 .blur(if (isModalOpen) 20.dp else 0.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                CountdownTimer(
-                    timeLeft = timerState.timeLeft,
-                    totalTimeSeconds = timerState.totalSeconds,
-                    isRunning = timerState.isRunning,
-                    isDotEnabled = isTimerDotEnabled,
-                    isHintsEnabled = isTimerHintsEnabled,
-                    isStartIconEnabled = isTimerStartIconEnabled,
-                    isDoubleClickEnabled = isTimerDoubleClickEnabled,
-                    isSwipeBottomEnabled = isTimerSwipeBottomEnabled,
-                    onPauseToggle = onTimerToggle,
-                    onReset = onTimerReset,
-                    onSwipeTop = onAddMinute,
-                    onSwipeLeft = onTimerReset,
-                    onSwipeRight = onFinishSession,
-                    onSwipeBottom = onFinishSession,
+            val isLandscape = maxWidth > maxHeight
+            val isCompactLandscape = isLandscape && maxHeight < 480.dp
+
+            val contentPadding = rememberAdaptiveHomePadding(
+                isLandscape = isLandscape,
+                horizontalPadding = horizontalPadding,
+                statusBarTop = statusBarTop,
+                navBarBottom = navBarBottom
+            )
+
+            if (isCompactLandscape) {
+                LandscapeHomeLayout(
+                    timerState = timerState,
+                    activeLabel = activeLabel,
+                    isTimerButtonEnabled = isTimerButtonEnabled,
+                    isLabelButtonEnabled = isLabelButtonEnabled,
+                    isTimerDotEnabled = isTimerDotEnabled,
+                    isTimerHintsEnabled = isTimerHintsEnabled,
+                    isTimerStartIconEnabled = isTimerStartIconEnabled,
+                    isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
+                    isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                    contentPadding = contentPadding,
+                    onTimerToggle = onTimerToggle,
+                    onTimerReset = onTimerReset,
+                    onAddMinute = onAddMinute,
+                    onFinishSession = onFinishSession,
+                    onTimersClick = { currentModal = ModalType.TIMERS },
+                    onLabelsClick = { currentModal = ModalType.LABELS },
+                    onMenuVisibilityChanged = onMenuVisibilityChanged
+                )
+            } else {
+                PortraitHomeLayout(
+                    timerState = timerState,
+                    activeLabel = activeLabel,
+                    isTimerButtonEnabled = isTimerButtonEnabled,
+                    isLabelButtonEnabled = isLabelButtonEnabled,
+                    isTimerDotEnabled = isTimerDotEnabled,
+                    isTimerHintsEnabled = isTimerHintsEnabled,
+                    isTimerStartIconEnabled = isTimerStartIconEnabled,
+                    isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
+                    isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                    contentPadding = contentPadding,
+                    onTimerToggle = onTimerToggle,
+                    onTimerReset = onTimerReset,
+                    onAddMinute = onAddMinute,
+                    onFinishSession = onFinishSession,
+                    onTimersClick = { currentModal = ModalType.TIMERS },
+                    onLabelsClick = { currentModal = ModalType.LABELS },
                     onMenuVisibilityChanged = onMenuVisibilityChanged
                 )
             }
-
-            HomeBottomControls(
-                activeLabel = activeLabel,
-                isTimerButtonEnabled = isTimerButtonEnabled,
-                isLabelButtonEnabled = isLabelButtonEnabled,
-                onTimersClick = { currentModal = ModalType.TIMERS },
-                onLabelsClick = { currentModal = ModalType.LABELS }
-            )
         }
 
         HomeModalsProcess(
@@ -185,6 +214,154 @@ fun HomeScreenContent(
             onLabelSelected = onLabelSelected,
             onTimerSelected = onTimerSelected,
             onDismiss = { currentModal = ModalType.NONE }
+        )
+    }
+}
+
+@Composable
+private fun rememberAdaptiveHomePadding(
+    isLandscape: Boolean,
+    horizontalPadding: Dp,
+    statusBarTop: Dp,
+    navBarBottom: Dp
+): PaddingValues {
+    return if (isLandscape) {
+        val balancedVertical = maxOf(horizontalPadding, statusBarTop, navBarBottom)
+
+        PaddingValues(
+            start = horizontalPadding,
+            end = horizontalPadding,
+            top = balancedVertical,
+            bottom = navBarBottom
+        )
+    } else {
+        val safeBottom = maxOf(horizontalPadding, navBarBottom + 12.dp)
+
+        PaddingValues(
+            start = horizontalPadding,
+            end = horizontalPadding,
+            top = maxOf(horizontalPadding, statusBarTop),
+            bottom = safeBottom
+        )
+    }
+}
+
+@Composable
+private fun PortraitHomeLayout(
+    timerState: TimerUiState,
+    activeLabel: LabelWithColor?,
+    isTimerButtonEnabled: Boolean,
+    isLabelButtonEnabled: Boolean,
+    isTimerDotEnabled: Boolean,
+    isTimerHintsEnabled: Boolean,
+    isTimerStartIconEnabled: Boolean,
+    isTimerDoubleClickEnabled: Boolean,
+    isTimerSwipeBottomEnabled: Boolean,
+    contentPadding: PaddingValues,
+    onTimerToggle: () -> Unit,
+    onTimerReset: () -> Unit,
+    onAddMinute: () -> Unit,
+    onFinishSession: () -> Unit,
+    onTimersClick: () -> Unit,
+    onLabelsClick: () -> Unit,
+    onMenuVisibilityChanged: (Boolean) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            CountdownTimer(
+                timeLeft = timerState.timeLeft,
+                totalTimeSeconds = timerState.totalSeconds,
+                isRunning = timerState.isRunning,
+                isDotEnabled = isTimerDotEnabled,
+                isHintsEnabled = isTimerHintsEnabled,
+                isStartIconEnabled = isTimerStartIconEnabled,
+                isDoubleClickEnabled = isTimerDoubleClickEnabled,
+                isSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                onPauseToggle = onTimerToggle,
+                onReset = onTimerReset,
+                onSwipeTop = onAddMinute,
+                onSwipeLeft = onTimerReset,
+                onSwipeRight = onFinishSession,
+                onSwipeBottom = onFinishSession,
+                onMenuVisibilityChanged = onMenuVisibilityChanged
+            )
+        }
+
+        HomeBottomControls(
+            activeLabel = activeLabel,
+            isTimerButtonEnabled = isTimerButtonEnabled,
+            isLabelButtonEnabled = isLabelButtonEnabled,
+            onTimersClick = onTimersClick,
+            onLabelsClick = onLabelsClick
+        )
+    }
+}
+
+@Composable
+private fun LandscapeHomeLayout(
+    timerState: TimerUiState,
+    activeLabel: LabelWithColor?,
+    isTimerButtonEnabled: Boolean,
+    isLabelButtonEnabled: Boolean,
+    isTimerDotEnabled: Boolean,
+    isTimerHintsEnabled: Boolean,
+    isTimerStartIconEnabled: Boolean,
+    isTimerDoubleClickEnabled: Boolean,
+    isTimerSwipeBottomEnabled: Boolean,
+    contentPadding: PaddingValues,
+    onTimerToggle: () -> Unit,
+    onTimerReset: () -> Unit,
+    onAddMinute: () -> Unit,
+    onFinishSession: () -> Unit,
+    onTimersClick: () -> Unit,
+    onLabelsClick: () -> Unit,
+    onMenuVisibilityChanged: (Boolean) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            CountdownTimer(
+                timeLeft = timerState.timeLeft,
+                totalTimeSeconds = timerState.totalSeconds,
+                isRunning = timerState.isRunning,
+                isDotEnabled = isTimerDotEnabled,
+                isHintsEnabled = isTimerHintsEnabled,
+                isStartIconEnabled = isTimerStartIconEnabled,
+                isDoubleClickEnabled = isTimerDoubleClickEnabled,
+                isSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                onPauseToggle = onTimerToggle,
+                onReset = onTimerReset,
+                onSwipeTop = onAddMinute,
+                onSwipeLeft = onTimerReset,
+                onSwipeRight = onFinishSession,
+                onSwipeBottom = onFinishSession,
+                onMenuVisibilityChanged = onMenuVisibilityChanged
+            )
+        }
+
+        HomeBottomControls(
+            activeLabel = activeLabel,
+            isTimerButtonEnabled = isTimerButtonEnabled,
+            isLabelButtonEnabled = isLabelButtonEnabled,
+            onTimersClick = onTimersClick,
+            onLabelsClick = onLabelsClick
         )
     }
 }

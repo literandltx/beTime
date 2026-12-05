@@ -112,7 +112,13 @@ fun CountdownTimer(
             },
         contentAlignment = Alignment.Center
     ) {
-        val dynamicSize = minOf(maxWidth, maxHeight) * 0.8f
+        val availableSize = minOf(maxWidth, maxHeight)
+
+        val dynamicSize = availableSize * when {
+            maxHeight < 400.dp -> 0.95f
+            maxHeight < 600.dp -> 0.9f
+            else -> 0.85f
+        }
         Box(
             modifier = Modifier
                 .size(dynamicSize)
