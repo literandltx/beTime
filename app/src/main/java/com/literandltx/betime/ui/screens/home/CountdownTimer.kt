@@ -389,45 +389,31 @@ private fun rememberTimerProgress(
     totalTimeSeconds: Int,
     isRunning: Boolean
 ): Float {
-    val initialFraction = if (totalTimeSeconds > 0) {
-        timeLeft.toFloat() / totalTimeSeconds.toFloat()
-    } else {
-        1f
-    }
-    val progressAnim = remember { Animatable(initialFraction) }
+    val safeTotal = totalTimeSeconds.coerceAtLeast(1)
+    val fraction = (timeLeft.toFloat() / safeTotal.toFloat()).coerceIn(0f, 1f)
+    val progressAnim = remember { Animatable(fraction) }
 
-    LaunchedEffect(isRunning) {
+    LaunchedEffect(isRunning, timeLeft, totalTimeSeconds) {
+        if (totalTimeSeconds <= 0) {
+            progressAnim.snapTo(1f)
+            return@LaunchedEffect
+        }
+
         if (isRunning) {
-            val currentFraction = if (totalTimeSeconds > 0) {
-                timeLeft.toFloat() / totalTimeSeconds.toFloat()
-            } else {
-                0f
-            }
-            progressAnim.snapTo(currentFraction)
-
-            val duration = timeLeft * 1000L
-            if (duration > 0) {
+            progressAnim.snapTo(fraction)
+            val remainingMs = (timeLeft * 1000L).coerceAtLeast(0L)
+            if (remainingMs > 0L) {
                 progressAnim.animateTo(
                     targetValue = 0f,
                     animationSpec = tween(
-                        durationMillis = duration.toInt(),
+                        durationMillis = remainingMs.toInt(),
                         easing = LinearEasing
                     )
                 )
             }
         } else {
             progressAnim.stop()
-        }
-    }
-
-    LaunchedEffect(timeLeft, totalTimeSeconds) {
-        if (!isRunning) {
-            val targetProgress = if (totalTimeSeconds > 0) {
-                timeLeft.toFloat() / totalTimeSeconds.toFloat()
-            } else {
-                1f
-            }
-            if (timeLeft <= 0 && totalTimeSeconds > 0) {
+            if (timeLeft <= 0) {
                 progressAnim.snapTo(0f)
                 progressAnim.animateTo(
                     targetValue = 1f,
@@ -437,7 +423,7 @@ private fun rememberTimerProgress(
                     )
                 )
             } else {
-                progressAnim.snapTo(targetProgress)
+                progressAnim.snapTo(fraction)
             }
         }
     }
