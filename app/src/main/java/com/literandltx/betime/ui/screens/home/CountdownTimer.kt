@@ -139,31 +139,14 @@ fun CountdownTimer(
                         while (true) {
                             val downEvent = awaitFirstDown()
                             val downPosition = downEvent.position
-                            val longPressTimeout = TimerConstants.LONG_PRESS_TIMEOUT_MS
 
-                            var releasedBeforeLongPress = false
-                            var currentPosition = downPosition
-                            var hasMovedSignificantly = false
+                            val pressState = waitForLongPressOrEarlyRelease(
+                                downPosition = downPosition,
+                                touchSlop = touchSlop,
+                                longPressTimeoutMs = TimerConstants.LONG_PRESS_TIMEOUT_MS
+                            )
 
-                            val longPressOccurred = withTimeoutOrNull(longPressTimeout) {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull() ?: break
-                                    currentPosition = change.position
-
-                                    if (hypot(currentPosition.x - downPosition.x, currentPosition.y - downPosition.y) > touchSlop) {
-                                        hasMovedSignificantly = true
-                                    }
-
-                                    if (!change.pressed) {
-                                        releasedBeforeLongPress = true
-                                        break
-                                    }
-                                }
-                                releasedBeforeLongPress
-                            }
-
-                            if (longPressOccurred == null) {
+                            if (pressState.longPressReached) {
                                 isMenuVisible = true
                                 currentSectorIndex = null
                                 activeSectorIndex = null
@@ -189,55 +172,34 @@ fun CountdownTimer(
                                 isMenuVisible = false
                                 currentSectorIndex = null
                                 activeSectorIndex = null
-
-                            } else if (releasedBeforeLongPress) {
-                                if (hasMovedSignificantly) {
-                                    val dx = currentPosition.x - downPosition.x
-                                    val dy = currentPosition.y - downPosition.y
-
-                                    if (isSwipeBottomEnabled && dy > swipeDownThreshold && dy > abs(dx)) {
-                                        scaleController.animateSecondaryAction()
-                                        onSwipeBottom()
-                                        lastTapTime = 0L
-                                    }
-                                    continue
-                                }
-
-                                if (!isDoubleClickEnabled) {
-                                    scaleController.animateClick()
-                                    startIndicatorController.trigger()
-                                    onPauseToggle()
-                                } else {
-                                    val now = System.currentTimeMillis()
-                                    if (now - lastTapTime < TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
+                            } else if (pressState.releasedBeforeLongPress) {
+                                handleQuickGesture(
+                                    downPosition = downPosition,
+                                    releasePosition = pressState.currentPosition,
+                                    hasMovedSignificantly = pressState.hasMovedSignificantly,
+                                    swipeDownThreshold = swipeDownThreshold,
+                                    isDoubleClickEnabled = isDoubleClickEnabled,
+                                    isSwipeBottomEnabled = isSwipeBottomEnabled,
+                                    lastTapTime = lastTapTime,
+                                    onLastTapTimeChanged = { lastTapTime = it },
+                                    onPrimaryClick = {
+                                        scaleController.animateClick()
+                                        startIndicatorController.trigger()
+                                        onPauseToggle()
+                                    },
+                                    onDoubleClickReset = {
                                         scaleController.animateSecondaryAction()
                                         onReset()
-                                        lastTapTime = 0L
-                                    } else {
-                                        lastTapTime = now
-                                        val secondDown = withTimeoutOrNull(TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
-                                            awaitFirstDown(false)
-                                        }
-                                        if (secondDown != null) {
-                                            scaleController.animateSecondaryAction()
-                                            onSwipeRight()
-                                            lastTapTime = 0L
-                                            try {
-                                                withTimeoutOrNull(TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
-                                                    while (true) {
-                                                        val event = awaitPointerEvent()
-                                                        if (!event.changes.any { it.pressed }) break
-                                                    }
-                                                }
-                                            } catch (_: Exception) {
-                                            }
-                                        } else {
-                                            scaleController.animateClick()
-                                            startIndicatorController.trigger()
-                                            onPauseToggle()
-                                        }
+                                    },
+                                    onSwipeRight = {
+                                        scaleController.animateSecondaryAction()
+                                        onSwipeRight()
+                                    },
+                                    onSwipeBottom = {
+                                        scaleController.animateSecondaryAction()
+                                        onSwipeBottom()
                                     }
-                                }
+                                )
                             }
                         }
                     }
@@ -657,6 +619,107 @@ private suspend fun AwaitPointerEventScope.trackRadialMenuSelection(
         selectedSectorIndex
     } catch (_: Exception) {
         null
+    }
+}
+
+private data class LongPressWaitResult(
+    val longPressReached: Boolean,
+    val releasedBeforeLongPress: Boolean,
+    val currentPosition: Offset,
+    val hasMovedSignificantly: Boolean
+)
+
+private suspend fun AwaitPointerEventScope.waitForLongPressOrEarlyRelease(
+    downPosition: Offset,
+    touchSlop: Float,
+    longPressTimeoutMs: Long
+): LongPressWaitResult {
+    var releasedBeforeLongPress = false
+    var currentPosition = downPosition
+    var hasMovedSignificantly = false
+
+    val finishedBeforeTimeout = withTimeoutOrNull(longPressTimeoutMs) {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull() ?: break
+            currentPosition = change.position
+
+            if (hypot(currentPosition.x - downPosition.x, currentPosition.y - downPosition.y) > touchSlop) {
+                hasMovedSignificantly = true
+            }
+
+            if (!change.pressed) {
+                releasedBeforeLongPress = true
+                break
+            }
+        }
+        releasedBeforeLongPress
+    }
+
+    return LongPressWaitResult(
+        longPressReached = finishedBeforeTimeout == null,
+        releasedBeforeLongPress = releasedBeforeLongPress,
+        currentPosition = currentPosition,
+        hasMovedSignificantly = hasMovedSignificantly
+    )
+}
+
+private suspend fun AwaitPointerEventScope.handleQuickGesture(
+    downPosition: Offset,
+    releasePosition: Offset,
+    hasMovedSignificantly: Boolean,
+    swipeDownThreshold: Float,
+    isDoubleClickEnabled: Boolean,
+    isSwipeBottomEnabled: Boolean,
+    lastTapTime: Long,
+    onLastTapTimeChanged: (Long) -> Unit,
+    onPrimaryClick: () -> Unit,
+    onDoubleClickReset: () -> Unit,
+    onSwipeRight: () -> Unit,
+    onSwipeBottom: () -> Unit
+) {
+    if (hasMovedSignificantly) {
+        val dx = releasePosition.x - downPosition.x
+        val dy = releasePosition.y - downPosition.y
+
+        if (isSwipeBottomEnabled && dy > swipeDownThreshold && dy > abs(dx)) {
+            onSwipeBottom()
+            onLastTapTimeChanged(0L)
+        }
+        return
+    }
+
+    if (!isDoubleClickEnabled) {
+        onPrimaryClick()
+        return
+    }
+
+    val now = System.currentTimeMillis()
+    if (now - lastTapTime < TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
+        onDoubleClickReset()
+        onLastTapTimeChanged(0L)
+        return
+    }
+
+    onLastTapTimeChanged(now)
+    val secondDown = withTimeoutOrNull(TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
+        awaitFirstDown(false)
+    }
+
+    if (secondDown != null) {
+        onSwipeRight()
+        onLastTapTimeChanged(0L)
+        try {
+            withTimeoutOrNull(TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    if (!event.changes.any { it.pressed }) break
+                }
+            }
+        } catch (_: Exception) {
+        }
+    } else {
+        onPrimaryClick()
     }
 }
 
