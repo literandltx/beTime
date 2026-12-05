@@ -4,8 +4,18 @@ import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
+import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
+import kotlin.collections.listOf
+
+val sampleTimerOptions = listOf(
+    TimerOption(id = 3, value = 15),
+    TimerOption(id = 4, value = 25),
+    TimerOption(id = 5, value = 45),
+    TimerOption(id = 6, value = 60),
+    TimerOption(id = 7, value = 90)
+)
 
 val sampleColors = listOf(
     LabelColor(id = 1, colorArgb = 0xFF3478F6.toInt(), orderIndex = 0),
