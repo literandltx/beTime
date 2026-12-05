@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.dimensionResource
@@ -54,7 +55,7 @@ import com.literandltx.betime.ui.shared.HourglassIcon
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.TimerConstants
 import com.literandltx.betime.util.formatTime
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -167,31 +168,16 @@ fun CountdownTimer(
                                 currentSectorIndex = null
                                 activeSectorIndex = null
 
-                                val released = try {
-                                    while (true) {
-                                        val event = awaitPointerEvent()
-                                        val change = event.changes.firstOrNull()
-
-                                        if (change != null) {
-                                            currentPosition = change.position
-                                            val calculatedIndex = calculateRadialSectorIndex(
-                                                pointerPosition = currentPosition,
-                                                center = localCenter,
-                                                totalSectors = totalSectors
-                                            )
-                                            currentSectorIndex = calculatedIndex
-                                            activeSectorIndex = calculatedIndex
-                                        }
-
-                                        if (!event.changes.any { it.pressed }) break
-                                    }
-                                    true
-                                } catch (_: Exception) {
-                                    false
+                                val selectedIndex = trackRadialMenuSelection(
+                                    center = localCenter,
+                                    totalSectors = totalSectors
+                                ) { index ->
+                                    currentSectorIndex = index
+                                    activeSectorIndex = index
                                 }
 
-                                if (released) {
-                                    when (RadialAction.fromIndex(currentSectorIndex)) {
+                                if (selectedIndex != null) {
+                                    when (RadialAction.fromIndex(selectedIndex)) {
                                         RadialAction.TOP -> onSwipeTop()
                                         RadialAction.RIGHT -> onSwipeRight()
                                         RadialAction.BOTTOM -> {}
@@ -201,6 +187,7 @@ fun CountdownTimer(
                                 }
 
                                 isMenuVisible = false
+                                currentSectorIndex = null
                                 activeSectorIndex = null
 
                             } else if (releasedBeforeLongPress) {
@@ -544,7 +531,7 @@ private fun rememberTimerStartIndicatorController(
 
 private class TimerStartIndicatorController(
     private val alphaAnim: Animatable<Float, *>,
-    private val coroutineScope: kotlinx.coroutines.CoroutineScope,
+    private val coroutineScope: CoroutineScope,
     private val isEnabled: () -> Boolean,
     private val setVisible: (Boolean) -> Unit,
     private val readVisible: () -> Boolean
@@ -641,6 +628,36 @@ private fun calculateRadialSectorIndex(
 
     val sweepAngle = 360.0 / totalSectors
     return (angle / sweepAngle).toInt() % totalSectors
+}
+
+private suspend fun AwaitPointerEventScope.trackRadialMenuSelection(
+    center: Offset,
+    totalSectors: Int,
+    onSectorChanged: (Int?) -> Unit
+): Int? {
+    var selectedSectorIndex: Int? = null
+    onSectorChanged(null)
+
+    return try {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull()
+
+            if (change != null) {
+                selectedSectorIndex = calculateRadialSectorIndex(
+                    pointerPosition = change.position,
+                    center = center,
+                    totalSectors = totalSectors
+                )
+                onSectorChanged(selectedSectorIndex)
+            }
+
+            if (!event.changes.any { it.pressed }) break
+        }
+        selectedSectorIndex
+    } catch (_: Exception) {
+        null
+    }
 }
 
 @Preview(group = "Timer States", name = "Default State", showBackground = true)
