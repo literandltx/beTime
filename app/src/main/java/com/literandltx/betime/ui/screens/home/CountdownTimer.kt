@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.dimensionResource
@@ -54,6 +55,7 @@ import com.literandltx.betime.ui.shared.HourglassIcon
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.TimerConstants
 import com.literandltx.betime.util.formatTime
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -82,77 +84,21 @@ fun CountdownTimer(
     onSwipeBottom: () -> Unit = {},
     onMenuVisibilityChanged: (Boolean) -> Unit = {}
 ) {
-    val scaleAnim = remember { Animatable(1f) }
-    val coroutineScope = rememberCoroutineScope()
-
-    val currentIsStartIconEnabled by rememberUpdatedState(isStartIconEnabled)
-    var showStartIcon by remember { mutableStateOf(false) }
-    val timerStartIndicatorIconAlpha = remember { Animatable(0f) }
+    val scaleController = rememberTimerScaleController()
+    val startIndicatorController = rememberTimerStartIndicatorController(isEnabled = isStartIconEnabled)
+    val animatedProgress = rememberTimerProgress(
+        timeLeft = timeLeft,
+        totalTimeSeconds = totalTimeSeconds,
+        isRunning = isRunning
+    )
 
     var isMenuVisible by remember { mutableStateOf(false) }
     var boxCenter by remember { mutableStateOf(Offset.Zero) }
     var activeSectorIndex by remember { mutableStateOf<Int?>(null) }
     var currentSectorIndex by remember { mutableStateOf<Int?>(null) }
 
-    val menuItems = listOf(
-        RadialMenuItem(RadialAction.TOP) { isSelected ->
-            TimerRadialSectorTop(isSelected = isSelected)
-        },
-        RadialMenuItem(RadialAction.RIGHT) { isSelected ->
-            TimerRadialSectorRight(isSelected = isSelected)
-        },
-        RadialMenuItem(RadialAction.BOTTOM) { isSelected ->
-            TimerRadialSectorBottom(isSelected = isSelected)
-        },
-        RadialMenuItem(RadialAction.LEFT) { isSelected ->
-            TimerRadialSectorLeft(isSelected = isSelected)
-        }
-    )
+    val menuItems = rememberTimerRadialMenuItems()
     val totalSectors = menuItems.size
-
-    val progressAnim = remember { Animatable(if (totalTimeSeconds > 0) timeLeft.toFloat() / totalTimeSeconds.toFloat() else 1f) }
-
-    LaunchedEffect(isRunning) {
-        if (isRunning) {
-            val currentFraction = if (totalTimeSeconds > 0) {
-                timeLeft.toFloat() / totalTimeSeconds.toFloat()
-            } else {
-                0f
-            }
-            progressAnim.snapTo(currentFraction)
-
-            val duration = timeLeft * 1000L
-            if (duration > 0) {
-                progressAnim.animateTo(
-                    targetValue = 0f,
-                    animationSpec = tween(
-                        durationMillis = duration.toInt(),
-                        easing = LinearEasing
-                    )
-                )
-            }
-        } else {
-            progressAnim.stop()
-        }
-    }
-
-    LaunchedEffect(timeLeft, totalTimeSeconds) {
-        if (!isRunning) {
-            val targetProgress = if (totalTimeSeconds > 0) timeLeft.toFloat() / totalTimeSeconds.toFloat() else 1f
-            if (timeLeft <= 0 && totalTimeSeconds > 0) {
-                progressAnim.snapTo(0f)
-                progressAnim.animateTo(
-                    targetValue = 1f,
-                    animationSpec = tween(
-                        durationMillis = TimerConstants.TIMER_FINISH_SWEEP_DURATION_MS,
-                        easing = LinearEasing
-                    )
-                )
-            } else {
-                progressAnim.snapTo(targetProgress)
-            }
-        }
-    }
 
     LaunchedEffect(isMenuVisible) {
         onMenuVisibilityChanged(isMenuVisible)
@@ -180,76 +126,28 @@ fun CountdownTimer(
                         while (true) {
                             val downEvent = awaitFirstDown()
                             val downPosition = downEvent.position
-                            val longPressTimeout = TimerConstants.LONG_PRESS_TIMEOUT_MS
 
-                            var releasedBeforeLongPress = false
-                            var currentPosition = downPosition
-                            var hasMovedSignificantly = false
+                            val pressState = waitForLongPressOrEarlyRelease(
+                                downPosition = downPosition,
+                                touchSlop = touchSlop,
+                                longPressTimeoutMs = TimerConstants.LONG_PRESS_TIMEOUT_MS
+                            )
 
-                            val longPressOccurred = withTimeoutOrNull(longPressTimeout) {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull() ?: break
-                                    currentPosition = change.position
-
-                                    if (hypot(currentPosition.x - downPosition.x, currentPosition.y - downPosition.y) > touchSlop) {
-                                        hasMovedSignificantly = true
-                                    }
-
-                                    if (!change.pressed) {
-                                        releasedBeforeLongPress = true
-                                        break
-                                    }
-                                }
-                                releasedBeforeLongPress
-                            }
-
-                            if (longPressOccurred == null) {
+                            if (pressState.longPressReached) {
                                 isMenuVisible = true
                                 currentSectorIndex = null
                                 activeSectorIndex = null
 
-                                val released = try {
-                                    while (true) {
-                                        val event = awaitPointerEvent()
-                                        val change = event.changes.firstOrNull()
-
-                                        if (change != null) {
-                                            currentPosition = change.position
-                                            val dx = currentPosition.x - localCenter.x
-                                            val dy = currentPosition.y - localCenter.y
-                                            val distance = hypot(dx, dy)
-
-                                            if (distance > TimerConstants.RADIAL_DEADZONE_RADIUS) {
-                                                var angle = atan2(dy, dx) * (180f / Math.PI)
-
-                                                angle += 90.0
-                                                if (angle < 0) {
-                                                    angle += 360.0
-                                                }
-
-                                                angle = (angle + 45.0) % 360.0
-
-                                                val sweepAngle = 360.0 / totalSectors
-                                                val calculatedIndex = (angle / sweepAngle).toInt() % totalSectors
-
-                                                currentSectorIndex = calculatedIndex
-                                                activeSectorIndex = currentSectorIndex
-                                            } else {
-                                                currentSectorIndex = null
-                                                activeSectorIndex = null
-                                            }
-                                        }
-
-                                        if (!event.changes.any { it.pressed }) break
-                                    }
-                                    true
-                                } catch (_: Exception) {
-                                    false
+                                val selectedIndex = trackRadialMenuSelection(
+                                    center = localCenter,
+                                    totalSectors = totalSectors
+                                ) { index ->
+                                    currentSectorIndex = index
+                                    activeSectorIndex = index
                                 }
 
-                                if (released) {
-                                    when (RadialAction.fromIndex(currentSectorIndex)) {
+                                if (selectedIndex != null) {
+                                    when (RadialAction.fromIndex(selectedIndex)) {
                                         RadialAction.TOP -> onSwipeTop()
                                         RadialAction.RIGHT -> onSwipeRight()
                                         RadialAction.BOTTOM -> {}
@@ -259,145 +157,36 @@ fun CountdownTimer(
                                 }
 
                                 isMenuVisible = false
+                                currentSectorIndex = null
                                 activeSectorIndex = null
-
-                            } else if (releasedBeforeLongPress) {
-                                if (hasMovedSignificantly) {
-                                    val dx = currentPosition.x - downPosition.x
-                                    val dy = currentPosition.y - downPosition.y
-
-                                    if (isSwipeBottomEnabled && dy > swipeDownThreshold && dy > abs(dx)) {
-                                        coroutineScope.launch {
-                                            scaleAnim.animateTo(
-                                                targetValue = TimerConstants.DOUBLE_CLICK_SCALE_TARGET,
-                                                animationSpec = tween(
-                                                    durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_IN_DURATION_MS,
-                                                    easing = FastOutLinearInEasing
-                                                )
-                                            )
-                                            scaleAnim.animateTo(
-                                                targetValue = 1f,
-                                                animationSpec = tween(
-                                                    durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_OUT_DURATION_MS,
-                                                    easing = LinearEasing
-                                                )
-                                            )
-                                        }
-                                        onSwipeBottom()
-                                        lastTapTime = 0L
-                                    }
-                                    continue
-                                }
-
-                                if (!isDoubleClickEnabled) {
-                                    coroutineScope.launch {
-                                        scaleAnim.animateTo(
-                                            targetValue = TimerConstants.CLICK_SCALE_IN_TARGET,
-                                            animationSpec = tween(
-                                                durationMillis = TimerConstants.CLICK_SCALE_ANIMATION_IN_DURATION_MS,
-                                                easing = FastOutLinearInEasing
-                                            )
-                                        )
-                                        scaleAnim.animateTo(
-                                            targetValue = 1f,
-                                            animationSpec = tween(
-                                                durationMillis = TimerConstants.CLICK_SCALE_ANIMATION_OUT_DURATION_MS,
-                                                easing = LinearEasing
-                                            )
-                                        )
-                                    }
-
-                                    if (currentIsStartIconEnabled) {
-                                        showStartIcon = true
-                                        coroutineScope.launch {
-                                            timerStartIndicatorIconAlpha.snapTo(1f)
-                                            delay(TimerConstants.TIMER_ICON_VISIBLE_DURATION_MS.milliseconds)
-                                            timerStartIndicatorIconAlpha.animateTo(
-                                                targetValue = 0f,
-                                                animationSpec = tween(durationMillis = TimerConstants.TIMER_ICON_FADE_OUT_DURATION_MS, easing = LinearEasing)
-                                            )
-                                            showStartIcon = false
-                                        }
-                                    }
-
-                                    onPauseToggle()
-                                } else {
-                                    val now = System.currentTimeMillis()
-                                    if (now - lastTapTime < TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
-                                        coroutineScope.launch {
-                                            scaleAnim.animateTo(
-                                                targetValue = TimerConstants.DOUBLE_CLICK_SCALE_TARGET,
-                                                animationSpec = tween(durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_IN_DURATION_MS, easing = FastOutLinearInEasing)
-                                            )
-                                            scaleAnim.animateTo(
-                                                targetValue = 1f,
-                                                animationSpec = tween(durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_OUT_DURATION_MS, easing = LinearEasing)
-                                            )
-                                        }
+                            } else if (pressState.releasedBeforeLongPress) {
+                                handleQuickGesture(
+                                    downPosition = downPosition,
+                                    releasePosition = pressState.currentPosition,
+                                    hasMovedSignificantly = pressState.hasMovedSignificantly,
+                                    swipeDownThreshold = swipeDownThreshold,
+                                    isDoubleClickEnabled = isDoubleClickEnabled,
+                                    isSwipeBottomEnabled = isSwipeBottomEnabled,
+                                    lastTapTime = lastTapTime,
+                                    onLastTapTimeChanged = { lastTapTime = it },
+                                    onPrimaryClick = {
+                                        scaleController.animateClick()
+                                        startIndicatorController.trigger()
+                                        onPauseToggle()
+                                    },
+                                    onDoubleClickReset = {
+                                        scaleController.animateSecondaryAction()
                                         onReset()
-                                        lastTapTime = 0L
-                                    } else {
-                                        lastTapTime = now
-                                        val secondDown = withTimeoutOrNull(TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
-                                            awaitFirstDown(false)
-                                        }
-                                        if (secondDown != null) {
-                                            coroutineScope.launch {
-                                                scaleAnim.animateTo(
-                                                    targetValue = TimerConstants.DOUBLE_CLICK_SCALE_TARGET,
-                                                    animationSpec = tween(durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_IN_DURATION_MS, easing = FastOutLinearInEasing)
-                                                )
-                                                scaleAnim.animateTo(
-                                                    targetValue = 1f,
-                                                    animationSpec = tween(durationMillis = TimerConstants.DOUBLE_CLICK_SCALE_OUT_DURATION_MS, easing = LinearEasing)
-                                                )
-                                            }
-                                            onSwipeRight()
-                                            lastTapTime = 0L
-                                            try {
-                                                withTimeoutOrNull(TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
-                                                    while (true) {
-                                                        val event = awaitPointerEvent()
-                                                        if (!event.changes.any { it.pressed }) break
-                                                    }
-                                                }
-                                            } catch (_: Exception) {
-                                            }
-                                        } else {
-                                            coroutineScope.launch {
-                                                scaleAnim.animateTo(
-                                                    targetValue = TimerConstants.CLICK_SCALE_IN_TARGET,
-                                                    animationSpec = tween(
-                                                        durationMillis = TimerConstants.CLICK_SCALE_ANIMATION_IN_DURATION_MS,
-                                                        easing = FastOutLinearInEasing
-                                                    )
-                                                )
-                                                scaleAnim.animateTo(
-                                                    targetValue = 1f,
-                                                    animationSpec = tween(
-                                                        durationMillis = TimerConstants.CLICK_SCALE_ANIMATION_OUT_DURATION_MS,
-                                                        easing = LinearEasing
-                                                    )
-                                                )
-                                            }
-
-                                            if (currentIsStartIconEnabled) {
-                                                showStartIcon = true
-                                                coroutineScope.launch {
-                                                    timerStartIndicatorIconAlpha.snapTo(1f)
-                                                    delay(TimerConstants.TIMER_ICON_VISIBLE_DURATION_MS.milliseconds)
-                                                    timerStartIndicatorIconAlpha.animateTo(
-                                                        targetValue = 0f,
-                                                        animationSpec = tween(durationMillis = TimerConstants.TIMER_ICON_FADE_OUT_DURATION_MS, easing = LinearEasing)
-                                                    )
-                                                    showStartIcon = false
-                                                }
-                                            }
-
-                                            onPauseToggle()
-                                        }
+                                    },
+                                    onSwipeRight = {
+                                        scaleController.animateSecondaryAction()
+                                        onSwipeRight()
+                                    },
+                                    onSwipeBottom = {
+                                        scaleController.animateSecondaryAction()
+                                        onSwipeBottom()
                                     }
-                                }
+                                )
                             }
                         }
                     }
@@ -406,7 +195,7 @@ fun CountdownTimer(
             contentAlignment = Alignment.Center
         ) {
             TimerProgressRing(
-                animatedProgress = progressAnim.value,
+                animatedProgress = animatedProgress,
                 isRunning = isRunning,
                 isDotEnabled = isDotEnabled,
                 timeLeft = timeLeft,
@@ -415,7 +204,7 @@ fun CountdownTimer(
 
             TimerDisplay(
                 timeLeft = timeLeft,
-                scale = scaleAnim.value,
+                scale = scaleController.scale,
                 isRunning = isRunning,
                 isNotActive = timeLeft == totalTimeSeconds || timeLeft <= 0,
                 isHintsEnabled = isHintsEnabled,
@@ -424,8 +213,8 @@ fun CountdownTimer(
         }
 
         TimerStartIndicator(
-            isVisible = isStartIconEnabled && showStartIcon,
-            alpha = timerStartIndicatorIconAlpha.value
+            isVisible = startIndicatorController.isVisible,
+            alpha = startIndicatorController.alpha
         )
 
         if (isMenuVisible && boxCenter != Offset.Zero) {
@@ -591,6 +380,353 @@ internal fun TimerStartIndicator(
                     .alpha(alpha)
             )
         }
+    }
+}
+
+@Composable
+private fun rememberTimerProgress(
+    timeLeft: Int,
+    totalTimeSeconds: Int,
+    isRunning: Boolean
+): Float {
+    val initialFraction = if (totalTimeSeconds > 0) {
+        timeLeft.toFloat() / totalTimeSeconds.toFloat()
+    } else {
+        1f
+    }
+    val progressAnim = remember { Animatable(initialFraction) }
+
+    LaunchedEffect(isRunning) {
+        if (isRunning) {
+            val currentFraction = if (totalTimeSeconds > 0) {
+                timeLeft.toFloat() / totalTimeSeconds.toFloat()
+            } else {
+                0f
+            }
+            progressAnim.snapTo(currentFraction)
+
+            val duration = timeLeft * 1000L
+            if (duration > 0) {
+                progressAnim.animateTo(
+                    targetValue = 0f,
+                    animationSpec = tween(
+                        durationMillis = duration.toInt(),
+                        easing = LinearEasing
+                    )
+                )
+            }
+        } else {
+            progressAnim.stop()
+        }
+    }
+
+    LaunchedEffect(timeLeft, totalTimeSeconds) {
+        if (!isRunning) {
+            val targetProgress = if (totalTimeSeconds > 0) {
+                timeLeft.toFloat() / totalTimeSeconds.toFloat()
+            } else {
+                1f
+            }
+            if (timeLeft <= 0 && totalTimeSeconds > 0) {
+                progressAnim.snapTo(0f)
+                progressAnim.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(
+                        durationMillis = TimerConstants.TIMER_FINISH_SWEEP_DURATION_MS,
+                        easing = LinearEasing
+                    )
+                )
+            } else {
+                progressAnim.snapTo(targetProgress)
+            }
+        }
+    }
+
+    return progressAnim.value
+}
+
+@Composable
+private fun rememberTimerScaleController(): TimerScaleController {
+    val scaleAnim = remember { Animatable(1f) }
+    val coroutineScope = rememberCoroutineScope()
+
+    return remember(coroutineScope) {
+        TimerScaleController(
+            scaleAnim = scaleAnim,
+            coroutineScope = coroutineScope
+        )
+    }
+}
+
+@Composable
+private fun rememberTimerStartIndicatorController(
+    isEnabled: Boolean
+): TimerStartIndicatorController {
+    val coroutineScope = rememberCoroutineScope()
+    val alphaAnim = remember { Animatable(0f) }
+    var isVisible by remember { mutableStateOf(false) }
+    val currentEnabled by rememberUpdatedState(isEnabled)
+
+    return remember(coroutineScope) {
+        TimerStartIndicatorController(
+            alphaAnim = alphaAnim,
+            coroutineScope = coroutineScope,
+            isEnabled = { currentEnabled },
+            setVisible = { isVisible = it },
+            readVisible = { isVisible }
+        )
+    }
+}
+
+@Composable
+private fun rememberTimerRadialMenuItems(): List<RadialMenuItem> {
+    return remember {
+        listOf(
+            RadialMenuItem(RadialAction.TOP) { isSelected ->
+                TimerRadialSectorTop(isSelected = isSelected)
+            },
+            RadialMenuItem(RadialAction.RIGHT) { isSelected ->
+                TimerRadialSectorRight(isSelected = isSelected)
+            },
+            RadialMenuItem(RadialAction.BOTTOM) { isSelected ->
+                TimerRadialSectorBottom(isSelected = isSelected)
+            },
+            RadialMenuItem(RadialAction.LEFT) { isSelected ->
+                TimerRadialSectorLeft(isSelected = isSelected)
+            }
+        )
+    }
+}
+
+private class TimerStartIndicatorController(
+    private val alphaAnim: Animatable<Float, *>,
+    private val coroutineScope: CoroutineScope,
+    private val isEnabled: () -> Boolean,
+    private val setVisible: (Boolean) -> Unit,
+    private val readVisible: () -> Boolean
+) {
+    val isVisible: Boolean
+        get() = isEnabled() && readVisible()
+
+    val alpha: Float
+        get() = alphaAnim.value
+
+    fun trigger() {
+        if (!isEnabled()) return
+        setVisible(true)
+        coroutineScope.launch {
+            alphaAnim.snapTo(1f)
+            delay(TimerConstants.TIMER_ICON_VISIBLE_DURATION_MS.milliseconds)
+            alphaAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(
+                    durationMillis = TimerConstants.TIMER_ICON_FADE_OUT_DURATION_MS,
+                    easing = LinearEasing
+                )
+            )
+            setVisible(false)
+        }
+    }
+}
+
+private class TimerScaleController(
+    private val scaleAnim: Animatable<Float, *>,
+    private val coroutineScope: CoroutineScope
+) {
+    val scale: Float
+        get() = scaleAnim.value
+
+    fun animateClick() {
+        animateScale(
+            targetValue = TimerConstants.CLICK_SCALE_IN_TARGET,
+            inDurationMs = TimerConstants.CLICK_SCALE_ANIMATION_IN_DURATION_MS,
+            outDurationMs = TimerConstants.CLICK_SCALE_ANIMATION_OUT_DURATION_MS
+        )
+    }
+
+    fun animateSecondaryAction() {
+        animateScale(
+            targetValue = TimerConstants.DOUBLE_CLICK_SCALE_TARGET,
+            inDurationMs = TimerConstants.DOUBLE_CLICK_SCALE_IN_DURATION_MS,
+            outDurationMs = TimerConstants.DOUBLE_CLICK_SCALE_OUT_DURATION_MS
+        )
+    }
+
+    private fun animateScale(
+        targetValue: Float,
+        inDurationMs: Int,
+        outDurationMs: Int
+    ) {
+        coroutineScope.launch {
+            scaleAnim.animateTo(
+                targetValue = targetValue,
+                animationSpec = tween(
+                    durationMillis = inDurationMs,
+                    easing = FastOutLinearInEasing
+                )
+            )
+            scaleAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = outDurationMs,
+                    easing = LinearEasing
+                )
+            )
+        }
+    }
+}
+
+private fun calculateRadialSectorIndex(
+    pointerPosition: Offset,
+    center: Offset,
+    totalSectors: Int,
+    deadzoneRadius: Float = TimerConstants.RADIAL_DEADZONE_RADIUS
+): Int? {
+    if (totalSectors <= 0) return null
+
+    val dx = pointerPosition.x - center.x
+    val dy = pointerPosition.y - center.y
+    if (hypot(dx, dy) <= deadzoneRadius) return null
+
+    var angle = atan2(dy, dx) * (180.0 / Math.PI)
+    angle += 90.0
+    if (angle < 0.0) {
+        angle += 360.0
+    }
+    angle = (angle + 45.0) % 360.0
+
+    val sweepAngle = 360.0 / totalSectors
+    return (angle / sweepAngle).toInt() % totalSectors
+}
+
+private suspend fun AwaitPointerEventScope.trackRadialMenuSelection(
+    center: Offset,
+    totalSectors: Int,
+    onSectorChanged: (Int?) -> Unit
+): Int? {
+    var selectedSectorIndex: Int? = null
+    onSectorChanged(null)
+
+    return try {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull()
+
+            if (change != null) {
+                selectedSectorIndex = calculateRadialSectorIndex(
+                    pointerPosition = change.position,
+                    center = center,
+                    totalSectors = totalSectors
+                )
+                onSectorChanged(selectedSectorIndex)
+            }
+
+            if (!event.changes.any { it.pressed }) break
+        }
+        selectedSectorIndex
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private data class LongPressWaitResult(
+    val longPressReached: Boolean,
+    val releasedBeforeLongPress: Boolean,
+    val currentPosition: Offset,
+    val hasMovedSignificantly: Boolean
+)
+
+private suspend fun AwaitPointerEventScope.waitForLongPressOrEarlyRelease(
+    downPosition: Offset,
+    touchSlop: Float,
+    longPressTimeoutMs: Long
+): LongPressWaitResult {
+    var releasedBeforeLongPress = false
+    var currentPosition = downPosition
+    var hasMovedSignificantly = false
+
+    val finishedBeforeTimeout = withTimeoutOrNull(longPressTimeoutMs) {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull() ?: break
+            currentPosition = change.position
+
+            if (hypot(currentPosition.x - downPosition.x, currentPosition.y - downPosition.y) > touchSlop) {
+                hasMovedSignificantly = true
+            }
+
+            if (!change.pressed) {
+                releasedBeforeLongPress = true
+                break
+            }
+        }
+        releasedBeforeLongPress
+    }
+
+    return LongPressWaitResult(
+        longPressReached = finishedBeforeTimeout == null,
+        releasedBeforeLongPress = releasedBeforeLongPress,
+        currentPosition = currentPosition,
+        hasMovedSignificantly = hasMovedSignificantly
+    )
+}
+
+private suspend fun AwaitPointerEventScope.handleQuickGesture(
+    downPosition: Offset,
+    releasePosition: Offset,
+    hasMovedSignificantly: Boolean,
+    swipeDownThreshold: Float,
+    isDoubleClickEnabled: Boolean,
+    isSwipeBottomEnabled: Boolean,
+    lastTapTime: Long,
+    onLastTapTimeChanged: (Long) -> Unit,
+    onPrimaryClick: () -> Unit,
+    onDoubleClickReset: () -> Unit,
+    onSwipeRight: () -> Unit,
+    onSwipeBottom: () -> Unit
+) {
+    if (hasMovedSignificantly) {
+        val dx = releasePosition.x - downPosition.x
+        val dy = releasePosition.y - downPosition.y
+
+        if (isSwipeBottomEnabled && dy > swipeDownThreshold && dy > abs(dx)) {
+            onSwipeBottom()
+            onLastTapTimeChanged(0L)
+        }
+        return
+    }
+
+    if (!isDoubleClickEnabled) {
+        onPrimaryClick()
+        return
+    }
+
+    val now = System.currentTimeMillis()
+    if (now - lastTapTime < TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
+        onDoubleClickReset()
+        onLastTapTimeChanged(0L)
+        return
+    }
+
+    onLastTapTimeChanged(now)
+    val secondDown = withTimeoutOrNull(TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
+        awaitFirstDown(false)
+    }
+
+    if (secondDown != null) {
+        onSwipeRight()
+        onLastTapTimeChanged(0L)
+        try {
+            withTimeoutOrNull(TimerConstants.DOUBLE_CLICK_TIMEOUT_MS) {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    if (!event.changes.any { it.pressed }) break
+                }
+            }
+        } catch (_: Exception) {
+        }
+    } else {
+        onPrimaryClick()
     }
 }
 
