@@ -97,20 +97,7 @@ fun CountdownTimer(
     var activeSectorIndex by remember { mutableStateOf<Int?>(null) }
     var currentSectorIndex by remember { mutableStateOf<Int?>(null) }
 
-    val menuItems = listOf(
-        RadialMenuItem(RadialAction.TOP) { isSelected ->
-            TimerRadialSectorTop(isSelected = isSelected)
-        },
-        RadialMenuItem(RadialAction.RIGHT) { isSelected ->
-            TimerRadialSectorRight(isSelected = isSelected)
-        },
-        RadialMenuItem(RadialAction.BOTTOM) { isSelected ->
-            TimerRadialSectorBottom(isSelected = isSelected)
-        },
-        RadialMenuItem(RadialAction.LEFT) { isSelected ->
-            TimerRadialSectorLeft(isSelected = isSelected)
-        }
-    )
+    val menuItems = rememberTimerRadialMenuItems()
     val totalSectors = menuItems.size
 
     LaunchedEffect(isMenuVisible) {
@@ -491,6 +478,26 @@ private fun rememberTimerStartIndicatorController(
     }
 }
 
+@Composable
+private fun rememberTimerRadialMenuItems(): List<RadialMenuItem> {
+    return remember {
+        listOf(
+            RadialMenuItem(RadialAction.TOP) { isSelected ->
+                TimerRadialSectorTop(isSelected = isSelected)
+            },
+            RadialMenuItem(RadialAction.RIGHT) { isSelected ->
+                TimerRadialSectorRight(isSelected = isSelected)
+            },
+            RadialMenuItem(RadialAction.BOTTOM) { isSelected ->
+                TimerRadialSectorBottom(isSelected = isSelected)
+            },
+            RadialMenuItem(RadialAction.LEFT) { isSelected ->
+                TimerRadialSectorLeft(isSelected = isSelected)
+            }
+        )
+    }
+}
+
 private class TimerStartIndicatorController(
     private val alphaAnim: Animatable<Float, *>,
     private val coroutineScope: CoroutineScope,
@@ -524,7 +531,7 @@ private class TimerStartIndicatorController(
 
 private class TimerScaleController(
     private val scaleAnim: Animatable<Float, *>,
-    private val coroutineScope: kotlinx.coroutines.CoroutineScope
+    private val coroutineScope: CoroutineScope
 ) {
     val scale: Float
         get() = scaleAnim.value
