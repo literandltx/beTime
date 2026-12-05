@@ -1,9 +1,11 @@
 package com.literandltx.betime.ui.screens.activity.widgets.donut
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -277,7 +280,14 @@ private fun DonutContent(
     timeOffset: Int,
     modifier: Modifier = Modifier
 ) {
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     val hasData = stats.isNotEmpty() && stats.values.any { it > 0 }
+    val noRecordsText = buildNoRecordsText(
+        selectedTimeSpan = selectedTimeSpan,
+        timeOffset = timeOffset
+    )
 
     BoxWithConstraints(
         modifier = modifier
@@ -285,9 +295,95 @@ private fun DonutContent(
             .padding(top = 4.dp),
         contentAlignment = Alignment.Center
     ) {
-        val donutSize = min(maxWidth, maxHeight) * 0.72f
-        val statsHeight = maxHeight * 0.25f
+        if (isLandscape) {
+            val donutSize = min(maxWidth * 0.45f, maxHeight) * 1.1f
 
+            LandscapeDonutLayout(
+                stats = stats,
+                hasData = hasData,
+                donutSize = donutSize,
+                initialShowPercentage = initialShowPercentage,
+                noRecordsText = noRecordsText
+            )
+        } else {
+            val donutSize = min(maxWidth, maxHeight) * 0.72f
+            val statsHeight = maxHeight * 0.25f
+
+            PortraitDonutLayout(
+                stats = stats,
+                hasData = hasData,
+                donutSize = donutSize,
+                statsHeight = statsHeight,
+                initialShowPercentage = initialShowPercentage,
+                noRecordsText = noRecordsText
+            )
+        }
+    }
+}
+
+@Composable
+private fun LandscapeDonutLayout(
+    stats: Map<LabelWithColor?, Int>,
+    hasData: Boolean,
+    donutSize: Dp,
+    initialShowPercentage: Boolean,
+    noRecordsText: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxSize(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(0.45f)
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            DonutElement(
+                stats = if (hasData) stats else mapOf(null to 1),
+                modifier = Modifier.size(donutSize)
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .weight(0.55f)
+                .fillMaxSize()
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (hasData) {
+                StatsList(
+                    stats = stats,
+                    initialShowPercentage = initialShowPercentage,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                Text(
+                    text = noRecordsText,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PortraitDonutLayout(
+    stats: Map<LabelWithColor?, Int>,
+    hasData: Boolean,
+    donutSize: Dp,
+    statsHeight: Dp,
+    initialShowPercentage: Boolean,
+    noRecordsText: String,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -311,11 +407,11 @@ private fun DonutContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(statsHeight)
-                    .padding(horizontal = 8.dp, vertical = 0.dp),
+                    .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 StatsList(
-                    stats = if (hasData) stats else mapOf(null to 1),
+                    stats = stats,
                     initialShowPercentage = initialShowPercentage,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -323,48 +419,54 @@ private fun DonutContent(
         }
 
         if (!hasData) {
-            val noRecordsText = when (selectedTimeSpan) {
-                TimeSpan.DAY -> when (timeOffset) {
-                    0 -> stringResource(R.string.noRecordsToday)
-                    1 -> stringResource(R.string.noRecordsTomorrow)
-                    -1 -> stringResource(R.string.noRecordsYesterday)
-                    else -> if (timeOffset > 0) {
-                        stringResource(R.string.noRecordsInDays, timeOffset)
-                    } else {
-                        stringResource(R.string.noRecordsDaysAgo, -timeOffset)
-                    }
-                }
-                TimeSpan.WEEK -> when (timeOffset) {
-                    0 -> stringResource(R.string.noRecordsThisWeek)
-                    1 -> stringResource(R.string.noRecordsNextWeek)
-                    -1 -> stringResource(R.string.noRecordsLastWeek)
-                    else -> if (timeOffset > 0) {
-                        stringResource(R.string.noRecordsInWeeks, timeOffset)
-                    } else {
-                        stringResource(R.string.noRecordsWeeksAgo, -timeOffset)
-                    }
-                }
-                TimeSpan.MONTH -> when (timeOffset) {
-                    0 -> stringResource(R.string.noRecordsThisMonth)
-                    1 -> stringResource(R.string.noRecordsNextMonth)
-                    -1 -> stringResource(R.string.noRecordsLastMonth)
-                    else -> if (timeOffset > 0) {
-                        stringResource(R.string.noRecordsInMonths, timeOffset)
-                    } else {
-                        stringResource(R.string.noRecordsMonthsAgo, -timeOffset)
-                    }
-                }
-                TimeSpan.YEAR,
-                TimeSpan.ALL_TIME -> stringResource(R.string.noRecordsMessage)
-                TimeSpan.CUSTOM -> stringResource(R.string.noRecordsPeriod)
-            }
-
             Text(
                 text = noRecordsText,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+@Composable
+fun buildNoRecordsText(
+    selectedTimeSpan: TimeSpan,
+    timeOffset: Int
+): String {
+    return when (selectedTimeSpan) {
+        TimeSpan.DAY -> when (timeOffset) {
+            0 -> stringResource(R.string.noRecordsToday)
+            1 -> stringResource(R.string.noRecordsTomorrow)
+            -1 -> stringResource(R.string.noRecordsYesterday)
+            else -> if (timeOffset > 0) {
+                stringResource(R.string.noRecordsInDays, timeOffset)
+            } else {
+                stringResource(R.string.noRecordsDaysAgo, -timeOffset)
+            }
+        }
+        TimeSpan.WEEK -> when (timeOffset) {
+            0 -> stringResource(R.string.noRecordsThisWeek)
+            1 -> stringResource(R.string.noRecordsNextWeek)
+            -1 -> stringResource(R.string.noRecordsLastWeek)
+            else -> if (timeOffset > 0) {
+                stringResource(R.string.noRecordsInWeeks, timeOffset)
+            } else {
+                stringResource(R.string.noRecordsWeeksAgo, -timeOffset)
+            }
+        }
+        TimeSpan.MONTH -> when (timeOffset) {
+            0 -> stringResource(R.string.noRecordsThisMonth)
+            1 -> stringResource(R.string.noRecordsNextMonth)
+            -1 -> stringResource(R.string.noRecordsLastMonth)
+            else -> if (timeOffset > 0) {
+                stringResource(R.string.noRecordsInMonths, timeOffset)
+            } else {
+                stringResource(R.string.noRecordsMonthsAgo, -timeOffset)
+            }
+        }
+        TimeSpan.YEAR,
+        TimeSpan.ALL_TIME -> stringResource(R.string.noRecordsMessage)
+        TimeSpan.CUSTOM -> stringResource(R.string.noRecordsPeriod)
     }
 }
 
