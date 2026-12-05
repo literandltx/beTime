@@ -1,9 +1,13 @@
-
 package com.literandltx.betime.ui.screens.preset
 
-import android.R.attr.maxHeight
-import android.R.attr.maxWidth
 import android.annotation.SuppressLint
+import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -33,6 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -115,8 +120,10 @@ fun PresetContent(
     var editingLabelId by remember { mutableStateOf<Int?>(null) }
     var isAddingTimerOption by remember { mutableStateOf(false) }
     var isEditingTimerOption by remember { mutableStateOf(false) }
-
     var deletedLabelIds by remember { mutableStateOf(setOf<Int>()) }
+
+    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val focusManager = LocalFocusManager.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -175,8 +182,6 @@ fun PresetContent(
                 )
                 .padding(12.dp)
         ) {
-            val isLandscape = maxWidth > maxHeight
-
             PresetAdaptiveLayout(
                 isLandscape = isLandscape,
                 timers = { sectionModifier ->
@@ -186,6 +191,8 @@ fun PresetContent(
                         activeTimerId = activeTimerId,
                         isAdding = isAddingTimerOption,
                         isEditing = isEditingTimerOption,
+                        isLandscape = isLandscape,
+                        isImeVisible = isImeVisible,
                         onStartAdd = {
                             isAddingTimerOption = true
                         },
@@ -210,6 +217,8 @@ fun PresetContent(
                         colors = colors,
                         activeLabelId = activeLabelId,
                         isAdding = isAddingLabel,
+                        isLandscape = isLandscape,
+                        isImeVisible = isImeVisible,
                         addingParentId = addingParentId,
                         editingLabelId = editingLabelId,
                         onStartAdd = {
@@ -325,6 +334,8 @@ private fun TimersSection(
     activeTimerId: Int?,
     isAdding: Boolean,
     isEditing: Boolean,
+    isLandscape: Boolean,
+    isImeVisible: Boolean,
     onStartAdd: () -> Unit,
     onEdit: () -> Unit,
     onConfirmAdd: (Int) -> Unit,
@@ -334,10 +345,24 @@ private fun TimersSection(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        TimersHeader(
-            onStartAddClick = onStartAdd,
-            onEditClick = onEdit
-        )
+        AnimatedVisibility(
+            visible = !(isLandscape && isImeVisible),
+            enter = fadeIn(
+                animationSpec = tween(150)
+            ) + expandVertically(
+                animationSpec = tween(150)
+            ),
+            exit = fadeOut(
+                animationSpec = tween(0)
+            ) + shrinkVertically(
+                animationSpec = tween(0)
+            )
+        ) {
+            TimersHeader(
+                onStartAddClick = onStartAdd,
+                onEditClick = onEdit
+            )
+        }
 
         TimersContent(
             timerOptions = timerOptions,
@@ -358,6 +383,8 @@ private fun LabelsSection(
     colors: List<LabelColor>,
     activeLabelId: Int?,
     isAdding: Boolean,
+    isLandscape: Boolean,
+    isImeVisible: Boolean,
     addingParentId: Int?,
     editingLabelId: Int?,
     onStartAdd: () -> Unit,
@@ -376,11 +403,25 @@ private fun LabelsSection(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        LabelsHeader(
-            onStartAddClick = onStartAdd,
-            onOpenArchiveClick = onOpenArchive,
-            onOpenColorPickerClick = onOpenColorPicker
-        )
+        AnimatedVisibility(
+            visible = !(isLandscape && isImeVisible),
+            enter = fadeIn(
+                animationSpec = tween(150)
+            ) + expandVertically(
+                animationSpec = tween(150)
+            ),
+            exit = fadeOut(
+                animationSpec = tween(0)
+            ) + shrinkVertically(
+                animationSpec = tween(0)
+            )
+        ) {
+            LabelsHeader(
+                onStartAddClick = onStartAdd,
+                onOpenArchiveClick = onOpenArchive,
+                onOpenColorPickerClick = onOpenColorPicker
+            )
+        }
 
         LabelsContent(
             labels = labels,
