@@ -153,17 +153,14 @@ fun HomeScreenContent(
                 .fillMaxSize()
                 .blur(if (isModalOpen) 20.dp else 0.dp)
         ) {
-            val isLandscape = maxWidth > maxHeight
-            val isCompactLandscape = isLandscape && maxHeight < 480.dp
-
-            val contentPadding = remember(isLandscape, horizontalPadding, statusBarTop, navBarBottom) {
-                calculateAdaptiveHomePadding(
-                    isLandscape = isLandscape,
-                    horizontalPadding = horizontalPadding,
-                    statusBarTop = statusBarTop,
-                    navBarBottom = navBarBottom
-                )
-            }
+            val layoutMetrics = rememberAdaptiveLayoutMetrics(
+                maxWidth = maxWidth,
+                maxHeight = maxHeight,
+                horizontalPadding = horizontalPadding,
+                statusBarTop = statusBarTop,
+                navBarBottom = navBarBottom
+            )
+            val isCompactLandscape = maxWidth > maxHeight && maxHeight < 480.dp
 
             if (isCompactLandscape) {
                 LandscapeHomeLayout(
@@ -176,7 +173,7 @@ fun HomeScreenContent(
                     isTimerStartIconEnabled = isTimerStartIconEnabled,
                     isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
                     isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
-                    contentPadding = contentPadding,
+                    contentPadding = layoutMetrics.screenPadding,
                     onTimerToggle = onTimerToggle,
                     onTimerReset = onTimerReset,
                     onAddMinute = onAddMinute,
@@ -196,7 +193,7 @@ fun HomeScreenContent(
                     isTimerStartIconEnabled = isTimerStartIconEnabled,
                     isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
                     isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
-                    contentPadding = contentPadding,
+                    contentPadding = layoutMetrics.screenPadding,
                     onTimerToggle = onTimerToggle,
                     onTimerReset = onTimerReset,
                     onAddMinute = onAddMinute,
@@ -436,25 +433,32 @@ fun LabelsModalContent(
     modifier: Modifier = Modifier
 ) {
     val visibleLabels = labels.filterNot { item -> item.label.isArchived }
+    val horizontalPadding = dimensionResource(R.dimen.padding_content_horizontal)
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val buttonMetrics = rememberAdaptiveModalButtonMetrics(
+        val layoutMetrics = rememberAdaptiveLayoutMetrics(
             maxWidth = maxWidth,
-            maxHeight = maxHeight
+            maxHeight = maxHeight,
+            horizontalPadding = horizontalPadding,
+            statusBarTop = statusBarTop,
+            navBarBottom = navBarBottom
         )
+        val buttons = layoutMetrics.buttons
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(buttonMetrics.rowSpacing, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(buttonMetrics.rowSpacing, Alignment.CenterVertically)
+            horizontalArrangement = Arrangement.spacedBy(buttons.rowSpacing, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(buttons.rowSpacing, Alignment.CenterVertically)
         ) {
             visibleLabels.forEach { item ->
                 Box(
                     modifier = Modifier
-                        .heightIn(min = buttonMetrics.chipMinHeight)
+                        .heightIn(min = buttons.chipMinHeight)
                         .padding(
-                            horizontal = buttonMetrics.chipHorizontalMargin,
-                            vertical = buttonMetrics.chipVerticalMargin
+                            horizontal = buttons.chipHorizontalMargin,
+                            vertical = buttons.chipVerticalMargin
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -463,7 +467,7 @@ fun LabelsModalContent(
                         isSelected = item.label.id == activeLabel?.id,
                         onClick = { onLabelSelected(item.label) },
                         borderColor = item.color.composeColor,
-                        modifier = Modifier.heightIn(min = buttonMetrics.chipMinHeight)
+                        modifier = Modifier.heightIn(min = buttons.chipMinHeight)
                     )
                 }
             }
@@ -479,24 +483,32 @@ fun TimersModalContent(
     onTimerSelected: (TimerOption) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val horizontalPadding = dimensionResource(R.dimen.padding_content_horizontal)
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val buttonMetrics = rememberAdaptiveModalButtonMetrics(
+        val layoutMetrics = rememberAdaptiveLayoutMetrics(
             maxWidth = maxWidth,
-            maxHeight = maxHeight
+            maxHeight = maxHeight,
+            horizontalPadding = horizontalPadding,
+            statusBarTop = statusBarTop,
+            navBarBottom = navBarBottom
         )
+        val buttons = layoutMetrics.buttons
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(buttonMetrics.rowSpacing, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(buttonMetrics.rowSpacing, Alignment.CenterVertically)
+            horizontalArrangement = Arrangement.spacedBy(buttons.rowSpacing, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(buttons.rowSpacing, Alignment.CenterVertically)
         ) {
             timers.forEach { timer ->
                 Box(
                     modifier = Modifier
-                        .heightIn(min = buttonMetrics.chipMinHeight)
+                        .heightIn(min = buttons.chipMinHeight)
                         .padding(
-                            horizontal = buttonMetrics.chipHorizontalMargin,
-                            vertical = buttonMetrics.chipVerticalMargin
+                            horizontal = buttons.chipHorizontalMargin,
+                            vertical = buttons.chipVerticalMargin
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -505,7 +517,7 @@ fun TimersModalContent(
                         isSelected = timer.id == activeTimer?.id,
                         onClick = { onTimerSelected(timer) },
                         borderColor = null,
-                        modifier = Modifier.heightIn(min = buttonMetrics.chipMinHeight)
+                        modifier = Modifier.heightIn(min = buttons.chipMinHeight)
                     )
                 }
             }

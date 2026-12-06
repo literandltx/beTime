@@ -10,63 +10,115 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-data class AdaptiveTimerMetrics(
-    val containerSize: Dp,
-    val ringSize: Dp,
-    val ringPadding: Dp,
-    val ringStrokeWidth: Dp,
-    val startIndicatorOffsetY: Dp,
-    val radialOuterRadiusPx: Float,
-    val radialInnerRadiusPx: Float,
-    val radialDeadzoneRadiusPx: Float,
-    val radialDividerWidthPx: Float
-)
+data class AdaptiveLayoutMetrics(
+    val timer: TimerSection,
+    val buttons: ButtonsSection,
+    val text: TextSection,
+    val screenPadding: PaddingValues
+) {
+    data class TimerSection(
+        val containerSize: Dp,
+        val ringSize: Dp,
+        val ringPadding: Dp,
+        val ringStrokeWidth: Dp,
+        val startIndicatorOffsetY: Dp,
+        val radialOuterRadiusPx: Float,
+        val radialInnerRadiusPx: Float,
+        val radialDeadzoneRadiusPx: Float,
+        val radialDividerWidthPx: Float
+    )
 
-data class AdaptiveModalButtonMetrics(
-    val chipMinHeight: Dp,
-    val chipHorizontalMargin: Dp,
-    val chipVerticalMargin: Dp,
-    val chipInnerHorizontalPadding: Dp,
-    val rowSpacing: Dp,
-    val fontSize: TextUnit
-)
+    data class ButtonsSection(
+        val chipMinHeight: Dp,
+        val chipHorizontalMargin: Dp,
+        val chipVerticalMargin: Dp,
+        val chipInnerHorizontalPadding: Dp,
+        val rowSpacing: Dp
+    )
+
+    data class TextSection(
+        val chipFontSize: TextUnit
+    )
+}
 
 @Composable
-fun rememberAdaptiveTimerMetrics(
+fun rememberAdaptiveLayoutMetrics(
     maxWidth: Dp,
     maxHeight: Dp,
+    horizontalPadding: Dp,
+    statusBarTop: Dp,
+    navBarBottom: Dp,
     radialScaleFactor: Float = 1.06f
-): AdaptiveTimerMetrics {
+): AdaptiveLayoutMetrics {
     val density = LocalDensity.current
-    return remember(maxWidth, maxHeight, radialScaleFactor, density) {
-        calculateAdaptiveTimerMetrics(
+    val isLandscape = maxWidth > maxHeight
+
+    return remember(
+        maxWidth,
+        maxHeight,
+        horizontalPadding,
+        statusBarTop,
+        navBarBottom,
+        radialScaleFactor,
+        density,
+        isLandscape
+    ) {
+        calculateAdaptiveLayoutMetrics(
             maxWidth = maxWidth,
             maxHeight = maxHeight,
             density = density,
+            isLandscape = isLandscape,
+            horizontalPadding = horizontalPadding,
+            statusBarTop = statusBarTop,
+            navBarBottom = navBarBottom,
             radialScaleFactor = radialScaleFactor
         )
     }
 }
 
-@Composable
-fun rememberAdaptiveModalButtonMetrics(
-    maxWidth: Dp,
-    maxHeight: Dp
-): AdaptiveModalButtonMetrics {
-    return remember(maxWidth, maxHeight) {
-        calculateAdaptiveModalButtonMetrics(
-            maxWidth = maxWidth,
-            maxHeight = maxHeight
-        )
-    }
-}
-
-fun calculateAdaptiveTimerMetrics(
+fun calculateAdaptiveLayoutMetrics(
     maxWidth: Dp,
     maxHeight: Dp,
     density: Density,
+    isLandscape: Boolean,
+    horizontalPadding: Dp,
+    statusBarTop: Dp,
+    navBarBottom: Dp,
     radialScaleFactor: Float = 1.06f
-): AdaptiveTimerMetrics {
+): AdaptiveLayoutMetrics {
+    val isCompact = maxWidth < 360.dp || maxHeight < 520.dp
+    val isLarge = maxWidth >= 600.dp && maxHeight >= 600.dp
+
+    return AdaptiveLayoutMetrics(
+        timer = calculateTimerSection(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
+            density = density,
+            radialScaleFactor = radialScaleFactor
+        ),
+        buttons = calculateButtonsSection(
+            isCompact = isCompact,
+            isLarge = isLarge
+        ),
+        text = calculateTextSection(
+            isCompact = isCompact,
+            isLarge = isLarge
+        ),
+        screenPadding = calculateHomePadding(
+            isLandscape = isLandscape,
+            horizontalPadding = horizontalPadding,
+            statusBarTop = statusBarTop,
+            navBarBottom = navBarBottom
+        )
+    )
+}
+
+private fun calculateTimerSection(
+    maxWidth: Dp,
+    maxHeight: Dp,
+    density: Density,
+    radialScaleFactor: Float
+): AdaptiveLayoutMetrics.TimerSection {
     val availableSize = minOf(maxWidth, maxHeight)
 
     val containerSize = availableSize * when {
@@ -89,7 +141,7 @@ fun calculateAdaptiveTimerMetrics(
     val radialDeadzoneRadiusPx = radialInnerRadiusPx * 0.85f
     val radialDividerWidthPx = (radialOuterRadiusPx * 0.015f).coerceIn(2f, 6f)
 
-    return AdaptiveTimerMetrics(
+    return AdaptiveLayoutMetrics.TimerSection(
         containerSize = containerSize,
         ringSize = ringSize,
         ringPadding = ringPadding,
@@ -102,42 +154,51 @@ fun calculateAdaptiveTimerMetrics(
     )
 }
 
-fun calculateAdaptiveModalButtonMetrics(
-    maxWidth: Dp,
-    maxHeight: Dp
-): AdaptiveModalButtonMetrics {
-    val isCompact = maxWidth < 360.dp || maxHeight < 520.dp
-    val isLarge = maxWidth >= 600.dp && maxHeight >= 600.dp
-
+private fun calculateButtonsSection(
+    isCompact: Boolean,
+    isLarge: Boolean
+): AdaptiveLayoutMetrics.ButtonsSection {
     return when {
-        isCompact -> AdaptiveModalButtonMetrics(
+        isCompact -> AdaptiveLayoutMetrics.ButtonsSection(
             chipMinHeight = 34.dp,
             chipHorizontalMargin = 4.dp,
             chipVerticalMargin = 4.dp,
             chipInnerHorizontalPadding = 10.dp,
-            rowSpacing = 6.dp,
-            fontSize = 12.sp
+            rowSpacing = 6.dp
         )
-        isLarge -> AdaptiveModalButtonMetrics(
+        isLarge -> AdaptiveLayoutMetrics.ButtonsSection(
             chipMinHeight = 38.dp,
             chipHorizontalMargin = 6.dp,
             chipVerticalMargin = 6.dp,
             chipInnerHorizontalPadding = 12.dp,
-            rowSpacing = 8.dp,
-            fontSize = 16.sp
+            rowSpacing = 8.dp
         )
-        else -> AdaptiveModalButtonMetrics(
+        else -> AdaptiveLayoutMetrics.ButtonsSection(
             chipMinHeight = 36.dp,
             chipHorizontalMargin = 4.dp,
             chipVerticalMargin = 4.dp,
             chipInnerHorizontalPadding = 12.dp,
-            rowSpacing = 4.dp,
-            fontSize = 14.sp
+            rowSpacing = 4.dp
         )
     }
 }
 
-fun calculateAdaptiveHomePadding(
+private fun calculateTextSection(
+    isCompact: Boolean,
+    isLarge: Boolean
+): AdaptiveLayoutMetrics.TextSection {
+    val fontSize = when {
+        isCompact -> 12.sp
+        isLarge -> 16.sp
+        else -> 14.sp
+    }
+
+    return AdaptiveLayoutMetrics.TextSection(
+        chipFontSize = fontSize
+    )
+}
+
+private fun calculateHomePadding(
     isLandscape: Boolean,
     horizontalPadding: Dp,
     statusBarTop: Dp,

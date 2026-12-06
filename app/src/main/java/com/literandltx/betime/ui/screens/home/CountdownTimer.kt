@@ -14,11 +14,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -100,6 +104,9 @@ fun CountdownTimer(
 
     val menuItems = rememberTimerRadialMenuItems()
     val totalSectors = menuItems.size
+    val horizontalPadding = dimensionResource(R.dimen.padding_content_horizontal)
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     LaunchedEffect(isMenuVisible) {
         onMenuVisibilityChanged(isMenuVisible)
@@ -113,20 +120,23 @@ fun CountdownTimer(
             },
         contentAlignment = Alignment.Center
     ) {
-        val adaptiveMetrics = rememberAdaptiveTimerMetrics(
+        val timerMetrics = rememberAdaptiveLayoutMetrics(
             maxWidth = maxWidth,
             maxHeight = maxHeight,
-            radialScaleFactor = 1.05f
-        )
+            horizontalPadding = horizontalPadding,
+            statusBarTop = statusBarTop,
+            navBarBottom = navBarBottom,
+            radialScaleFactor = 1.06f
+        ).timer
 
         Box(
             modifier = Modifier
-                .size(adaptiveMetrics.containerSize)
+                .size(timerMetrics.containerSize)
                 .pointerInput(
                     totalSectors,
                     isDoubleClickEnabled,
                     isSwipeBottomEnabled,
-                    adaptiveMetrics.radialDeadzoneRadiusPx
+                    timerMetrics.radialDeadzoneRadiusPx
                 ) {
                     var lastTapTime = 0L
                     val touchSlop = 12.dp.toPx()
@@ -152,7 +162,7 @@ fun CountdownTimer(
                                 val selectedIndex = trackRadialMenuSelection(
                                     center = localCenter,
                                     totalSectors = totalSectors,
-                                    deadzoneRadius = adaptiveMetrics.radialDeadzoneRadiusPx
+                                    deadzoneRadius = timerMetrics.radialDeadzoneRadiusPx
                                 ) { index ->
                                     currentSectorIndex = index
                                     activeSectorIndex = index
@@ -212,9 +222,9 @@ fun CountdownTimer(
                 isDotEnabled = isDotEnabled,
                 timeLeft = timeLeft,
                 totalTimeSeconds = totalTimeSeconds,
-                ringSize = adaptiveMetrics.ringSize,
-                ringPadding = adaptiveMetrics.ringPadding,
-                strokeWidth = adaptiveMetrics.ringStrokeWidth
+                ringSize = timerMetrics.ringSize,
+                ringPadding = timerMetrics.ringPadding,
+                strokeWidth = timerMetrics.ringStrokeWidth
             )
 
             TimerDisplay(
@@ -230,16 +240,16 @@ fun CountdownTimer(
         TimerStartIndicator(
             isVisible = startIndicatorController.isVisible,
             alpha = startIndicatorController.alpha,
-            offsetY = adaptiveMetrics.startIndicatorOffsetY
+            offsetY = timerMetrics.startIndicatorOffsetY
         )
 
         if (isMenuVisible && boxCenter != Offset.Zero) {
             TimerRadialMenuOverlay(
                 boxCenter = boxCenter,
                 activeSectorIndex = activeSectorIndex,
-                outerRadius = adaptiveMetrics.radialOuterRadiusPx,
-                innerRadius = adaptiveMetrics.radialInnerRadiusPx,
-                sectorDividerWidth = adaptiveMetrics.radialDividerWidthPx,
+                outerRadius = timerMetrics.radialOuterRadiusPx,
+                innerRadius = timerMetrics.radialInnerRadiusPx,
+                sectorDividerWidth = timerMetrics.radialDividerWidthPx,
                 menuItems = menuItems
             )
         }
