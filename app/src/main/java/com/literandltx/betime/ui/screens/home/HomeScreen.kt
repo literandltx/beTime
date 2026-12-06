@@ -33,7 +33,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -155,12 +154,14 @@ fun HomeScreenContent(
             val isLandscape = maxWidth > maxHeight
             val isCompactLandscape = isLandscape && maxHeight < 480.dp
 
-            val contentPadding = rememberAdaptiveHomePadding(
-                isLandscape = isLandscape,
-                horizontalPadding = horizontalPadding,
-                statusBarTop = statusBarTop,
-                navBarBottom = navBarBottom
-            )
+            val contentPadding = remember(isLandscape, horizontalPadding, statusBarTop, navBarBottom) {
+                calculateAdaptiveHomePadding(
+                    isLandscape = isLandscape,
+                    horizontalPadding = horizontalPadding,
+                    statusBarTop = statusBarTop,
+                    navBarBottom = navBarBottom
+                )
+            }
 
             if (isCompactLandscape) {
                 LandscapeHomeLayout(
@@ -214,34 +215,6 @@ fun HomeScreenContent(
             onLabelSelected = onLabelSelected,
             onTimerSelected = onTimerSelected,
             onDismiss = { currentModal = ModalType.NONE }
-        )
-    }
-}
-
-@Composable
-private fun rememberAdaptiveHomePadding(
-    isLandscape: Boolean,
-    horizontalPadding: Dp,
-    statusBarTop: Dp,
-    navBarBottom: Dp
-): PaddingValues {
-    return if (isLandscape) {
-        val balancedVertical = maxOf(horizontalPadding, statusBarTop, navBarBottom)
-
-        PaddingValues(
-            start = horizontalPadding,
-            end = horizontalPadding,
-            top = balancedVertical,
-            bottom = navBarBottom
-        )
-    } else {
-        val safeBottom = maxOf(horizontalPadding, navBarBottom + 12.dp)
-
-        PaddingValues(
-            start = horizontalPadding,
-            end = horizontalPadding,
-            top = maxOf(horizontalPadding, statusBarTop),
-            bottom = safeBottom
         )
     }
 }

@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
@@ -112,17 +113,21 @@ fun CountdownTimer(
             },
         contentAlignment = Alignment.Center
     ) {
-        val availableSize = minOf(maxWidth, maxHeight)
+        val adaptiveMetrics = rememberAdaptiveTimerMetrics(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
+            radialScaleFactor = 1.05f
+        )
 
-        val dynamicSize = availableSize * when {
-            maxHeight < 400.dp -> 0.95f
-            maxHeight < 600.dp -> 0.9f
-            else -> 0.85f
-        }
         Box(
             modifier = Modifier
-                .size(dynamicSize)
-                .pointerInput(totalSectors, isDoubleClickEnabled, isSwipeBottomEnabled) {
+                .size(adaptiveMetrics.containerSize)
+                .pointerInput(
+                    totalSectors,
+                    isDoubleClickEnabled,
+                    isSwipeBottomEnabled,
+                    adaptiveMetrics.radialDeadzoneRadiusPx
+                ) {
                     var lastTapTime = 0L
                     val touchSlop = 12.dp.toPx()
                     val swipeDownThreshold = 48.dp.toPx()
@@ -146,7 +151,8 @@ fun CountdownTimer(
 
                                 val selectedIndex = trackRadialMenuSelection(
                                     center = localCenter,
-                                    totalSectors = totalSectors
+                                    totalSectors = totalSectors,
+                                    deadzoneRadius = adaptiveMetrics.radialDeadzoneRadiusPx
                                 ) { index ->
                                     currentSectorIndex = index
                                     activeSectorIndex = index
@@ -205,7 +211,10 @@ fun CountdownTimer(
                 isRunning = isRunning,
                 isDotEnabled = isDotEnabled,
                 timeLeft = timeLeft,
-                totalTimeSeconds = totalTimeSeconds
+                totalTimeSeconds = totalTimeSeconds,
+                ringSize = adaptiveMetrics.ringSize,
+                ringPadding = adaptiveMetrics.ringPadding,
+                strokeWidth = adaptiveMetrics.ringStrokeWidth
             )
 
             TimerDisplay(
@@ -220,16 +229,17 @@ fun CountdownTimer(
 
         TimerStartIndicator(
             isVisible = startIndicatorController.isVisible,
-            alpha = startIndicatorController.alpha
+            alpha = startIndicatorController.alpha,
+            offsetY = adaptiveMetrics.startIndicatorOffsetY
         )
 
         if (isMenuVisible && boxCenter != Offset.Zero) {
             TimerRadialMenuOverlay(
                 boxCenter = boxCenter,
                 activeSectorIndex = activeSectorIndex,
-                outerRadius = TimerConstants.RADIAL_OUTER_RADIUS,
-                innerRadius = TimerConstants.RADIAL_INNER_RADIUS,
-                sectorDividerWidth = TimerConstants.RADIAL_DIVIDER_WIDTH,
+                outerRadius = adaptiveMetrics.radialOuterRadiusPx,
+                innerRadius = adaptiveMetrics.radialInnerRadiusPx,
+                sectorDividerWidth = adaptiveMetrics.radialDividerWidthPx,
                 menuItems = menuItems
             )
         }
@@ -304,7 +314,10 @@ internal fun TimerProgressRing(
     isDotEnabled: Boolean,
     timeLeft: Int,
     totalTimeSeconds: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    ringSize: Dp = 260.dp,
+    ringPadding: Dp = 12.dp,
+    strokeWidth: Dp = 6.dp
 ) {
     val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     val progressColor = MaterialTheme.colorScheme.primary
@@ -315,18 +328,18 @@ internal fun TimerProgressRing(
 
     Canvas(
         modifier = modifier
-            .size(260.dp)
-            .padding(12.dp)
+            .size(ringSize)
+            .padding(ringPadding)
     ) {
-        val strokeWidth = 6.dp.toPx()
+        val strokeWidthPx = strokeWidth.toPx()
         val diameter = size.minDimension
-        val radius = (diameter - strokeWidth) / 2f
+        val radius = (diameter - strokeWidthPx) / 2f
 
         drawCircle(
             color = trackColor,
             radius = radius,
             style = Stroke(
-                width = strokeWidth,
+                width = strokeWidthPx,
                 cap = StrokeCap.Round
             )
         )
@@ -341,7 +354,7 @@ internal fun TimerProgressRing(
             sweepAngle = sweepAngle,
             useCenter = false,
             style = Stroke(
-                width = strokeWidth,
+                width = strokeWidthPx,
                 cap = StrokeCap.Round
             )
         )
@@ -351,7 +364,7 @@ internal fun TimerProgressRing(
             val centerX = center.x
             val centerY = center.y
 
-            val dotRadius = radius + (strokeWidth * 0.5f)
+            val dotRadius = radius + (strokeWidthPx * 0.5f)
 
             val dotX = centerX + (dotRadius * cos(currentAngleRad)).toFloat()
             val dotY = centerY + (dotRadius * sin(currentAngleRad)).toFloat()
@@ -360,7 +373,7 @@ internal fun TimerProgressRing(
 
             drawCircle(
                 color = dotColor,
-                radius = strokeWidth,
+                radius = strokeWidthPx,
                 center = Offset(dotX, dotY)
             )
         }
@@ -371,7 +384,8 @@ internal fun TimerProgressRing(
 internal fun TimerStartIndicator(
     isVisible: Boolean,
     alpha: Float,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    offsetY: Dp = (-60).dp
 ) {
     if (isVisible) {
         Box(
@@ -382,7 +396,7 @@ internal fun TimerStartIndicator(
                 tint = MaterialTheme.colorScheme.primary,
                 contentDescription = null,
                 modifier = Modifier
-                    .offset(y = (-60).dp)
+                    .offset(y = offsetY)
                     .alpha(alpha)
             )
         }
@@ -594,6 +608,7 @@ private fun calculateRadialSectorIndex(
 private suspend fun AwaitPointerEventScope.trackRadialMenuSelection(
     center: Offset,
     totalSectors: Int,
+    deadzoneRadius: Float = TimerConstants.RADIAL_DEADZONE_RADIUS,
     onSectorChanged: (Int?) -> Unit
 ): Int? {
     var selectedSectorIndex: Int? = null
@@ -608,7 +623,8 @@ private suspend fun AwaitPointerEventScope.trackRadialMenuSelection(
                 selectedSectorIndex = calculateRadialSectorIndex(
                     pointerPosition = change.position,
                     center = center,
-                    totalSectors = totalSectors
+                    totalSectors = totalSectors,
+                    deadzoneRadius = deadzoneRadius
                 )
                 onSectorChanged(selectedSectorIndex)
             }
