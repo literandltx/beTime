@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 
 class MainActivity : ComponentActivity() {
@@ -23,7 +24,12 @@ class MainActivity : ComponentActivity() {
             val settingsViewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
             val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle(initialValue = AppThemeMode.SYSTEM)
 
-            TimerTheme(themeMode = themeMode) {
+            val windowMode = rememberWindowInfo()
+
+            TimerTheme(
+                themeMode = themeMode,
+                windowMode = windowMode.mode
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize()
                 ) {

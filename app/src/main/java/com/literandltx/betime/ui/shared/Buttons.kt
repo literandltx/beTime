@@ -269,7 +269,8 @@ fun LabelIconTextButton(
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = label?.label?.name ?: stringResource(R.string.noLabelMessage)
+            text = label?.label?.name ?: stringResource(R.string.noLabelMessage),
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
