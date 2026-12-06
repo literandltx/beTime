@@ -644,7 +644,7 @@ fun EditorLabelPicker(
                 imageVector = Icons.Outlined.LocalOffer,
                 contentDescription = null,
                 tint = activeLabel?.color?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(dimensionResource(R.dimen.icon_size_medium))
+                modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
             )
             Text(
                 text = activeLabel?.label?.name ?: noLabelText,

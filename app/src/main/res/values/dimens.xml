@@ -5,9 +5,9 @@
 
     <dimen name="button_size_standard">36.dp</dimen>
 
-    <dimen name="icon_size_small">14.dp</dimen>
-    <dimen name="icon_size_medium">18.dp</dimen>
-    <dimen name="icon_size_large">20.dp</dimen>
+    <dimen name="icon_size_small">18.dp</dimen>
+    <dimen name="icon_size_medium">20.dp</dimen>
+    <dimen name="icon_size_large">24.dp</dimen>
 
     <dimen name="card_elevation">1.dp</dimen>
 

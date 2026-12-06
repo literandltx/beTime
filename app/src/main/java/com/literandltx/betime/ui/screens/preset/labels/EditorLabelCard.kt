@@ -130,7 +130,7 @@ fun EditorLabelCard(
                     imageVector = Icons.Outlined.LocalOffer,
                     contentDescription = null,
                     tint = selectedColor.composeColor,
-                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
                 )
                 Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
                 EditableTextField(

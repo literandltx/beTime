@@ -50,7 +50,7 @@ fun AppIconButton(
             imageVector = imageVector,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
+            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
         )
     }
 }
@@ -73,7 +73,7 @@ fun AppIconButton(
             painter = painter,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
+            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
         )
     }
 }
