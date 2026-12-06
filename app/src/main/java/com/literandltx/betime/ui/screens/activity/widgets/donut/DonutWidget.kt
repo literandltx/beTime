@@ -32,7 +32,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.literandltx.betime.R
+import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.LabelWithColor
+import com.literandltx.betime.data.model.TimerRecord
+import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
 import com.literandltx.betime.ui.screens.activity.IndexedRecord
 import com.literandltx.betime.ui.screens.activity.buildActivityIndex
@@ -193,85 +196,6 @@ fun DonutWidget(
     }
 }
 
-private fun computeStatsFromIndex(
-    index: ActivityDataIndex,
-    timeSpan: TimeSpan,
-    timeOffset: Int,
-    customStartMillis: Long,
-    customEndMillis: Long
-): Map<LabelWithColor?, Int> {
-    val result = HashMap<LabelWithColor?, Int>()
-    val today = LocalDate.now()
-    val zone = ZoneId.systemDefault()
-
-    fun addRecord(rec: IndexedRecord) {
-        val label = rec.label ?: rec.labelId?.let {
-            index.labelsById[it]
-        }
-
-        result[label] = (result[label] ?: 0) + rec.durationSeconds
-    }
-
-    when (timeSpan) {
-        TimeSpan.DAY -> {
-            val targetDay = today.plusDays(timeOffset.toLong()).toEpochDay()
-            index.byDay[targetDay]?.records?.forEach(::addRecord)
-        }
-
-        TimeSpan.WEEK -> {
-            val weekStart = today
-                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-                .plusWeeks(timeOffset.toLong())
-            for (i in 0 until 7) {
-                val epochDay = weekStart.plusDays(i.toLong()).toEpochDay()
-                index.byDay[epochDay]?.records?.forEach(::addRecord)
-            }
-        }
-
-        TimeSpan.MONTH -> {
-            val yearMonth = YearMonth.from(today).plusMonths(timeOffset.toLong())
-
-            for (day in 1..yearMonth.lengthOfMonth()) {
-                val epochDay = yearMonth.atDay(day).toEpochDay()
-                index.byDay[epochDay]?.records?.forEach(::addRecord)
-            }
-        }
-
-        TimeSpan.YEAR -> {
-            val targetYear = today.year + timeOffset
-            for ((epochDay, bucket) in index.byDay) {
-                if (LocalDate.ofEpochDay(epochDay).year == targetYear) {
-                    bucket.records.forEach(::addRecord)
-                }
-            }
-        }
-
-        TimeSpan.ALL_TIME -> {
-            index.allRecords.forEach(::addRecord)
-        }
-
-        TimeSpan.CUSTOM -> {
-            if (customStartMillis > 0L) {
-                val startDay = Instant.ofEpochMilli(customStartMillis)
-                    .atZone(zone)
-                    .toLocalDate()
-                    .toEpochDay()
-
-                val endDay = Instant.ofEpochMilli(customEndMillis)
-                    .atZone(zone)
-                    .toLocalDate()
-                    .toEpochDay()
-
-                for (day in startDay..endDay) {
-                    index.byDay[day]?.records?.forEach(::addRecord)
-                }
-            }
-        }
-    }
-
-    return result
-}
-
 @Composable
 private fun DonutContent(
     stats: Map<LabelWithColor?, Int>,
@@ -336,7 +260,7 @@ private fun LandscapeDonutLayout(
     ) {
         Box(
             modifier = Modifier
-                .weight(0.45f)
+                .weight(2f)
                 .fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
@@ -350,7 +274,7 @@ private fun LandscapeDonutLayout(
 
         Box(
             modifier = Modifier
-                .weight(0.55f)
+                .weight(1f)
                 .fillMaxSize()
                 .padding(horizontal = 8.dp),
             contentAlignment = Alignment.Center
@@ -469,6 +393,159 @@ fun buildNoRecordsText(
         TimeSpan.YEAR,
         TimeSpan.ALL_TIME -> stringResource(R.string.noRecordsMessage)
         TimeSpan.CUSTOM -> stringResource(R.string.noRecordsPeriod)
+    }
+}
+
+private fun computeStatsFromIndex(
+    index: ActivityDataIndex,
+    timeSpan: TimeSpan,
+    timeOffset: Int,
+    customStartMillis: Long,
+    customEndMillis: Long
+): Map<LabelWithColor?, Int> {
+    val result = HashMap<LabelWithColor?, Int>()
+    val today = LocalDate.now()
+    val zone = ZoneId.systemDefault()
+
+    fun addRecord(rec: IndexedRecord) {
+        val label = rec.label ?: rec.labelId?.let {
+            index.labelsById[it]
+        }
+
+        result[label] = (result[label] ?: 0) + rec.durationSeconds
+    }
+
+    when (timeSpan) {
+        TimeSpan.DAY -> {
+            val targetDay = today.plusDays(timeOffset.toLong()).toEpochDay()
+            index.byDay[targetDay]?.records?.forEach(::addRecord)
+        }
+
+        TimeSpan.WEEK -> {
+            val weekStart = today
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                .plusWeeks(timeOffset.toLong())
+            for (i in 0 until 7) {
+                val epochDay = weekStart.plusDays(i.toLong()).toEpochDay()
+                index.byDay[epochDay]?.records?.forEach(::addRecord)
+            }
+        }
+
+        TimeSpan.MONTH -> {
+            val yearMonth = YearMonth.from(today).plusMonths(timeOffset.toLong())
+
+            for (day in 1..yearMonth.lengthOfMonth()) {
+                val epochDay = yearMonth.atDay(day).toEpochDay()
+                index.byDay[epochDay]?.records?.forEach(::addRecord)
+            }
+        }
+
+        TimeSpan.YEAR -> {
+            val targetYear = today.year + timeOffset
+            for ((epochDay, bucket) in index.byDay) {
+                if (LocalDate.ofEpochDay(epochDay).year == targetYear) {
+                    bucket.records.forEach(::addRecord)
+                }
+            }
+        }
+
+        TimeSpan.ALL_TIME -> {
+            index.allRecords.forEach(::addRecord)
+        }
+
+        TimeSpan.CUSTOM -> {
+            if (customStartMillis > 0L) {
+                val startDay = Instant.ofEpochMilli(customStartMillis)
+                    .atZone(zone)
+                    .toLocalDate()
+                    .toEpochDay()
+
+                val endDay = Instant.ofEpochMilli(customEndMillis)
+                    .atZone(zone)
+                    .toLocalDate()
+                    .toEpochDay()
+
+                for (day in startDay..endDay) {
+                    index.byDay[day]?.records?.forEach(::addRecord)
+                }
+            }
+        }
+    }
+
+    return result
+}
+
+@Preview(
+    showBackground = true,
+    name = "Donut Landscape Preview",
+    widthDp = 720,
+    heightDp = 320
+)
+@Composable
+fun DonutWidgetLandscapePreview() {
+    val todayMillis = System.currentTimeMillis()
+    val todayRecords = remember(todayMillis) {
+        listOf(
+            TimerRecordWithLabel(
+                record = TimerRecord(
+                    id = 101,
+                    value = 2700,
+                    startTimestamp = todayMillis - 3_600_000L,
+                    labelId = 1,
+                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
+                ),
+                label = sampleLabelsWithColor[0]
+            ),
+            TimerRecordWithLabel(
+                record = TimerRecord(
+                    id = 102,
+                    value = 1800,
+                    startTimestamp = todayMillis - 7_200_000L,
+                    labelId = 2,
+                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
+                ),
+                label = sampleLabelsWithColor[1]
+            ),
+            TimerRecordWithLabel(
+                record = TimerRecord(
+                    id = 103,
+                    value = 1200,
+                    startTimestamp = todayMillis - 10_800_000L,
+                    labelId = 3,
+                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
+                ),
+                label = sampleLabelsWithColor[2]
+            ),
+            TimerRecordWithLabel(
+                record = TimerRecord(
+                    id = 104,
+                    value = 900,
+                    startTimestamp = todayMillis - 14_400_000L,
+                    labelId = null,
+                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
+                ),
+                label = null
+            )
+        )
+    }
+
+    TimerTheme {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Box(modifier = Modifier.padding(16.dp)) {
+                DonutWidget(
+                    labels = sampleLabelsWithColor,
+                    index = buildActivityIndex(
+                        records = todayRecords,
+                        labels = sampleLabelsWithColor,
+                        zoneId = ZoneId.systemDefault()
+                    ),
+                    height = 280.dp
+                )
+            }
+        }
     }
 }
 
