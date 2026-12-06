@@ -60,6 +60,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.HourglassIcon
 import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.rememberAdaptiveIconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.TimerConstants
 import com.literandltx.betime.util.formatTime
@@ -77,14 +78,10 @@ import kotlin.time.Duration.Companion.milliseconds
 fun CountdownTimer(
     timeLeft: Int,
     totalTimeSeconds: Int,
+    windowInfo: WindowInfo,
+    timerSettings: HomeTimerSettings,
     modifier: Modifier = Modifier,
     isRunning: Boolean = false,
-    isDotEnabled: Boolean = true,
-    isHintsEnabled: Boolean = true,
-    isStartIconEnabled: Boolean = true,
-    isDoubleClickEnabled: Boolean = true,
-    isSwipeBottomEnabled: Boolean = true,
-    windowInfo: WindowInfo,
     onPauseToggle: () -> Unit = {},
     onReset: () -> Unit = {},
     onSwipeLeft: () -> Unit = {},
@@ -94,7 +91,7 @@ fun CountdownTimer(
     onMenuVisibilityChanged: (Boolean) -> Unit = {}
 ) {
     val scaleController = rememberTimerScaleController()
-    val startIndicatorController = rememberTimerStartIndicatorController(isEnabled = isStartIconEnabled)
+    val startIndicatorController = rememberTimerStartIndicatorController(isEnabled = timerSettings.isStartIconEnabled)
     val animatedProgress = rememberTimerProgress(
         timeLeft = timeLeft,
         totalTimeSeconds = totalTimeSeconds,
@@ -107,10 +104,13 @@ fun CountdownTimer(
     var currentSectorIndex by remember { mutableStateOf<Int?>(null) }
 
     val menuItems = rememberTimerRadialMenuItems()
+    val iconSize = rememberAdaptiveIconSize(windowInfo.mode)
+
     val totalSectors = menuItems.size
     val horizontalPadding = dimensionResource(R.dimen.padding_content_horizontal)
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
 
     LaunchedEffect(isMenuVisible) {
         onMenuVisibilityChanged(isMenuVisible)
@@ -139,8 +139,8 @@ fun CountdownTimer(
                 .size(timerMetrics.containerSize)
                 .pointerInput(
                     totalSectors,
-                    isDoubleClickEnabled,
-                    isSwipeBottomEnabled,
+                    timerSettings.isDoubleClickEnabled,
+                    timerSettings.isSwipeBottomEnabled,
                     timerMetrics.radialDeadzoneRadiusPx
                 ) {
                     var lastTapTime = 0L
@@ -192,8 +192,8 @@ fun CountdownTimer(
                                     releasePosition = pressState.currentPosition,
                                     hasMovedSignificantly = pressState.hasMovedSignificantly,
                                     swipeDownThreshold = swipeDownThreshold,
-                                    isDoubleClickEnabled = isDoubleClickEnabled,
-                                    isSwipeBottomEnabled = isSwipeBottomEnabled,
+                                    isDoubleClickEnabled = timerSettings.isDoubleClickEnabled,
+                                    isSwipeBottomEnabled = timerSettings.isSwipeBottomEnabled,
                                     lastTapTime = lastTapTime,
                                     onLastTapTimeChanged = { lastTapTime = it },
                                     onPrimaryClick = {
@@ -224,7 +224,7 @@ fun CountdownTimer(
             TimerProgressRing(
                 animatedProgress = animatedProgress,
                 isRunning = isRunning,
-                isDotEnabled = isDotEnabled,
+                isDotEnabled = timerSettings.isDotEnabled,
                 timeLeft = timeLeft,
                 totalTimeSeconds = totalTimeSeconds,
                 ringSize = timerMetrics.ringSize,
@@ -237,7 +237,7 @@ fun CountdownTimer(
                 scale = scaleController.scale,
                 isRunning = isRunning,
                 isNotActive = timeLeft == totalTimeSeconds || timeLeft <= 0,
-                isHintsEnabled = isHintsEnabled,
+                isHintsEnabled = timerSettings.isHintsEnabled,
                 isMenuVisible = isMenuVisible
             )
         }
@@ -245,6 +245,7 @@ fun CountdownTimer(
         TimerStartIndicator(
             isVisible = startIndicatorController.isVisible,
             alpha = startIndicatorController.alpha,
+            size = iconSize,
             offsetY = timerMetrics.startIndicatorOffsetY
         )
 
@@ -399,6 +400,7 @@ internal fun TimerProgressRing(
 internal fun TimerStartIndicator(
     isVisible: Boolean,
     alpha: Float,
+    size: Dp,
     modifier: Modifier = Modifier,
     offsetY: Dp = (-60).dp
 ) {
@@ -409,6 +411,7 @@ internal fun TimerStartIndicator(
         ) {
             HourglassIcon(
                 tint = MaterialTheme.colorScheme.primary,
+                size = size,
                 contentDescription = null,
                 modifier = Modifier
                     .offset(y = offsetY)
@@ -776,6 +779,7 @@ private fun CountdownTimerDefaultPreview(
                         isLandscape = false,
                         isImeVisible = false
                     ),
+                    timerSettings = HomeTimerSettings(),
                 )
             }
         }

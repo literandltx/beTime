@@ -22,6 +22,6 @@
 
     <dimen name="timer_delete_badge_size">24.dp</dimen>
 
-    <dimen name="padding_content_horizontal">@dimen/padding_large</dimen>
+    <dimen name="padding_content_horizontal">@dimen/padding_extra_large</dimen>
     <dimen name="padding_action_button_placeholder">@dimen/padding_extra_extra_large</dimen>
 </resources>
