@@ -182,8 +182,11 @@ fun PresetContent(
                 )
                 .padding(12.dp)
         ) {
+            val isLargeScreen = maxWidth >= 600.dp && maxHeight >= 480.dp
+            val useSplitLandscape = isLandscape && !isLargeScreen
+
             PresetAdaptiveLayout(
-                isLandscape = isLandscape,
+                useSplitLandscape = useSplitLandscape,
                 timers = { sectionModifier ->
                     TimersSection(
                         modifier = sectionModifier,
@@ -191,7 +194,7 @@ fun PresetContent(
                         activeTimerId = activeTimerId,
                         isAdding = isAddingTimerOption,
                         isEditing = isEditingTimerOption,
-                        isLandscape = isLandscape,
+                        useSplitLandscape = useSplitLandscape,
                         isImeVisible = isImeVisible,
                         onStartAdd = {
                             isAddingTimerOption = true
@@ -217,7 +220,7 @@ fun PresetContent(
                         colors = colors,
                         activeLabelId = activeLabelId,
                         isAdding = isAddingLabel,
-                        isLandscape = isLandscape,
+                        useSplitLandscape = useSplitLandscape,
                         isImeVisible = isImeVisible,
                         addingParentId = addingParentId,
                         editingLabelId = editingLabelId,
@@ -298,11 +301,11 @@ fun PresetContent(
 
 @Composable
 private fun PresetAdaptiveLayout(
-    isLandscape: Boolean,
+    useSplitLandscape: Boolean,
     timers: @Composable (Modifier) -> Unit,
     labels: @Composable (Modifier) -> Unit
 ) {
-    if (isLandscape) {
+    if (useSplitLandscape) {
         Row(modifier = Modifier.fillMaxSize()) {
             timers(
                 Modifier
@@ -334,7 +337,7 @@ private fun TimersSection(
     activeTimerId: Int?,
     isAdding: Boolean,
     isEditing: Boolean,
-    isLandscape: Boolean,
+    useSplitLandscape: Boolean,
     isImeVisible: Boolean,
     onStartAdd: () -> Unit,
     onEdit: () -> Unit,
@@ -346,7 +349,7 @@ private fun TimersSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
-            visible = !(isLandscape && isImeVisible),
+            visible = !(useSplitLandscape && isImeVisible),
             enter = fadeIn(
                 animationSpec = tween(150)
             ) + expandVertically(
@@ -383,7 +386,7 @@ private fun LabelsSection(
     colors: List<LabelColor>,
     activeLabelId: Int?,
     isAdding: Boolean,
-    isLandscape: Boolean,
+    useSplitLandscape: Boolean,
     isImeVisible: Boolean,
     addingParentId: Int?,
     editingLabelId: Int?,
@@ -404,7 +407,7 @@ private fun LabelsSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
-            visible = !(isLandscape && isImeVisible),
+            visible = !(useSplitLandscape && isImeVisible),
             enter = fadeIn(
                 animationSpec = tween(150)
             ) + expandVertically(
