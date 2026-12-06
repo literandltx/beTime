@@ -27,6 +27,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +61,9 @@ import com.literandltx.betime.ui.screens.preset.labels.LabelsHeader
 import com.literandltx.betime.ui.screens.preset.timers.TimersContent
 import com.literandltx.betime.ui.screens.preset.timers.TimersHeader
 import com.literandltx.betime.ui.shared.AppSnackbar
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleColors
 import kotlinx.coroutines.Job
@@ -72,6 +77,7 @@ fun PresetScreen(
     viewModel: PresetViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.presetUiState.collectAsStateWithLifecycle()
+    val windowInfo: WindowInfo = rememberWindowInfo()
 
     PresetContent(
         labels = uiState.labelList,
@@ -79,6 +85,7 @@ fun PresetScreen(
         timerOptions = uiState.timerOptions,
         activeLabelId = uiState.activePreset?.label?.label?.id,
         activeTimerId = uiState.activePreset?.timerOption?.id,
+        windowInfo = windowInfo,
         onAddTimerClick = viewModel::insert,
         onDeleteTimerClick = viewModel::delete,
         onSelectTimerClick = viewModel::setAsActive,
@@ -102,7 +109,7 @@ fun PresetContent(
     timerOptions: List<TimerOption>,
     activeLabelId: Int?,
     activeTimerId: Int?,
-    modifier: Modifier = Modifier,
+    windowInfo: WindowInfo,
     onOpenArchiveClick: () -> Unit,
     onOpenColorPickerClick: () -> Unit,
     onAddTimerClick: (TimerOption) -> Unit,
@@ -113,7 +120,8 @@ fun PresetContent(
     onDeleteLabelClick: (LabelWithColor) -> Unit,
     onSelectLabelClick: (LabelWithColor) -> Unit,
     onLabelArchiveClick: (LabelWithColor) -> Unit,
-    onReorderFinished: (List<LabelWithColor>) -> Unit
+    onReorderFinished: (List<LabelWithColor>) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var isAddingLabel by remember { mutableStateOf(false) }
     var addingParentId by remember { mutableStateOf<Int?>(null) }
@@ -194,8 +202,7 @@ fun PresetContent(
                         activeTimerId = activeTimerId,
                         isAdding = isAddingTimerOption,
                         isEditing = isEditingTimerOption,
-                        useSplitLandscape = useSplitLandscape,
-                        isImeVisible = isImeVisible,
+                        windowInfo = windowInfo,
                         onStartAdd = {
                             isAddingTimerOption = true
                         },
@@ -220,7 +227,7 @@ fun PresetContent(
                         colors = colors,
                         activeLabelId = activeLabelId,
                         isAdding = isAddingLabel,
-                        useSplitLandscape = useSplitLandscape,
+                        windowInfo = windowInfo,
                         isImeVisible = isImeVisible,
                         addingParentId = addingParentId,
                         editingLabelId = editingLabelId,
@@ -337,8 +344,7 @@ private fun TimersSection(
     activeTimerId: Int?,
     isAdding: Boolean,
     isEditing: Boolean,
-    useSplitLandscape: Boolean,
-    isImeVisible: Boolean,
+    windowInfo: WindowInfo,
     onStartAdd: () -> Unit,
     onEdit: () -> Unit,
     onConfirmAdd: (Int) -> Unit,
@@ -349,7 +355,7 @@ private fun TimersSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
-            visible = !(useSplitLandscape && isImeVisible),
+            visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
             enter = fadeIn(
                 animationSpec = tween(150)
             ) + expandVertically(
@@ -386,7 +392,7 @@ private fun LabelsSection(
     colors: List<LabelColor>,
     activeLabelId: Int?,
     isAdding: Boolean,
-    useSplitLandscape: Boolean,
+    windowInfo: WindowInfo,
     isImeVisible: Boolean,
     addingParentId: Int?,
     editingLabelId: Int?,
@@ -407,7 +413,7 @@ private fun LabelsSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
-            visible = !(useSplitLandscape && isImeVisible),
+            visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
             enter = fadeIn(
                 animationSpec = tween(150)
             ) + expandVertically(
@@ -504,6 +510,12 @@ fun PresetScreenPreview(
                 ),
                 activeLabelId = 2,
                 activeTimerId = 1,
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                ),
                 onOpenArchiveClick = {},
                 onAddTimerClick = {},
                 onDeleteTimerClick = {},

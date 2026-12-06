@@ -1,7 +1,6 @@
 package com.literandltx.betime.ui.screens.logs
 
 import android.annotation.SuppressLint
-import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -29,6 +28,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +40,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -56,6 +56,9 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
@@ -70,10 +73,10 @@ fun LogsScreen(
     viewModel: LogsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.logsUiState.collectAsStateWithLifecycle()
+    val windowInfo: WindowInfo = rememberWindowInfo()
+
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val formatter = SimpleDateFormat("yy:MM:dd:HH:mm", LocalLocale.current.platformLocale)
     val formattedDate = formatter.format(Date())
@@ -113,8 +116,7 @@ fun LogsScreen(
     LogsScreenContent(
         uiState = uiState,
         modifier = modifier,
-        isImeVisible = isImeVisible,
-        isLandscape = isLandscape,
+        windowInfo = windowInfo,
         onAddClick = viewModel::insert,
         onEditClick = viewModel::update,
         onDeleteClick = viewModel::delete,
@@ -131,9 +133,8 @@ fun LogsScreen(
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun LogsScreenContent(
     uiState: LogsUiState,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
-    isImeVisible: Boolean,
-    isLandscape: Boolean,
     onAddClick: (TimerRecord) -> Unit = {},
     onEditClick: (TimerRecord) -> Unit = {},
     onDeleteClick: (TimerRecord) -> Unit = {},
@@ -229,7 +230,7 @@ fun LogsScreenContent(
                 )
         ) {
             AnimatedVisibility(
-                visible = !(isLandscape && isImeVisible),
+                visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
                 enter = fadeIn(
                     animationSpec = tween(150)
                 ) + expandVertically(
@@ -324,8 +325,12 @@ fun LogsScreenPreview(
                         labels = sampleLabelsWithColor,
                         isFabEnabled = false
                     ),
-                    isImeVisible = false,
-                    isLandscape = false,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    ),
                     modifier = Modifier.fillMaxSize()
                 )
             }
