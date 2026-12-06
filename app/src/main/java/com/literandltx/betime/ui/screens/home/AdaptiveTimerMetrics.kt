@@ -6,7 +6,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 data class AdaptiveTimerMetrics(
     val containerSize: Dp,
@@ -18,6 +20,15 @@ data class AdaptiveTimerMetrics(
     val radialInnerRadiusPx: Float,
     val radialDeadzoneRadiusPx: Float,
     val radialDividerWidthPx: Float
+)
+
+data class AdaptiveModalButtonMetrics(
+    val chipMinHeight: Dp,
+    val chipHorizontalMargin: Dp,
+    val chipVerticalMargin: Dp,
+    val chipInnerHorizontalPadding: Dp,
+    val rowSpacing: Dp,
+    val fontSize: TextUnit
 )
 
 @Composable
@@ -37,6 +48,19 @@ fun rememberAdaptiveTimerMetrics(
     }
 }
 
+@Composable
+fun rememberAdaptiveModalButtonMetrics(
+    maxWidth: Dp,
+    maxHeight: Dp
+): AdaptiveModalButtonMetrics {
+    return remember(maxWidth, maxHeight) {
+        calculateAdaptiveModalButtonMetrics(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight
+        )
+    }
+}
+
 fun calculateAdaptiveTimerMetrics(
     maxWidth: Dp,
     maxHeight: Dp,
@@ -51,12 +75,11 @@ fun calculateAdaptiveTimerMetrics(
         else -> 0.85f
     }
 
-    val ringSize = containerSize * 0.80f
+    val ringSize = containerSize * 0.88f
     val ringPadding = (ringSize * 0.045f).coerceIn(8.dp, 20.dp)
     val ringStrokeWidth = (containerSize * 0.022f).coerceIn(4.dp, 12.dp)
     val startIndicatorOffsetY = -(containerSize * 0.22f)
 
-//    val visualRingOuterRadius = ((ringSize - (ringPadding * 2)) / 2f).coerceAtLeast(48.dp)
     val visualRingOuterRadius = ((ringSize - (ringPadding * 2)) / 2f).coerceAtLeast(48.dp)
 
     val radialOuterRadiusPx = with(density) {
@@ -77,6 +100,41 @@ fun calculateAdaptiveTimerMetrics(
         radialDeadzoneRadiusPx = radialDeadzoneRadiusPx,
         radialDividerWidthPx = radialDividerWidthPx
     )
+}
+
+fun calculateAdaptiveModalButtonMetrics(
+    maxWidth: Dp,
+    maxHeight: Dp
+): AdaptiveModalButtonMetrics {
+    val isCompact = maxWidth < 360.dp || maxHeight < 520.dp
+    val isLarge = maxWidth >= 600.dp && maxHeight >= 600.dp
+
+    return when {
+        isCompact -> AdaptiveModalButtonMetrics(
+            chipMinHeight = 34.dp,
+            chipHorizontalMargin = 4.dp,
+            chipVerticalMargin = 4.dp,
+            chipInnerHorizontalPadding = 10.dp,
+            rowSpacing = 6.dp,
+            fontSize = 12.sp
+        )
+        isLarge -> AdaptiveModalButtonMetrics(
+            chipMinHeight = 38.dp,
+            chipHorizontalMargin = 6.dp,
+            chipVerticalMargin = 6.dp,
+            chipInnerHorizontalPadding = 12.dp,
+            rowSpacing = 8.dp,
+            fontSize = 16.sp
+        )
+        else -> AdaptiveModalButtonMetrics(
+            chipMinHeight = 36.dp,
+            chipHorizontalMargin = 4.dp,
+            chipVerticalMargin = 4.dp,
+            chipInnerHorizontalPadding = 12.dp,
+            rowSpacing = 4.dp,
+            fontSize = 14.sp
+        )
+    }
 }
 
 fun calculateAdaptiveHomePadding(

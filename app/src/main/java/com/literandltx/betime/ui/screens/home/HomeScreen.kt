@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -425,6 +427,7 @@ private fun HomeModalsProcess(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LabelsModalContent(
     labels: List<LabelWithColor>,
@@ -434,21 +437,41 @@ fun LabelsModalContent(
 ) {
     val visibleLabels = labels.filterNot { item -> item.label.isArchived }
 
-    FlowRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        visibleLabels.forEach { item ->
-            SelectableChip(
-                text = item.label.name,
-                isSelected = item.label.id == activeLabel?.id,
-                onClick = { onLabelSelected(item.label) },
-                borderColor = item.color.composeColor
-            )
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val buttonMetrics = rememberAdaptiveModalButtonMetrics(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight
+        )
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(buttonMetrics.rowSpacing, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(buttonMetrics.rowSpacing, Alignment.CenterVertically)
+        ) {
+            visibleLabels.forEach { item ->
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = buttonMetrics.chipMinHeight)
+                        .padding(
+                            horizontal = buttonMetrics.chipHorizontalMargin,
+                            vertical = buttonMetrics.chipVerticalMargin
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    SelectableChip(
+                        text = item.label.name,
+                        isSelected = item.label.id == activeLabel?.id,
+                        onClick = { onLabelSelected(item.label) },
+                        borderColor = item.color.composeColor,
+                        modifier = Modifier.heightIn(min = buttonMetrics.chipMinHeight)
+                    )
+                }
+            }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TimersModalContent(
     timers: List<TimerOption>,
@@ -456,17 +479,36 @@ fun TimersModalContent(
     onTimerSelected: (TimerOption) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    FlowRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        timers.forEach { timer ->
-            SelectableChip(
-                text = stringResource(R.string.timerOptionFormat, timer.value),
-                isSelected = timer.id == activeTimer?.id,
-                onClick = { onTimerSelected(timer) },
-                borderColor = null
-            )
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val buttonMetrics = rememberAdaptiveModalButtonMetrics(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight
+        )
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(buttonMetrics.rowSpacing, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(buttonMetrics.rowSpacing, Alignment.CenterVertically)
+        ) {
+            timers.forEach { timer ->
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = buttonMetrics.chipMinHeight)
+                        .padding(
+                            horizontal = buttonMetrics.chipHorizontalMargin,
+                            vertical = buttonMetrics.chipVerticalMargin
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    SelectableChip(
+                        text = stringResource(R.string.timerOptionFormat, timer.value),
+                        isSelected = timer.id == activeTimer?.id,
+                        onClick = { onTimerSelected(timer) },
+                        borderColor = null,
+                        modifier = Modifier.heightIn(min = buttonMetrics.chipMinHeight)
+                    )
+                }
+            }
         }
     }
 }
