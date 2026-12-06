@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +59,7 @@ import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.HourglassIcon
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.TimerConstants
 import com.literandltx.betime.util.formatTime
@@ -81,6 +84,7 @@ fun CountdownTimer(
     isStartIconEnabled: Boolean = true,
     isDoubleClickEnabled: Boolean = true,
     isSwipeBottomEnabled: Boolean = true,
+    windowInfo: WindowInfo,
     onPauseToggle: () -> Unit = {},
     onReset: () -> Unit = {},
     onSwipeLeft: () -> Unit = {},
@@ -123,6 +127,7 @@ fun CountdownTimer(
         val timerMetrics = rememberAdaptiveLayoutMetrics(
             maxWidth = maxWidth,
             maxHeight = maxHeight,
+            windowInfo = windowInfo,
             horizontalPadding = horizontalPadding,
             statusBarTop = statusBarTop,
             navBarBottom = navBarBottom,
@@ -764,7 +769,13 @@ private fun CountdownTimerDefaultPreview(
             ) {
                 CountdownTimer(
                     timeLeft = 1500,
-                    totalTimeSeconds = 1800
+                    totalTimeSeconds = 1800,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    ),
                 )
             }
         }

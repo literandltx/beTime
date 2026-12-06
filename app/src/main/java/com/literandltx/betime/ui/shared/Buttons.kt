@@ -27,9 +27,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 
 @Composable
@@ -39,7 +39,8 @@ fun AppIconButton(
     onClick: () -> Unit = {},
     isEnabled: Boolean = true,
     contentDescription: String? = null,
-    tint: Color = MaterialTheme.colorScheme.onSurface
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    iconSize: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     IconButton(
         onClick = onClick,
@@ -50,7 +51,7 @@ fun AppIconButton(
             imageVector = imageVector,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
+            modifier = Modifier.size(iconSize)
         )
     }
 }
@@ -62,7 +63,8 @@ fun AppIconButton(
     onClick: () -> Unit = {},
     isEnabled: Boolean = true,
     contentDescription: String? = null,
-    tint: Color = MaterialTheme.colorScheme.onSurface
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    iconSize: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     IconButton(
         onClick = onClick,
@@ -73,7 +75,7 @@ fun AppIconButton(
             painter = painter,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
+            modifier = Modifier.size(iconSize)
         )
     }
 }
@@ -214,13 +216,15 @@ fun NextIconButton(
 fun TimerIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    iconSize: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.Outlined.Timer,
         contentDescription = contentDescription,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        iconSize = iconSize
     )
 }
 
@@ -247,7 +251,8 @@ fun LabelIconTextButton(
     onClick: () -> Unit,
     label: LabelWithColor?,
     modifier: Modifier = Modifier,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    iconSize: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     Button(
         onClick = onClick,
@@ -259,7 +264,8 @@ fun LabelIconTextButton(
     ) {
         LabelIcon(
             tint = label?.color?.composeColor,
-            contentDescription = contentDescription
+            contentDescription = contentDescription,
+            modifier = Modifier.size(iconSize)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(

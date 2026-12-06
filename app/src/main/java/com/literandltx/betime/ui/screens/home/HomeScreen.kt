@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +54,9 @@ import com.literandltx.betime.ui.shared.GenericModal
 import com.literandltx.betime.ui.shared.LabelIconTextButton
 import com.literandltx.betime.ui.shared.SelectableChip
 import com.literandltx.betime.ui.shared.TimerIconButton
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.rememberAdaptiveIconSize
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.DEFAULT_INITIAL_TIME_SECONDS
 import com.literandltx.betime.util.SECONDS_PER_MINUTE
@@ -62,7 +67,7 @@ private enum class ModalType {
     NONE, TIMERS, LABELS
 }
 
-private data class HomeTimerSettings(
+data class HomeTimerSettings(
     val isTimerButtonEnabled: Boolean = false,
     val isLabelButtonEnabled: Boolean = false,
     val isDotEnabled: Boolean = true,
@@ -74,13 +79,15 @@ private data class HomeTimerSettings(
 
 @Composable
 fun HomeScreen(
+    onMenuVisibilityChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     homeViewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
-    settingsViewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory),
-    onMenuVisibilityChanged: (Boolean) -> Unit = {}
+    settingsViewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by homeViewModel.homeUiState.collectAsState()
     val timerState by homeViewModel.timerState.collectAsState()
+
+    val windowInfo = rememberWindowInfo()
     val timerSettings = rememberHomeTimerSettings(settingsViewModel = settingsViewModel)
 
     val initialTimeSeconds =
@@ -98,14 +105,9 @@ fun HomeScreen(
 
     HomeScreenContent(
         uiState = uiState,
+        windowInfo = windowInfo,
         timerState = timerState,
-        isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
-        isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
-        isTimerDotEnabled = timerSettings.isDotEnabled,
-        isTimerHintsEnabled = timerSettings.isHintsEnabled,
-        isTimerStartIconEnabled = timerSettings.isStartIconEnabled,
-        isTimerDoubleClickEnabled = timerSettings.isDoubleClickEnabled,
-        isTimerSwipeBottomEnabled = timerSettings.isSwipeBottomEnabled,
+        timerSettings = timerSettings,
         onTimerToggle = { homeViewModel.toggleTimer() },
         onTimerReset = { homeViewModel.resetTimer() },
         onAddMinute = { homeViewModel.addMinute() },
@@ -120,15 +122,10 @@ fun HomeScreen(
 @Composable
 fun HomeScreenContent(
     uiState: HomeUiState,
+    windowInfo: WindowInfo,
+    timerSettings: HomeTimerSettings,
     modifier: Modifier = Modifier,
     timerState: TimerUiState = TimerUiState(),
-    isTimerButtonEnabled: Boolean = false,
-    isLabelButtonEnabled: Boolean = false,
-    isTimerDotEnabled: Boolean = true,
-    isTimerHintsEnabled: Boolean = true,
-    isTimerStartIconEnabled: Boolean = true,
-    isTimerDoubleClickEnabled: Boolean = true,
-    isTimerSwipeBottomEnabled: Boolean = true,
     onTimerToggle: () -> Unit = {},
     onTimerReset: () -> Unit = {},
     onAddMinute: () -> Unit = {},
@@ -156,6 +153,7 @@ fun HomeScreenContent(
             val layoutMetrics = rememberAdaptiveLayoutMetrics(
                 maxWidth = maxWidth,
                 maxHeight = maxHeight,
+                windowInfo = windowInfo,
                 horizontalPadding = horizontalPadding,
                 statusBarTop = statusBarTop,
                 navBarBottom = navBarBottom
@@ -166,13 +164,8 @@ fun HomeScreenContent(
                 LandscapeHomeLayout(
                     timerState = timerState,
                     activeLabel = activeLabel,
-                    isTimerButtonEnabled = isTimerButtonEnabled,
-                    isLabelButtonEnabled = isLabelButtonEnabled,
-                    isTimerDotEnabled = isTimerDotEnabled,
-                    isTimerHintsEnabled = isTimerHintsEnabled,
-                    isTimerStartIconEnabled = isTimerStartIconEnabled,
-                    isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
-                    isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                    windowInfo = windowInfo,
+                    timerSettings = timerSettings,
                     contentPadding = layoutMetrics.screenPadding,
                     onTimerToggle = onTimerToggle,
                     onTimerReset = onTimerReset,
@@ -186,13 +179,8 @@ fun HomeScreenContent(
                 PortraitHomeLayout(
                     timerState = timerState,
                     activeLabel = activeLabel,
-                    isTimerButtonEnabled = isTimerButtonEnabled,
-                    isLabelButtonEnabled = isLabelButtonEnabled,
-                    isTimerDotEnabled = isTimerDotEnabled,
-                    isTimerHintsEnabled = isTimerHintsEnabled,
-                    isTimerStartIconEnabled = isTimerStartIconEnabled,
-                    isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
-                    isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                    windowInfo = windowInfo,
+                    timerSettings = timerSettings,
                     contentPadding = layoutMetrics.screenPadding,
                     onTimerToggle = onTimerToggle,
                     onTimerReset = onTimerReset,
@@ -211,6 +199,7 @@ fun HomeScreenContent(
             timers = uiState.timerOptions,
             activeLabel = activeLabel,
             activeTimer = activeTimer,
+            windowInfo = windowInfo,
             onLabelSelected = onLabelSelected,
             onTimerSelected = onTimerSelected,
             onDismiss = { currentModal = ModalType.NONE }
@@ -222,13 +211,8 @@ fun HomeScreenContent(
 private fun PortraitHomeLayout(
     timerState: TimerUiState,
     activeLabel: LabelWithColor?,
-    isTimerButtonEnabled: Boolean,
-    isLabelButtonEnabled: Boolean,
-    isTimerDotEnabled: Boolean,
-    isTimerHintsEnabled: Boolean,
-    isTimerStartIconEnabled: Boolean,
-    isTimerDoubleClickEnabled: Boolean,
-    isTimerSwipeBottomEnabled: Boolean,
+    windowInfo: WindowInfo,
+    timerSettings: HomeTimerSettings,
     contentPadding: PaddingValues,
     onTimerToggle: () -> Unit,
     onTimerReset: () -> Unit,
@@ -253,11 +237,12 @@ private fun PortraitHomeLayout(
                 timeLeft = timerState.timeLeft,
                 totalTimeSeconds = timerState.totalSeconds,
                 isRunning = timerState.isRunning,
-                isDotEnabled = isTimerDotEnabled,
-                isHintsEnabled = isTimerHintsEnabled,
-                isStartIconEnabled = isTimerStartIconEnabled,
-                isDoubleClickEnabled = isTimerDoubleClickEnabled,
-                isSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                isDotEnabled = timerSettings.isDotEnabled,
+                isHintsEnabled = timerSettings.isHintsEnabled,
+                isStartIconEnabled = timerSettings.isStartIconEnabled,
+                isDoubleClickEnabled = timerSettings.isDoubleClickEnabled,
+                isSwipeBottomEnabled = timerSettings.isSwipeBottomEnabled,
+                windowInfo = windowInfo,
                 onPauseToggle = onTimerToggle,
                 onReset = onTimerReset,
                 onSwipeTop = onAddMinute,
@@ -270,8 +255,9 @@ private fun PortraitHomeLayout(
 
         HomeBottomControls(
             activeLabel = activeLabel,
-            isTimerButtonEnabled = isTimerButtonEnabled,
-            isLabelButtonEnabled = isLabelButtonEnabled,
+            windowInfo = windowInfo,
+            isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
+            isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
             onTimersClick = onTimersClick,
             onLabelsClick = onLabelsClick
         )
@@ -282,13 +268,8 @@ private fun PortraitHomeLayout(
 private fun LandscapeHomeLayout(
     timerState: TimerUiState,
     activeLabel: LabelWithColor?,
-    isTimerButtonEnabled: Boolean,
-    isLabelButtonEnabled: Boolean,
-    isTimerDotEnabled: Boolean,
-    isTimerHintsEnabled: Boolean,
-    isTimerStartIconEnabled: Boolean,
-    isTimerDoubleClickEnabled: Boolean,
-    isTimerSwipeBottomEnabled: Boolean,
+    windowInfo: WindowInfo,
+    timerSettings: HomeTimerSettings,
     contentPadding: PaddingValues,
     onTimerToggle: () -> Unit,
     onTimerReset: () -> Unit,
@@ -313,11 +294,12 @@ private fun LandscapeHomeLayout(
                 timeLeft = timerState.timeLeft,
                 totalTimeSeconds = timerState.totalSeconds,
                 isRunning = timerState.isRunning,
-                isDotEnabled = isTimerDotEnabled,
-                isHintsEnabled = isTimerHintsEnabled,
-                isStartIconEnabled = isTimerStartIconEnabled,
-                isDoubleClickEnabled = isTimerDoubleClickEnabled,
-                isSwipeBottomEnabled = isTimerSwipeBottomEnabled,
+                isDotEnabled = timerSettings.isDotEnabled,
+                isHintsEnabled = timerSettings.isHintsEnabled,
+                isStartIconEnabled = timerSettings.isStartIconEnabled,
+                isDoubleClickEnabled = timerSettings.isDoubleClickEnabled,
+                isSwipeBottomEnabled = timerSettings.isSwipeBottomEnabled,
+                windowInfo = windowInfo,
                 onPauseToggle = onTimerToggle,
                 onReset = onTimerReset,
                 onSwipeTop = onAddMinute,
@@ -330,8 +312,9 @@ private fun LandscapeHomeLayout(
 
         HomeBottomControls(
             activeLabel = activeLabel,
-            isTimerButtonEnabled = isTimerButtonEnabled,
-            isLabelButtonEnabled = isLabelButtonEnabled,
+            windowInfo = windowInfo,
+            isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
+            isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
             onTimersClick = onTimersClick,
             onLabelsClick = onLabelsClick
         )
@@ -341,12 +324,15 @@ private fun LandscapeHomeLayout(
 @Composable
 fun HomeBottomControls(
     activeLabel: LabelWithColor?,
+    windowInfo: WindowInfo,
     isTimerButtonEnabled: Boolean,
     isLabelButtonEnabled: Boolean,
     onTimersClick: () -> Unit,
     onLabelsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val iconSize = rememberAdaptiveIconSize(windowInfo.mode)
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -354,6 +340,7 @@ fun HomeBottomControls(
     ) {
         if (isTimerButtonEnabled) {
             TimerIconButton(
+                iconSize = iconSize,
                 onClick = {
                     Log.d("TimerDebug", "Timer button clicked")
                     onTimersClick()
@@ -368,6 +355,7 @@ fun HomeBottomControls(
         if (isLabelButtonEnabled) {
             LabelIconTextButton(
                 label = activeLabel,
+                iconSize = iconSize,
                 onClick = {
                     Log.d(
                         "TimerDebug",
@@ -387,6 +375,7 @@ private fun HomeModalsProcess(
     timers: List<TimerOption>,
     activeLabel: LabelWithColor?,
     activeTimer: TimerOption?,
+    windowInfo: WindowInfo,
     onLabelSelected: (Label) -> Unit,
     onTimerSelected: (TimerOption) -> Unit,
     onDismiss: () -> Unit
@@ -401,6 +390,7 @@ private fun HomeModalsProcess(
                 LabelsModalContent(
                     labels = labels,
                     activeLabel = activeLabel?.label,
+                    windowInfo = windowInfo,
                     onLabelSelected = onLabelSelected
                 )
             }
@@ -415,6 +405,7 @@ private fun HomeModalsProcess(
                 TimersModalContent(
                     timers = timers,
                     activeTimer = activeTimer,
+                    windowInfo = windowInfo,
                     onTimerSelected = onTimerSelected
                 )
             }
@@ -429,6 +420,7 @@ private fun HomeModalsProcess(
 fun LabelsModalContent(
     labels: List<LabelWithColor>,
     activeLabel: Label?,
+    windowInfo: WindowInfo,
     onLabelSelected: (Label) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -441,6 +433,7 @@ fun LabelsModalContent(
         val layoutMetrics = rememberAdaptiveLayoutMetrics(
             maxWidth = maxWidth,
             maxHeight = maxHeight,
+            windowInfo = windowInfo,
             horizontalPadding = horizontalPadding,
             statusBarTop = statusBarTop,
             navBarBottom = navBarBottom
@@ -480,6 +473,7 @@ fun LabelsModalContent(
 fun TimersModalContent(
     timers: List<TimerOption>,
     activeTimer: TimerOption?,
+    windowInfo: WindowInfo,
     onTimerSelected: (TimerOption) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -491,6 +485,7 @@ fun TimersModalContent(
         val layoutMetrics = rememberAdaptiveLayoutMetrics(
             maxWidth = maxWidth,
             maxHeight = maxHeight,
+            windowInfo = windowInfo,
             horizontalPadding = horizontalPadding,
             statusBarTop = statusBarTop,
             navBarBottom = navBarBottom
@@ -585,10 +580,15 @@ fun HomeScreenPreview(
                     labelList = sampleLabelsWithColor.take(3),
                     timerOptions = sampleTimerOptions,
                 ),
-                isTimerButtonEnabled = true,
-                isLabelButtonEnabled = true,
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                ),
                 onLabelSelected = {},
-                onTimerSelected = {}
+                onTimerSelected = {},
+                timerSettings = HomeTimerSettings()
             )
         }
     }
@@ -610,6 +610,12 @@ fun HomeModalsProcessLabelsFullscreenPreview(
                 timers = emptyList(),
                 activeLabel = sampleLabelsWithColor.take(3).first(),
                 activeTimer = null,
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                ),
                 onLabelSelected = {},
                 onTimerSelected = {},
                 onDismiss = {}
@@ -634,6 +640,12 @@ fun HomeModalsProcessTimersFullscreenPreview(
                 timers = sampleTimerOptions.take(4),
                 activeLabel = null,
                 activeTimer = sampleTimerOptions[3],
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                ),
                 onLabelSelected = {},
                 onTimerSelected = {},
                 onDismiss = {}

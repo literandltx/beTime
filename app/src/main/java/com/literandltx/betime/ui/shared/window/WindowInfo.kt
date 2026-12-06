@@ -12,6 +12,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.unit.Dp
+import com.literandltx.betime.R
 
 enum class WindowMode {
     SMALL_PORTRAIT,
@@ -58,5 +61,17 @@ fun rememberWindowInfo(): WindowInfo {
             isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
             isImeVisible = imeBottom > 0
         )
+    }
+}
+
+@Composable
+fun rememberAdaptiveIconSize(windowMode: WindowMode): Dp {
+    return when (windowMode) {
+        WindowMode.SMALL_PORTRAIT,
+        WindowMode.SMALL_LANDSCAPE -> dimensionResource(R.dimen.icon_size_small)
+
+        WindowMode.LARGE -> dimensionResource(R.dimen.icon_size_medium)
+
+        WindowMode.EXTRA_LARGE -> dimensionResource(R.dimen.icon_size_large)
     }
 }
