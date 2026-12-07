@@ -50,8 +50,7 @@ import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
-import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate

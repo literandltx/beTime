@@ -1,4 +1,4 @@
-package com.literandltx.betime.util.preview
+package com.literandltx.betime.ui.shared
 
 import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
@@ -14,7 +14,8 @@ val sampleTimerOptions = listOf(
     TimerOption(id = 4, value = 25),
     TimerOption(id = 5, value = 45),
     TimerOption(id = 6, value = 60),
-    TimerOption(id = 7, value = 90)
+    TimerOption(id = 7, value = 90),
+    TimerOption(id = 7, value = 120),
 )
 
 val sampleColors = listOf(

@@ -52,8 +52,8 @@ import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
-import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId

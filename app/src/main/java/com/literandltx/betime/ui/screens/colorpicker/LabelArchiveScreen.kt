@@ -40,7 +40,7 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleColors
+import com.literandltx.betime.ui.shared.sampleColors
 import java.util.Locale
 
 @Composable

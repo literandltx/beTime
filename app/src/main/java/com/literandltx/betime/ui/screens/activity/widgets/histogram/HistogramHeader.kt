@@ -9,7 +9,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -18,7 +17,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
@@ -31,8 +29,7 @@ import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.formatDetailedTime
-import com.literandltx.betime.util.preview.sampleLabels
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 
 @Composable
 fun HistogramHeader(

@@ -53,7 +53,7 @@ import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
-import com.literandltx.betime.util.preview.sampleColors
+import com.literandltx.betime.ui.shared.sampleColors
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 

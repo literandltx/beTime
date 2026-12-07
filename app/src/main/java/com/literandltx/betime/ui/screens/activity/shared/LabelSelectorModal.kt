@@ -11,10 +11,8 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
@@ -22,8 +20,7 @@ import com.literandltx.betime.ui.shared.GenericModal
 import com.literandltx.betime.ui.shared.SelectableChip
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleLabels
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 
 @Composable
 fun LabelSelectorModal(

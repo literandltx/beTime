@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
@@ -32,9 +31,8 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleLabels
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
-import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
 
 @Composable
 fun RecordsList(

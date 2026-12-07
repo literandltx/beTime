@@ -60,8 +60,8 @@ import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.DEFAULT_INITIAL_TIME_SECONDS
 import com.literandltx.betime.util.SECONDS_PER_MINUTE
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
-import com.literandltx.betime.util.preview.sampleTimerOptions
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleTimerOptions
 
 private enum class ModalType {
     NONE, TIMERS, LABELS

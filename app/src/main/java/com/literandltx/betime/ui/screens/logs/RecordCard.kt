@@ -39,8 +39,8 @@ import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 import com.literandltx.betime.util.formatTime
-import com.literandltx.betime.util.preview.singleSampleTimerRecordWithDetails
-import com.literandltx.betime.util.preview.singleSampleTimerRecordDetailsWithoutLabel
+import com.literandltx.betime.ui.shared.singleSampleTimerRecordWithDetails
+import com.literandltx.betime.ui.shared.singleSampleTimerRecordDetailsWithoutLabel
 import java.text.SimpleDateFormat
 import java.util.Date
 

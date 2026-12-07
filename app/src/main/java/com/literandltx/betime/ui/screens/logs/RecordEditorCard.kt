@@ -69,7 +69,6 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
@@ -83,8 +82,7 @@ import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 import com.literandltx.betime.ui.theme.dialog
 import com.literandltx.betime.ui.theme.smallElement
-import com.literandltx.betime.util.preview.sampleLabels
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar

@@ -45,8 +45,8 @@ import com.literandltx.betime.ui.screens.activity.widgets.histogram.HistogramWid
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
-import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.time.ZoneId

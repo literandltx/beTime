@@ -30,7 +30,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleArchiveLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleArchiveLabelsWithColor
 
 private data class ArchiveListItem(
     val label: LabelWithColor,
