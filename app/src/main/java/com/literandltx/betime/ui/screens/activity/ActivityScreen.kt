@@ -43,6 +43,7 @@ import com.literandltx.betime.ui.screens.activity.widgets.calendar.CalendarWidge
 import com.literandltx.betime.ui.screens.activity.widgets.donut.DonutWidget
 import com.literandltx.betime.ui.screens.activity.widgets.histogram.HistogramWidget
 import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
@@ -103,7 +104,8 @@ fun ActivityScreenContent(
             density = density,
             bottomHeight = bottomHeight,
             headerHeightPx = headerHeightPx,
-            isLandscape = isLandscape
+            isLandscape = isLandscape,
+            windowInfo = windowInfo
         )
     }
 
@@ -272,14 +274,22 @@ private fun calculateWidgetHeight(
     density: Density,
     bottomHeight: Dp,
     headerHeightPx: Float,
-    isLandscape: Boolean
+    isLandscape: Boolean,
+    windowInfo: WindowInfo
 ): Dp {
     val headerHeight = if (headerHeightPx > 0f) {
         with(density) { headerHeightPx.toDp() }
     } else {
         50.dp
     }
-    val availableHeight = screenHeight - headerHeight - bottomHeight - 40.dp
+    val verticalAllowance = when (windowInfo.mode) {
+        WindowMode.SMALL_LANDSCAPE,
+        WindowMode.SMALL_PORTRAIT -> 40.dp
+        WindowMode.LARGE -> 45.dp
+        WindowMode.EXTRA_LARGE -> 50.dp
+    }
+
+    val availableHeight = screenHeight - headerHeight - bottomHeight - verticalAllowance
 
     val rawWidgetHeight = if (isLandscape) {
         availableHeight - 8.dp
