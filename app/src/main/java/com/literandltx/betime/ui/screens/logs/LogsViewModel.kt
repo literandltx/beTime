@@ -49,7 +49,7 @@ class LogsViewModel(
         )
 
         LogsUiState(
-            labels = labels,
+            labels = labels.filterNot { label -> label.label.isArchived },
             records = records,
             colors = colors,
             isFabEnabled = isFabEnabled
