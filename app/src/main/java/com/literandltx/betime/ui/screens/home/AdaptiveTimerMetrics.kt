@@ -154,26 +154,26 @@ private fun calculateButtonsSection(
         WindowMode.SMALL_PORTRAIT,
         WindowMode.SMALL_LANDSCAPE -> AdaptiveLayoutMetrics.ButtonsSection(
             chipMinHeight = 34.dp,
-            chipHorizontalMargin = 4.dp,
-            chipVerticalMargin = 4.dp,
-            chipInnerHorizontalPadding = 10.dp,
-            rowSpacing = 6.dp
+            chipHorizontalMargin = 2.dp,
+            chipVerticalMargin = 0.dp,
+            chipInnerHorizontalPadding = 8.dp,
+            rowSpacing = 0.dp
         )
 
         WindowMode.LARGE -> AdaptiveLayoutMetrics.ButtonsSection(
             chipMinHeight = 38.dp,
-            chipHorizontalMargin = 6.dp,
-            chipVerticalMargin = 6.dp,
-            chipInnerHorizontalPadding = 12.dp,
-            rowSpacing = 6.dp
+            chipHorizontalMargin = 2.dp,
+            chipVerticalMargin = 2.dp,
+            chipInnerHorizontalPadding = 8.dp,
+            rowSpacing = 2.dp
         )
 
         WindowMode.EXTRA_LARGE -> AdaptiveLayoutMetrics.ButtonsSection(
             chipMinHeight = 40.dp,
-            chipHorizontalMargin = 6.dp,
-            chipVerticalMargin = 6.dp,
-            chipInnerHorizontalPadding = 12.dp,
-            rowSpacing = 8.dp
+            chipHorizontalMargin = 2.dp,
+            chipVerticalMargin = 2.dp,
+            chipInnerHorizontalPadding = 8.dp,
+            rowSpacing = 2.dp
         )
     }
 }
