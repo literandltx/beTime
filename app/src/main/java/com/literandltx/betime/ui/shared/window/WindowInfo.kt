@@ -65,13 +65,9 @@ fun rememberWindowInfo(): WindowInfo {
 }
 
 @Composable
-fun rememberAdaptiveIconSize(windowMode: WindowMode): Dp {
-    return when (windowMode) {
-        WindowMode.SMALL_PORTRAIT,
-        WindowMode.SMALL_LANDSCAPE -> dimensionResource(R.dimen.icon_size_small)
-
-        WindowMode.LARGE -> dimensionResource(R.dimen.icon_size_medium)
-
-        WindowMode.EXTRA_LARGE -> dimensionResource(R.dimen.icon_size_large)
-    }
+fun WindowInfo.iconSize(): Dp = when (mode) {
+    WindowMode.SMALL_PORTRAIT,
+    WindowMode.SMALL_LANDSCAPE -> dimensionResource(R.dimen.icon_size_small)
+    WindowMode.LARGE -> dimensionResource(R.dimen.icon_size_medium)
+    WindowMode.EXTRA_LARGE -> dimensionResource(R.dimen.icon_size_large)
 }

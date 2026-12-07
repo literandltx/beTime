@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.ui.shared.GenericModal
+import com.literandltx.betime.ui.shared.window.WindowInfo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,14 +34,16 @@ fun TimeSelectorModal(
     onDismissRequest: () -> Unit,
     selectedTimeSpan: TimeSpan,
     onTimeSpanSelected: (TimeSpan) -> Unit,
-    onCustomRangeClick: () -> Unit = {}
+    onCustomRangeClick: () -> Unit = {},
+    windowInfo: WindowInfo
 ) {
     val quickOptions = listOf(TimeSpan.DAY, TimeSpan.WEEK, TimeSpan.MONTH, TimeSpan.ALL_TIME)
 
     GenericModal(
         isVisible = isOpen,
         onDismissRequest = onDismissRequest,
-        title = stringResource(R.string.selectTimeRangeTitle)
+        title = stringResource(R.string.selectTimeRangeTitle),
+        windowInfo = windowInfo
     ) {
         Column(
             modifier = Modifier
@@ -114,12 +117,14 @@ fun ThreeOptionTimeSelectorModal(
     onDismissRequest: () -> Unit,
     selectedTimeSpan: TimeSpan,
     onTimeSpanSelected: (TimeSpan) -> Unit,
-    options: List<TimeSpan>
+    options: List<TimeSpan>,
+    windowInfo: WindowInfo
 ) {
     GenericModal(
         isVisible = isOpen,
         onDismissRequest = onDismissRequest,
-        title = stringResource(R.string.selectTimeRangeTitle)
+        title = stringResource(R.string.selectTimeRangeTitle),
+        windowInfo = windowInfo
     ) {
         Column(
             modifier = Modifier

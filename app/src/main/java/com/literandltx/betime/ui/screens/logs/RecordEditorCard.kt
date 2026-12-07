@@ -42,6 +42,8 @@ import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,6 +77,8 @@ import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
 import com.literandltx.betime.ui.shared.GenericModal
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 import com.literandltx.betime.ui.theme.dialog
@@ -95,6 +99,7 @@ fun EditorRecordCard(
     initialValueSeconds: Int,
     initialStartTimestamp: Long,
     initialLabelId: Int?,
+    windowInfo: WindowInfo,
     labels: List<LabelWithColor>,
     onConfirm: (durationSeconds: Int, startTimestamp: Long, labelId: Int?, dateTimeMode: DateTimePickMode) -> Unit,
     onCancel: () -> Unit,
@@ -233,13 +238,15 @@ fun EditorRecordCard(
                         selectedTimestamp = UNSPECIFIED_TIMESTAMP
                     },
                     force24Hour = force24Hour,
+                    windowInfo = windowInfo,
                     modifier = Modifier.weight(1f)
                 )
 
                 EditorLabelPicker(
                     labels = labels,
                     selectedLabelId = selectedLabelId,
-                    onLabelSelected = { selectedLabelId = it }
+                    onLabelSelected = { selectedLabelId = it },
+                    windowInfo = windowInfo
                 )
             }
         }
@@ -307,6 +314,7 @@ fun EditorDateTimePicker(
     onDateTimeModeChanged: (DateTimePickMode) -> Unit,
     onDateTimeSelected: (Long) -> Unit,
     onClearDateTime: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     force24Hour: Boolean? = null
 ) {
@@ -368,9 +376,9 @@ fun EditorDateTimePicker(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Clear,
-                    contentDescription = stringResource(R.string.clearDateTimeAction),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(windowInfo.iconSize())
                 )
             }
         }
@@ -398,7 +406,8 @@ fun EditorDateTimePicker(
         onSelectMode = { chosenMode ->
             showModeChooser = false
             startPickerForMode(chosenMode, pendingMillis)
-        }
+        },
+        windowInfo = windowInfo
     )
 
     if (showDatePicker) {
@@ -435,13 +444,15 @@ private fun DateTimeModeDialog(
     isVisible: Boolean,
     currentMode: DateTimePickMode,
     onDismiss: () -> Unit,
-    onSelectMode: (DateTimePickMode) -> Unit
+    onSelectMode: (DateTimePickMode) -> Unit,
+    windowInfo: WindowInfo
 ) {
     GenericModal(
         isVisible = isVisible,
         onDismissRequest = onDismiss,
         title = "What to set?",
-        spaceBetweenHeaderAndContent = 8.dp
+        spaceBetweenHeaderAndContent = 8.dp,
+        windowInfo = windowInfo
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ModeOptionRow(
@@ -625,6 +636,7 @@ fun EditorLabelPicker(
     labels: List<LabelWithColor>,
     selectedLabelId: Int?,
     onLabelSelected: (Int?) -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -644,7 +656,7 @@ fun EditorLabelPicker(
                 imageVector = Icons.Outlined.LocalOffer,
                 contentDescription = null,
                 tint = activeLabel?.color?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
+                modifier = Modifier.size(windowInfo.iconSize())
             )
             Text(
                 text = activeLabel?.label?.name ?: noLabelText,
@@ -667,7 +679,8 @@ fun EditorLabelPicker(
                     Icon(
                         imageVector = Icons.Outlined.LocalOffer,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(windowInfo.iconSize())
                     )
                 }
             )
@@ -682,7 +695,8 @@ fun EditorLabelPicker(
                         Icon(
                             imageVector = Icons.Outlined.LocalOffer,
                             contentDescription = null,
-                            tint = label.color.composeColor
+                            tint = label.color.composeColor,
+                            modifier = Modifier.size(windowInfo.iconSize())
                         )
                     }
                 )
@@ -742,7 +756,13 @@ private fun EditorRecordCardEditModePreview(
                     initialLabelId = 1,
                     labels = sampleLabelsWithColor,
                     onConfirm = { _, _, _, _ -> },
-                    onCancel = {}
+                    onCancel = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    ),
                 )
             }
         }
@@ -766,7 +786,13 @@ private fun EditorRecordCardUncertainPreview(
                     initialLabelId = 3,
                     labels = sampleLabelsWithColor,
                     onConfirm = { _, _, _, _ -> },
-                    onCancel = {}
+                    onCancel = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

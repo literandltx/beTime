@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -17,20 +19,31 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.AddIconButton
 import com.literandltx.betime.ui.shared.EditIconButton
 import com.literandltx.betime.ui.shared.SectionHeader
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 
 @Composable
 fun TimersHeader(
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     onStartAddClick: () -> Unit = {},
     onEditClick: () -> Unit = {}
 ) {
+    val iconSize = windowInfo.iconSize()
+
     SectionHeader(
         title = stringResource(R.string.timersHeaderTitle),
         modifier = modifier
     ) {
-        AddIconButton(onClick = onStartAddClick)
-        EditIconButton(onClick = onEditClick)
+        AddIconButton(
+            onClick = onStartAddClick,
+            size = iconSize
+        )
+        EditIconButton(
+            onClick = onEditClick,
+            size = iconSize
+        )
     }
 }
 
@@ -46,6 +59,12 @@ fun TimersHeaderPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 TimersHeader(
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    ),
                     onStartAddClick = {},
                     onEditClick = {}
                 )

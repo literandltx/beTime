@@ -55,7 +55,7 @@ import com.literandltx.betime.ui.shared.LabelIconTextButton
 import com.literandltx.betime.ui.shared.SelectableChip
 import com.literandltx.betime.ui.shared.TimerIconButton
 import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.rememberAdaptiveIconSize
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.DEFAULT_INITIAL_TIME_SECONDS
@@ -323,7 +323,7 @@ fun HomeBottomControls(
     onLabelsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val iconSize = rememberAdaptiveIconSize(windowInfo.mode)
+    val iconSize = windowInfo.iconSize()
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -332,7 +332,7 @@ fun HomeBottomControls(
     ) {
         if (isTimerButtonEnabled) {
             TimerIconButton(
-                iconSize = iconSize,
+                size = iconSize,
                 onClick = {
                     Log.d("TimerDebug", "Timer button clicked")
                     onTimersClick()
@@ -347,7 +347,7 @@ fun HomeBottomControls(
         if (isLabelButtonEnabled) {
             LabelIconTextButton(
                 label = activeLabel,
-                iconSize = iconSize,
+                size = iconSize,
                 onClick = {
                     Log.d(
                         "TimerDebug",
@@ -377,7 +377,8 @@ private fun HomeModalsProcess(
             GenericModal(
                 isVisible = true,
                 title = stringResource(R.string.labelsHeaderTitle),
-                onDismissRequest = onDismiss
+                onDismissRequest = onDismiss,
+                windowInfo = windowInfo
             ) {
                 LabelsModalContent(
                     labels = labels,
@@ -392,7 +393,8 @@ private fun HomeModalsProcess(
             GenericModal(
                 isVisible = true,
                 title = stringResource(R.string.timersHeaderTitle),
-                onDismissRequest = onDismiss
+                onDismissRequest = onDismiss,
+                windowInfo = windowInfo
             ) {
                 TimersModalContent(
                     timers = timers,

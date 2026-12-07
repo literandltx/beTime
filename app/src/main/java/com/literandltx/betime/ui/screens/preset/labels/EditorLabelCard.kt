@@ -23,6 +23,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +49,8 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 import com.literandltx.betime.util.preview.sampleColors
@@ -61,11 +65,13 @@ fun EditorLabelCard(
     colors: List<LabelColor>,
     onConfirm: (name: String, color: LabelColor, parentId: Int?) -> Unit,
     onCancel: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     parentId: Int? = null,
     placeholder: String = stringResource(R.string.newLabelPlaceholder),
     shape: Shape = MaterialTheme.shapes.card
 ) {
+    val iconSize = windowInfo.iconSize()
     val nameState = rememberTextFieldState(initialName)
 
     var selectedColor by remember(initialColor) {
@@ -130,7 +136,7 @@ fun EditorLabelCard(
                     imageVector = Icons.Outlined.LocalOffer,
                     contentDescription = null,
                     tint = selectedColor.composeColor,
-                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small))
+                    modifier = Modifier.size(iconSize)
                 )
                 Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
                 EditableTextField(
@@ -145,11 +151,13 @@ fun EditorLabelCard(
                 ConfirmIconButton(
                     onClick = submitForm,
                     isEnabled = nameState.text.isNotBlank(),
-                    contentDescription = stringResource(R.string.confirmAction)
+                    contentDescription = stringResource(R.string.confirmAction),
+                    size = iconSize
                 )
                 CloseIconButton(
                     onClick = onCancel,
-                    contentDescription = stringResource(R.string.cancelAction)
+                    contentDescription = stringResource(R.string.cancelAction),
+                    size = iconSize
                 )
             }
 
@@ -181,7 +189,13 @@ private fun EditorLabelCardEditModePreview(
                     initialColor = sampleColors[1],
                     onConfirm = { _, _, _ -> },
                     onCancel = {},
-                    colors = sampleColors
+                    colors = sampleColors,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

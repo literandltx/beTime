@@ -58,6 +58,7 @@ import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
@@ -208,7 +209,7 @@ fun LogsScreenContent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = null
+                        contentDescription = null,
                     )
                 }
             }
@@ -244,6 +245,7 @@ fun LogsScreenContent(
             ) {
                 LogsHeader(
                     showAddButton = !uiState.isFabEnabled,
+                    windowInfo = windowInfo,
                     onStartAddClick = startAddAction,
                     onExportCsv = onExportCsv,
                     onImportCsv = onImportCsv
@@ -253,6 +255,7 @@ fun LogsScreenContent(
             RecordsList(
                 records = displayedRecords,
                 labels = uiState.labels,
+                windowInfo = windowInfo,
                 isAdding = isAddingRecord,
                 editingRecordId = editingRecordId,
                 modifier = Modifier.weight(1f),

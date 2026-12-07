@@ -18,12 +18,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.LabelColor
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import sh.calvin.reorderable.ReorderableItem
 
 @Composable
 fun LabelsList(
     state: LabelsListState,
     actions: LabelsListActions,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -38,7 +41,8 @@ fun LabelsList(
                     colors = state.colors,
                     parentId = null,
                     onConfirm = actions.onConfirmAdd,
-                    onCancel = actions.onCancelAdd
+                    onCancel = actions.onCancelAdd,
+                    windowInfo = windowInfo
                 )
             }
         }
@@ -71,7 +75,8 @@ fun LabelsList(
                                 updatedColor
                             )
                         },
-                        onCancel = actions.onCancelEdit
+                        onCancel = actions.onCancelEdit,
+                        windowInfo = windowInfo
                     )
                 } else {
                     LabelCard(
@@ -102,7 +107,8 @@ fun LabelsList(
                         },
                         onToggleClick = {
                             actions.onToggleClick(labelWithColor)
-                        }
+                        },
+                        windowInfo = windowInfo
                     )
                 }
             }
@@ -113,6 +119,7 @@ fun LabelsList(
                     parentId = itemLabel.id,
                     onConfirm = actions.onConfirmAdd,
                     onCancel = actions.onCancelAdd,
+                    windowInfo = windowInfo,
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
@@ -126,6 +133,7 @@ private fun AddLabelItem(
     parentId: Int?,
     onConfirm: (name: String, color: LabelColor, parentId: Int?) -> Unit,
     onCancel: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     val initialColor = colors.firstOrNull() ?: return
@@ -138,7 +146,8 @@ private fun AddLabelItem(
         placeholder = stringResource(R.string.newLabelPlaceholder),
         onConfirm = onConfirm,
         onCancel = onCancel,
-        modifier = modifier
+        modifier = modifier,
+        windowInfo = windowInfo
     )
 }
 

@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +28,7 @@ import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleArchiveLabelsWithColor
 
@@ -38,6 +41,7 @@ private data class ArchiveListItem(
 @Composable
 fun ArchiveLabelsList(
     labels: List<LabelWithColor>,
+    windowInfo: WindowInfo,
     onUnarchiveLabel: (Label) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -113,7 +117,8 @@ fun ArchiveLabelsList(
                     label = item.label,
                     isArchivedItem = item.isArchivedItem,
                     parentName = item.parentName,
-                    onUnarchiveLabel = { onUnarchiveLabel(item.label.label) }
+                    onUnarchiveLabel = { onUnarchiveLabel(item.label.label) },
+                    windowInfo = windowInfo
                 )
             }
         }
@@ -151,6 +156,12 @@ private fun ArchiveLabelsListPreview(
             ArchiveLabelsList(
                 labels = sampleArchiveLabelsWithColor,
                 onUnarchiveLabel = {},
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                ),
                 modifier = Modifier.padding(
                     dimensionResource(R.dimen.padding_content_horizontal)
                 )
@@ -172,6 +183,12 @@ private fun ArchiveLabelsListEmptyPreview(
             ArchiveLabelsList(
                 labels = emptyList(),
                 onUnarchiveLabel = {},
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                ),
                 modifier = Modifier.padding(
                     dimensionResource(R.dimen.padding_content_horizontal)
                 )

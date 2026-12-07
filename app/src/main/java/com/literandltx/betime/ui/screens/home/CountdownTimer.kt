@@ -60,7 +60,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.HourglassIcon
 import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.rememberAdaptiveIconSize
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.TimerConstants
 import com.literandltx.betime.util.formatTime
@@ -104,7 +104,7 @@ fun CountdownTimer(
     var currentSectorIndex by remember { mutableStateOf<Int?>(null) }
 
     val menuItems = rememberTimerRadialMenuItems()
-    val iconSize = rememberAdaptiveIconSize(windowInfo.mode)
+    val iconSize = windowInfo.iconSize()
 
     val totalSectors = menuItems.size
     val horizontalPadding = dimensionResource(R.dimen.padding_content_horizontal)

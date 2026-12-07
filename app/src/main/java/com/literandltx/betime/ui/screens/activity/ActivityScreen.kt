@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,13 +41,14 @@ import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.activity.widgets.WidgetType
 import com.literandltx.betime.ui.screens.activity.widgets.calendar.CalendarWidget
 import com.literandltx.betime.ui.screens.activity.widgets.donut.DonutWidget
-import com.literandltx.betime.ui.screens.activity.widgets.heatmap.HeatmapContainer
 import com.literandltx.betime.ui.screens.activity.widgets.histogram.HistogramWidget
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
-import java.time.ZoneId
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import java.time.ZoneId
 
 private const val TAG = "ActivityScreen"
 
@@ -55,9 +58,11 @@ fun ActivityScreen(
     viewModel: ActivityViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState: ActivityUiState by viewModel.activityUiState.collectAsStateWithLifecycle()
+    val windowInfo = rememberWindowInfo()
 
     ActivityScreenContent(
         uiState = uiState,
+        windowInfo = windowInfo,
         onReorder = { newOrder -> viewModel.updateWidgetOrder(newOrder) },
         modifier = modifier
     )
@@ -66,6 +71,7 @@ fun ActivityScreen(
 @Composable
 fun ActivityScreenContent(
     uiState: ActivityUiState,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     onReorder: (List<WidgetType>) -> Unit = {}
 ) {
@@ -73,10 +79,10 @@ fun ActivityScreenContent(
     var isEditing by remember { mutableStateOf(false) }
 
     val configuration = LocalConfiguration.current
-    val windowInfo = LocalWindowInfo.current
+    val localWindowInfo = LocalWindowInfo.current
     val density = LocalDensity.current
 
-    val screenHeight = with(density) { windowInfo.containerSize.height.toDp() }
+    val screenHeight = with(density) { localWindowInfo.containerSize.height.toDp() }
     val bottomHeight = if (uiState.isBottomNavEnabled) {
         dimensionResource(R.dimen.navigation_bar_height)
     } else {
@@ -111,6 +117,7 @@ fun ActivityScreenContent(
 
     ActivityWidgetList(
         uiState = uiState,
+        windowInfo = windowInfo,
         widgetList = widgetList,
         widgetHeight = halfWidgetHeight,
         isEditing = isEditing,
@@ -132,6 +139,7 @@ fun ActivityScreenContent(
 @Composable
 private fun ActivityWidgetList(
     uiState: ActivityUiState,
+    windowInfo: WindowInfo,
     widgetList: MutableList<WidgetType>,
     widgetHeight: Dp,
     isEditing: Boolean,
@@ -164,7 +172,10 @@ private fun ActivityWidgetList(
                     }
             ) {
                 Column {
-                    ActivityHeader(onEditClick = onToggleEditing)
+                    ActivityHeader(
+                        onEditClick = onToggleEditing,
+                        windowInfo = windowInfo
+                    )
                 }
             }
         }
@@ -202,6 +213,7 @@ private fun ActivityWidgetList(
                 when (widgetType) {
                     WidgetType.DONUT -> DonutWidget(
                         index = uiState.index,
+                        windowInfo = windowInfo,
                         height = widgetHeight,
                         labels = uiState.labels,
                         isEditing = isEditing,
@@ -214,6 +226,7 @@ private fun ActivityWidgetList(
 
                     WidgetType.CALENDAR -> CalendarWidget(
                         index = uiState.index,
+                        windowInfo = windowInfo,
                         height = widgetHeight,
                         isEditing = isEditing,
                         canMoveUp = canMoveUp,
@@ -238,6 +251,7 @@ private fun ActivityWidgetList(
 
                     WidgetType.HISTOGRAM -> HistogramWidget(
                         index = uiState.index,
+                        windowInfo = windowInfo,
                         height = widgetHeight,
                         labels = uiState.labels,
                         isEditing = isEditing,
@@ -292,6 +306,12 @@ fun ActivityScreenContentPreview() {
             records = sampleTimerRecordsWithLabel(),
             labels = sampleLabelsWithColor,
             index = index
+        ),
+        windowInfo = WindowInfo(
+            widthSizeClass = WindowWidthSizeClass.Compact,
+            heightSizeClass = WindowHeightSizeClass.Medium,
+            isLandscape = false,
+            isImeVisible = false
         )
     )
 }

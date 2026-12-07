@@ -20,9 +20,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.data.model.LabelWithColor
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.util.formatTime
 import kotlin.math.atan2
 
@@ -40,8 +45,8 @@ fun DonutElement(
     Box(
         modifier = modifier
             .padding(
-                start = 4.dp,
-                end = 20.dp,
+                start = 12.dp,
+                end = 12.dp,
                 bottom = 12.dp,
                 top = 4.dp
             )
@@ -116,7 +121,11 @@ fun DonutElement(
 
         Text(
             text = formatTime(totalTime),
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.displayMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = strokeWidth + 8.dp)
         )
     }
 }
+

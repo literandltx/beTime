@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -45,6 +47,7 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
 import com.literandltx.betime.ui.screens.activity.buildActivityIndex
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.DEFAULT_PADDING_CHAR
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
@@ -113,6 +116,7 @@ data class DayColumnData(
 @Composable
 fun CalendarWidget(
     height: Dp,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     index: ActivityDataIndex = ActivityDataIndex(),
     config: CalendarWidgetConfig = CalendarWidgetConfig(),
@@ -156,7 +160,8 @@ fun CalendarWidget(
                 timeOffset = timeOffset,
                 onPrevClick = { timeOffset -= 1 },
                 onNextClick = { timeOffset += 1 },
-                onRangeClick = { timeOffset = 0 }
+                onRangeClick = { timeOffset = 0 },
+                windowInfo = windowInfo
             )
 
             WeekTimelineGrid(
@@ -424,7 +429,13 @@ fun CalendarWidgetPreview(
                         zoneId = ZoneId.systemDefault()
                     ),
                     height = 320.dp,
-                    config = config
+                    config = config,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

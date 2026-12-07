@@ -19,6 +19,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +39,8 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
 import com.literandltx.betime.ui.shared.LabelOptionsMenu
 import com.literandltx.betime.ui.shared.ReorderHandleIcon
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 
@@ -44,6 +48,7 @@ import com.literandltx.betime.ui.theme.card
 fun LabelCard(
     label: LabelWithColor,
     isActive: Boolean,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     hasSubLabels: Boolean = false,
     isSubLabelsCollapsed: Boolean = false,
@@ -56,6 +61,7 @@ fun LabelCard(
     onToggleCollapseSubLabels: () -> Unit = {},
     onAddSubLabelClick: (() -> Unit)? = null
 ) {
+    val iconSize = windowInfo.iconSize()
     val isSubLabel = label.label.parentId != null
 
     Card(
@@ -102,13 +108,17 @@ fun LabelCard(
                     imageVector = Icons.Outlined.SubdirectoryArrowRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(iconSize)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
             }
-            ReorderHandleIcon(modifier = dragModifier)
+            ReorderHandleIcon(
+                modifier = dragModifier,
+                size = iconSize
+            )
             LabelIcon(
                 tint = label.color.composeColor,
+                size = iconSize,
                 modifier = Modifier.padding(
                     horizontal = dimensionResource(R.dimen.padding_small)
                 )
@@ -125,7 +135,7 @@ fun LabelCard(
             if (!isSubLabel && hasSubLabels) {
                 IconButton(
                     onClick = onToggleCollapseSubLabels,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
                 ) {
                     Icon(
                         imageVector = if (isSubLabelsCollapsed) {
@@ -147,6 +157,7 @@ fun LabelCard(
                 onEditClick = onEditClick,
                 onDeleteClick = onDeleteClick,
                 onArchiveClick = onArchiveClick,
+                windowInfo = windowInfo,
                 onAddSubLabelClick = if (!isSubLabel) onAddSubLabelClick else null
             )
         }
@@ -186,7 +197,13 @@ private fun LabelCardPreview(
                     onEditClick = { },
                     onDeleteClick = { },
                     onArchiveClick = { },
-                    onToggleClick = { }
+                    onToggleClick = { },
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

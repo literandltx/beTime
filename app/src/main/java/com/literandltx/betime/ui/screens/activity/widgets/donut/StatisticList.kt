@@ -29,17 +29,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.shared.LabelIcon
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.util.formatDetailedTime
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RowStatsList(
     stats: Map<LabelWithColor?, Int>,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     initialShowPercentage: Boolean = false
 ) {
@@ -67,7 +71,8 @@ fun RowStatsList(
                 time = time,
                 showPercentage = showPercentage,
                 totalTimeAll = totalTimeAll,
-                inFlowRow = true
+                inFlowRow = true,
+                windowInfo = windowInfo
             )
         }
     }
@@ -76,6 +81,7 @@ fun RowStatsList(
 @Composable
 fun ColumnStatsList(
     stats: Map<LabelWithColor?, Int>,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     initialShowPercentage: Boolean = false
 ) {
@@ -94,7 +100,7 @@ fun ColumnStatsList(
             .fillMaxWidth()
             .clickable { showPercentage = !showPercentage },
         contentPadding = PaddingValues(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         items(
             items = sortedStats,
@@ -106,6 +112,7 @@ fun ColumnStatsList(
                 showPercentage = showPercentage,
                 totalTimeAll = totalTimeAll,
                 inFlowRow = false,
+                windowInfo = windowInfo,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -118,10 +125,20 @@ fun StatsListItem(
     time: Int,
     showPercentage: Boolean,
     totalTimeAll: Int,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     inFlowRow: Boolean = false
 ) {
+    val iconSize = windowInfo.iconSize()
     val context = LocalContext.current
+
+    val labelName = labelWithColor?.label?.name ?: stringResource(R.string.noLabelMessage)
+    val formattedMetric = formatStatMetric(
+        time = time,
+        totalTimeAll = totalTimeAll,
+        showPercentage = showPercentage,
+        formattedTime = formatDetailedTime(time, context = context)
+    )
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -133,57 +150,71 @@ fun StatsListItem(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
-                    .size(14.dp)
+                    .size(iconSize)
                     .padding(end = 2.dp)
             )
         }
 
-        LabelIcon(tint = labelWithColor?.color?.composeColor)
+        LabelIcon(
+            tint = labelWithColor?.color?.composeColor,
+            size = iconSize
+        )
 
         Spacer(modifier = Modifier.width(6.dp))
 
-        val labelName = labelWithColor?.label?.name ?: stringResource(R.string.noLabelMessage)
-        val displayValue = formatStatDisplayValue(
-            labelName = labelName,
-            time = time,
-            totalTimeAll = totalTimeAll,
-            showPercentage = showPercentage,
-            formattedTime = formatDetailedTime(time, context = context)
-        )
-
-        val textModifier = if (inFlowRow) {
-            Modifier
+        if (inFlowRow) {
+            Text(
+                text = "$labelName: $formattedMetric",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         } else {
-            Modifier.weight(1f)
-        }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = labelName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .padding(end = 8.dp)
+                )
 
-        Text(
-            text = displayValue,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = if (inFlowRow) 1 else 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = textModifier
-        )
+                Text(
+                    text = formattedMetric,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
     }
 }
 
-private fun formatStatDisplayValue(
-    labelName: String,
+private fun formatStatMetric(
     time: Int,
     totalTimeAll: Int,
     showPercentage: Boolean,
     formattedTime: String
 ): String {
     if (!showPercentage || totalTimeAll <= 0) {
-        return "$labelName: $formattedTime"
+        return formattedTime
     }
 
     val percentage = (time.toFloat() / totalTimeAll) * 100f
-    val formattedPercentage = if (percentage in 0f..<0.1f) {
+    return if (percentage in 0f..<0.1f) {
         "<0.1%"
     } else {
         "%.1f%%".format(percentage)
     }
-    return "$labelName: $formattedPercentage"
 }

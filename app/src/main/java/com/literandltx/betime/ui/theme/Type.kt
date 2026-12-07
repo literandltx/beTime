@@ -35,22 +35,32 @@ fun rememberAdaptiveTypography(windowMode: WindowMode): Typography {
     return remember(scale) {
         Typography(
             displayLarge = BaseMono.copy(
-                fontSize = 36.sp * scale
+                fontSize = 36.sp * scale,
+                fontWeight = FontWeight.Light
             ),
+            displayMedium = BaseMono.copy(
+                fontSize = 24.sp * scale,
+                fontWeight = FontWeight.Light
+            ),
+            displaySmall = BaseMono.copy(
+                fontSize = 20.sp * scale,
+                fontWeight = FontWeight.Light
+            ),
+
+//            displayMedium = BaseSans.copy(
+//                fontWeight = FontWeight.Bold,
+//                fontSize = 20.sp * scale
+//            ),
+//            displaySmall = BaseSans.copy(
+//                fontWeight = FontWeight.Medium,
+//                fontSize = 16.sp * scale
+//            ),
+
             headlineMedium = BaseMono.copy(
                 fontSize = 20.sp * scale
             ),
             headlineSmall = BaseMono.copy(
                 fontSize = 14.sp * scale
-            ),
-
-            displayMedium = BaseSans.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp * scale
-            ),
-            displaySmall = BaseSans.copy(
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp * scale
             ),
 
             bodyLarge = BaseSans.copy(

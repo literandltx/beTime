@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,6 +47,8 @@ import com.literandltx.betime.ui.screens.activity.shared.HeaderPreviewState
 import com.literandltx.betime.ui.screens.activity.shared.TimeSelectorModal
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
@@ -59,6 +63,7 @@ import java.time.temporal.TemporalAdjusters
 fun DonutWidget(
     labels: List<LabelWithColor>,
     height: Dp,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     index: ActivityDataIndex = ActivityDataIndex(),
     initialShowPercentage: Boolean = false,
@@ -135,7 +140,8 @@ fun DonutWidget(
         onCustomRangeClick = {
             showTimeSelectorModal = false
             showCustomRangePicker = true
-        }
+        },
+        windowInfo = windowInfo
     )
 
     CustomDateRangePickerDialog(
@@ -182,7 +188,8 @@ fun DonutWidget(
                 customStartDate = customStartDate,
                 customEndDate = customEndDate,
                 isPrevEnabled = isPrevEnabled,
-                isNextEnabled = isNextEnabled
+                isNextEnabled = isNextEnabled,
+                windowInfo = windowInfo
             )
 
             DonutContent(
@@ -190,6 +197,7 @@ fun DonutWidget(
                 initialShowPercentage = initialShowPercentage,
                 selectedTimeSpan = selectedTimeSpan,
                 timeOffset = timeOffset,
+                windowInfo = windowInfo,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -202,6 +210,7 @@ private fun DonutContent(
     initialShowPercentage: Boolean,
     selectedTimeSpan: TimeSpan,
     timeOffset: Int,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     val configuration = LocalConfiguration.current
@@ -219,19 +228,30 @@ private fun DonutContent(
             .padding(top = 4.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (isLandscape) {
-            val donutSize = min(maxWidth * 0.45f, maxHeight) * 1.1f
+        val donutSize = adaptiveDonutSize(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
+            isLandscape = isLandscape,
+            windowMode = windowInfo.mode
+        )
 
+        if (isLandscape) {
             LandscapeDonutLayout(
                 stats = stats,
                 hasData = hasData,
                 donutSize = donutSize,
                 initialShowPercentage = initialShowPercentage,
+                windowInfo = windowInfo,
                 noRecordsText = noRecordsText
             )
         } else {
-            val donutSize = min(maxWidth, maxHeight) * 0.72f
-            val statsHeight = maxHeight * 0.25f
+            val statsHeight = when (windowInfo.mode) {
+                WindowMode.SMALL_PORTRAIT,
+                WindowMode.SMALL_LANDSCAPE -> maxHeight * 0.25f
+
+                WindowMode.LARGE -> maxHeight * 0.28f
+                WindowMode.EXTRA_LARGE -> maxHeight * 0.30f
+            }
 
             PortraitDonutLayout(
                 stats = stats,
@@ -239,10 +259,33 @@ private fun DonutContent(
                 donutSize = donutSize,
                 statsHeight = statsHeight,
                 initialShowPercentage = initialShowPercentage,
+                windowInfo = windowInfo,
                 noRecordsText = noRecordsText
             )
         }
     }
+}
+
+private fun adaptiveDonutSize(
+    maxWidth: Dp,
+    maxHeight: Dp,
+    isLandscape: Boolean,
+    windowMode: WindowMode
+): Dp {
+    val base = if (isLandscape) {
+        min(maxWidth * 0.45f, maxHeight)
+    } else {
+        min(maxWidth, maxHeight)
+    }
+
+    val scale = when (windowMode) {
+        WindowMode.SMALL_PORTRAIT -> 0.72f
+        WindowMode.SMALL_LANDSCAPE -> 1.05f
+        WindowMode.LARGE -> if (isLandscape) 0.85f else 0.58f
+        WindowMode.EXTRA_LARGE -> if (isLandscape) 0.75f else 0.50f
+    }
+
+    return base * scale
 }
 
 @Composable
@@ -252,6 +295,7 @@ private fun LandscapeDonutLayout(
     donutSize: Dp,
     initialShowPercentage: Boolean,
     noRecordsText: String,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -261,14 +305,13 @@ private fun LandscapeDonutLayout(
         Box(
             modifier = Modifier
                 .weight(2f)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .padding(start = 16.dp),
             contentAlignment = Alignment.Center
         ) {
             DonutElement(
                 stats = if (hasData) stats else mapOf(null to 1),
-                modifier = Modifier
-                    .size(donutSize)
-                    .padding(start = 32.dp)
+                modifier = Modifier.size(donutSize)
             )
         }
 
@@ -283,6 +326,7 @@ private fun LandscapeDonutLayout(
                 ColumnStatsList(
                     stats = stats,
                     initialShowPercentage = initialShowPercentage,
+                    windowInfo = windowInfo,
                     modifier = Modifier.fillMaxWidth()
                 )
             } else {
@@ -304,6 +348,7 @@ private fun PortraitDonutLayout(
     statsHeight: Dp,
     initialShowPercentage: Boolean,
     noRecordsText: String,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -339,6 +384,7 @@ private fun PortraitDonutLayout(
                 RowStatsList(
                     stats = stats,
                     initialShowPercentage = initialShowPercentage,
+                    windowInfo = windowInfo,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -542,7 +588,13 @@ fun DonutWidgetLandscapePreview() {
                         labels = sampleLabelsWithColor,
                         zoneId = ZoneId.systemDefault()
                     ),
-                    height = 280.dp
+                    height = 280.dp,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }
@@ -554,6 +606,52 @@ fun DonutWidgetLandscapePreview() {
 fun DonutWidgetPreview(
     @PreviewParameter(HeaderPreviewProvider::class) state: HeaderPreviewState
 ) {
+    val todayMillis = System.currentTimeMillis()
+    val todayRecords = remember(todayMillis) {
+        listOf(
+            TimerRecordWithLabel(
+                record = TimerRecord(
+                    id = 101,
+                    value = 2700,
+                    startTimestamp = todayMillis - 3_600_000L,
+                    labelId = 1,
+                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
+                ),
+                label = sampleLabelsWithColor[0]
+            ),
+            TimerRecordWithLabel(
+                record = TimerRecord(
+                    id = 102,
+                    value = 1800,
+                    startTimestamp = todayMillis - 7_200_000L,
+                    labelId = 2,
+                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
+                ),
+                label = sampleLabelsWithColor[1]
+            ),
+            TimerRecordWithLabel(
+                record = TimerRecord(
+                    id = 103,
+                    value = 1200,
+                    startTimestamp = todayMillis - 10_800_000L,
+                    labelId = 3,
+                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
+                ),
+                label = sampleLabelsWithColor[2]
+            ),
+            TimerRecordWithLabel(
+                record = TimerRecord(
+                    id = 104,
+                    value = 900,
+                    startTimestamp = todayMillis - 14_400_000L,
+                    labelId = null,
+                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
+                ),
+                label = null
+            )
+        )
+    }
+
     TimerTheme(themeMode = state.themeMode) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -563,12 +661,18 @@ fun DonutWidgetPreview(
                 DonutWidget(
                     labels = sampleLabelsWithColor,
                     index = buildActivityIndex(
-                        records = sampleTimerRecordsWithLabel(),
+                        records = todayRecords,
                         labels = sampleLabelsWithColor,
                         zoneId = ZoneId.systemDefault()
                     ),
                     initialTimeSpan = state.timeSpan,
-                    height = 360.dp
+                    height = 360.dp,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

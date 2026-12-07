@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -28,6 +30,7 @@ import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleLabels
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
@@ -37,6 +40,7 @@ import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
 fun RecordsList(
     records: List<TimerRecordWithLabel>,
     labels: List<LabelWithColor>,
+    windowInfo: WindowInfo,
     isAdding: Boolean,
     editingRecordId: Int?,
     onConfirmAdd: (durationSeconds: Int, startTimestamp: Long, labelId: Int?, dateTimeMode: DateTimePickMode) -> Unit,
@@ -83,6 +87,7 @@ fun RecordsList(
                     initialValueSeconds = 0,
                     initialStartTimestamp = System.currentTimeMillis(),
                     initialLabelId = null,
+                    windowInfo = windowInfo,
                     labels = labels,
                     onConfirm = onConfirmAdd,
                     onCancel = onCancelAdd
@@ -114,6 +119,7 @@ fun RecordsList(
                     initialStartTimestamp = item.record.startTimestamp,
                     initialLabelId = item.record.labelId,
                     initialDateTimeMode = item.record.dateTimeMode,
+                    windowInfo = windowInfo,
                     labels = labels,
                     onConfirm = { durationSeconds, startTimestamp, labelId, dateTimeMode ->
                         onConfirmEdit(
@@ -130,6 +136,7 @@ fun RecordsList(
             } else {
                 RecordCard(
                     timerRecordWithDetails = item,
+                    windowInfo = windowInfo,
                     onEditClick = { onStartEdit(item.record) },
                     onDeleteClick = { onDeleteClick(item.record) },
                 )
@@ -159,7 +166,13 @@ private fun RecordsListPreview(
                     onStartEdit = {},
                     onConfirmEdit = {},
                     onCancelEdit = {},
-                    onDeleteClick = {}
+                    onDeleteClick = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }
@@ -187,7 +200,13 @@ private fun RecordsListEditingPreview(
                     onStartEdit = {},
                     onConfirmEdit = {},
                     onCancelEdit = {},
-                    onDeleteClick = {}
+                    onDeleteClick = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }
@@ -215,7 +234,13 @@ private fun RecordsListEmptyPreview(
                     onStartEdit = {},
                     onConfirmEdit = {},
                     onCancelEdit = {},
-                    onDeleteClick = {}
+                    onDeleteClick = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

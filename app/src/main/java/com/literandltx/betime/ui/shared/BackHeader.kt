@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
@@ -21,11 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 
 @Composable
 fun BackHeader(
     title: String,
     onBackClick: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     showDivider: Boolean = true,
     dividerPadding: PaddingValues = PaddingValues(
@@ -33,6 +37,8 @@ fun BackHeader(
     ),
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    val iconSize = windowInfo.iconSize()
+
     Column(modifier = modifier) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -40,7 +46,9 @@ fun BackHeader(
         ) {
             IconButton(onClick = onBackClick) {
                 Icon(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .size(iconSize),
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = null
                 )

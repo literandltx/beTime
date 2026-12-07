@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +50,7 @@ import com.literandltx.betime.ui.screens.activity.shared.LabelSelectorModal
 import com.literandltx.betime.ui.screens.activity.shared.ThreeOptionTimeSelectorModal
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.preview.sampleLabelsWithColor
 import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
@@ -69,6 +72,7 @@ data class ChartBucket(val label: String, val minutes: Int)
 fun HistogramWidget(
     labels: List<LabelWithColor>,
     height: Dp,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     index: ActivityDataIndex = ActivityDataIndex(),
     isEditing: Boolean = false,
@@ -167,7 +171,8 @@ fun HistogramWidget(
         onDismissLabelSelector = { showLabelSelectorModal = false },
         labels = labels,
         selectedLabels = selectedLabels,
-        onLabelsChanged = { selectedLabels = it }
+        onLabelsChanged = { selectedLabels = it },
+        windowInfo = windowInfo
     )
 
     WidgetContainer(
@@ -194,7 +199,8 @@ fun HistogramWidget(
                 onPreviousClick = { timeOffset -= 1 },
                 onNextClick = { timeOffset += 1 },
                 onTitleClick = { showTimeSelectorModal = true },
-                onLabelClick = { showLabelSelectorModal = true }
+                onLabelClick = { showLabelSelectorModal = true },
+                windowInfo = windowInfo
             )
 
             LineChartCanvasContainer(
@@ -221,14 +227,16 @@ private fun LineChartModals(
     onDismissLabelSelector: () -> Unit,
     labels: List<LabelWithColor>,
     selectedLabels: Set<LabelWithColor>,
-    onLabelsChanged: (Set<LabelWithColor>) -> Unit
+    onLabelsChanged: (Set<LabelWithColor>) -> Unit,
+    windowInfo: WindowInfo
 ) {
     ThreeOptionTimeSelectorModal(
         isOpen = showTimeSelectorModal,
         onDismissRequest = onDismissTimeSelector,
         selectedTimeSpan = selectedTimeSpan,
         onTimeSpanSelected = onTimeSpanSelected,
-        options = listOf(TimeSpan.MONTH, TimeSpan.YEAR)
+        options = listOf(TimeSpan.MONTH, TimeSpan.YEAR),
+        windowInfo = windowInfo
     )
 
     LabelSelectorModal(
@@ -236,7 +244,8 @@ private fun LineChartModals(
         onDismissRequest = onDismissLabelSelector,
         labels = labels,
         selectedLabels = selectedLabels,
-        onLabelsChanged = onLabelsChanged
+        onLabelsChanged = onLabelsChanged,
+        windowInfo = windowInfo
     )
 }
 
@@ -618,7 +627,13 @@ fun HistogramWidgetPreview(
                     ),
                     labels = sampleLabelsWithColor,
                     height = 320.dp,
-                    showComparison = true
+                    showComparison = true,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

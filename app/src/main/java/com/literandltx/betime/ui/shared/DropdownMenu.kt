@@ -22,7 +22,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 
 data class OptionMenuItem(
     @StringRes val resId: Int,
@@ -34,16 +35,20 @@ data class OptionMenuItem(
 @Composable
 fun OptionsMenu(
     items: List<OptionMenuItem>,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
 
     if (items.isEmpty()) return
 
+    val iconSize = windowInfo.iconSize()
+
     Box(modifier = modifier) {
         MoreOptionsIconButton(
             onClick = { expanded = true },
-            modifier = Modifier.size(36.dp)
+            modifier = Modifier.size(36.dp),
+            size = iconSize
         )
 
         DropdownMenu(
@@ -58,7 +63,12 @@ fun OptionsMenu(
                         item.onClick()
                     },
                     enabled = item.enabled,
-                    leadingIcon = { DropdownMenuIcon(imageVector = item.icon) }
+                    leadingIcon = {
+                        DropdownMenuIcon(
+                            imageVector = item.icon,
+                            size = iconSize
+                        )
+                    }
                 )
             }
         }
@@ -70,10 +80,11 @@ fun LabelOptionsMenu(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onArchiveClick: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     onAddSubLabelClick: (() -> Unit)? = null
 ) {
-    val items = remember(onEditClick, onDeleteClick, onAddSubLabelClick) {
+    val items = remember(onEditClick, onDeleteClick, onArchiveClick, onAddSubLabelClick) {
         buildList {
             if (onAddSubLabelClick != null) {
                 add(
@@ -110,6 +121,7 @@ fun LabelOptionsMenu(
 
     OptionsMenu(
         items = items,
+        windowInfo = windowInfo,
         modifier = modifier
     )
 }
@@ -117,6 +129,7 @@ fun LabelOptionsMenu(
 @Composable
 fun LabelArchiveOptionsMenu(
     onUnarchiveLabel: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
 ) {
     val items = remember(onUnarchiveLabel) {
@@ -133,6 +146,7 @@ fun LabelArchiveOptionsMenu(
 
     OptionsMenu(
         items = items,
+        windowInfo = windowInfo,
         modifier = modifier
     )
 }
@@ -141,6 +155,7 @@ fun LabelArchiveOptionsMenu(
 fun RecordOptionsMenu(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
 ) {
     val items = remember(onEditClick, onDeleteClick) {
@@ -164,6 +179,7 @@ fun RecordOptionsMenu(
 
     OptionsMenu(
         items = items,
+        windowInfo = windowInfo,
         modifier = modifier
     )
 }

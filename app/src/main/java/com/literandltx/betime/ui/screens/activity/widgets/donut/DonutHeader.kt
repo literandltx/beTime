@@ -14,6 +14,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +40,8 @@ import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.shared.LabelIconButton
 import com.literandltx.betime.ui.shared.NextIconButton
 import com.literandltx.betime.ui.shared.PreviousIconButton
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 
 @Composable
@@ -56,8 +60,10 @@ fun DonutHeader(
     customStartDate: Long = 0L,
     customEndDate: Long = 0L,
     isPrevEnabled: Boolean = true,
-    isNextEnabled: Boolean = true
+    isNextEnabled: Boolean = true,
+    windowInfo: WindowInfo
 ) {
+    val iconSize = windowInfo.iconSize()
     val hasSubLabels = remember(labels) { labels.any { it.label.parentId != null } }
 
     Row(
@@ -69,10 +75,16 @@ fun DonutHeader(
     ) {
         PreviousIconButton(
             onClick = onPrevClick,
-            isEnabled = isPrevEnabled
+            isEnabled = isPrevEnabled,
+            size = iconSize
         )
 
-        DonutLabelToggleButton(hasSubLabels, onToggleGroupSubLabels, groupSubLabels)
+        DonutLabelToggleButton(
+            hasSubLabels,
+            onToggleGroupSubLabels,
+            groupSubLabels,
+            windowInfo
+        )
 
         RangeSelectorButton(
             selectedTimeSpan = selectedTimeSpan,
@@ -86,12 +98,14 @@ fun DonutHeader(
         LabelSelector(
             labels = labels,
             selectedLabels = selectedLabels,
-            onLabelsChanged = onLabelsChanged
+            onLabelsChanged = onLabelsChanged,
+            windowInfo = windowInfo
         )
 
         NextIconButton(
             onClick = onNextClick,
-            isEnabled = isNextEnabled
+            isEnabled = isNextEnabled,
+            size = iconSize
         )
     }
 }
@@ -100,8 +114,11 @@ fun DonutHeader(
 private fun DonutLabelToggleButton(
     hasSubLabels: Boolean,
     onToggleGroupSubLabels: () -> Unit,
-    groupSubLabels: Boolean
+    groupSubLabels: Boolean,
+    windowInfo: WindowInfo,
 ) {
+    val iconSize = windowInfo.iconSize()
+
     if (hasSubLabels) {
         IconButton(
             onClick = onToggleGroupSubLabels,
@@ -125,7 +142,7 @@ private fun DonutLabelToggleButton(
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(iconSize)
             )
         }
     }
@@ -136,6 +153,7 @@ private fun LabelSelector(
     labels: List<LabelWithColor>,
     selectedLabels: Set<LabelWithColor>,
     onLabelsChanged: (Set<LabelWithColor>) -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
 ) {
     var isModalOpen by remember { mutableStateOf(false) }
@@ -152,7 +170,8 @@ private fun LabelSelector(
             onDismissRequest = { isModalOpen = false },
             labels = labels,
             selectedLabels = selectedLabels,
-            onLabelsChanged = onLabelsChanged
+            onLabelsChanged = onLabelsChanged,
+            windowInfo = windowInfo
         )
     }
 }
@@ -210,7 +229,13 @@ fun HeaderPreview(
                     onPrevClick = { },
                     onNextClick = { },
                     onRangeClick = { },
-                    onLabelsChanged = { }
+                    onLabelsChanged = { },
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

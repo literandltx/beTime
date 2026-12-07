@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -25,6 +27,8 @@ import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.shared.LabelIconButton
 import com.literandltx.betime.ui.shared.NextIconButton
 import com.literandltx.betime.ui.shared.PreviousIconButton
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.formatDetailedTime
 import com.literandltx.betime.util.preview.sampleLabels
@@ -40,10 +44,13 @@ fun HistogramHeader(
     onNextClick: () -> Unit,
     onTitleClick: () -> Unit,
     onLabelClick: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     isPrevEnabled: Boolean = true,
     isNextEnabled: Boolean = true
 ) {
+    val iconSize = windowInfo.iconSize()
+
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
@@ -51,7 +58,8 @@ fun HistogramHeader(
         PreviousIconButton(
             onClick = onPreviousClick,
             isEnabled = isPrevEnabled,
-            modifier = Modifier.align(Alignment.CenterStart)
+            size = iconSize,
+            modifier = Modifier.align(Alignment.CenterStart),
         )
 
         RangeSelectorWithTextButton(
@@ -65,6 +73,7 @@ fun HistogramHeader(
         LabelIconButton(
             label = if (selectedLabels.size == 1) selectedLabels.first() else null,
             onClick = onLabelClick,
+            size = iconSize,
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .padding(end = 40.dp)
@@ -73,6 +82,7 @@ fun HistogramHeader(
         NextIconButton(
             onClick = onNextClick,
             isEnabled = isNextEnabled,
+            size = iconSize,
             modifier = Modifier.align(Alignment.CenterEnd)
         )
     }
@@ -101,7 +111,13 @@ fun ChartHeaderPreview(
                     onPreviousClick = {},
                     onNextClick = {},
                     onTitleClick = {},
-                    onLabelClick = {}
+                    onLabelClick = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

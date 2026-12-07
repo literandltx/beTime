@@ -130,7 +130,6 @@ fun PresetContent(
     var isEditingTimerOption by remember { mutableStateOf(false) }
     var deletedLabelIds by remember { mutableStateOf(setOf<Int>()) }
 
-    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val focusManager = LocalFocusManager.current
@@ -228,7 +227,6 @@ fun PresetContent(
                         activeLabelId = activeLabelId,
                         isAdding = isAddingLabel,
                         windowInfo = windowInfo,
-                        isImeVisible = isImeVisible,
                         addingParentId = addingParentId,
                         editingLabelId = editingLabelId,
                         onStartAdd = {
@@ -368,6 +366,7 @@ private fun TimersSection(
             )
         ) {
             TimersHeader(
+                windowInfo = windowInfo,
                 onStartAddClick = onStartAdd,
                 onEditClick = onEdit
             )
@@ -376,6 +375,7 @@ private fun TimersSection(
         TimersContent(
             timerOptions = timerOptions,
             activeTimerId = activeTimerId,
+            windowInfo = windowInfo,
             isAdding = isAdding,
             isEditing = isEditing,
             onConfirmAdd = onConfirmAdd,
@@ -393,7 +393,6 @@ private fun LabelsSection(
     activeLabelId: Int?,
     isAdding: Boolean,
     windowInfo: WindowInfo,
-    isImeVisible: Boolean,
     addingParentId: Int?,
     editingLabelId: Int?,
     onStartAdd: () -> Unit,
@@ -426,6 +425,7 @@ private fun LabelsSection(
             )
         ) {
             LabelsHeader(
+                windowInfo = windowInfo,
                 onStartAddClick = onStartAdd,
                 onOpenArchiveClick = onOpenArchive,
                 onOpenColorPickerClick = onOpenColorPicker
@@ -436,6 +436,7 @@ private fun LabelsSection(
             labels = labels,
             colors = colors,
             activeLabelId = activeLabelId,
+            windowInfo = windowInfo,
             isAdding = isAdding,
             addingParentId = addingParentId,
             editingLabelId = editingLabelId,
