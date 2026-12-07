@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.literandltx.betime.R
 import java.text.SimpleDateFormat
@@ -52,7 +53,10 @@ fun RangeSelectorButton(
     ) {
         Text(
             text = dateTitleText,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = FontWeight.SemiBold
+            ),
         )
     }
 }
@@ -93,13 +97,18 @@ fun RangeSelectorWithTextButton(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = dateTitleText)
+            Text(
+                text = dateTitleText,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.SemiBold
+                ),
+            )
 
             Text(
                 text = text,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.Gray,
+                color = Color.Gray
             )
         }
     }
