@@ -17,6 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.TimerConstants
 import kotlin.math.cos
@@ -203,8 +207,12 @@ private fun RadialMenuSectorItems(
 }
 
 @Composable
-fun TimerRadialSectorTop(isSelected: Boolean) {
+fun TimerRadialSectorTop(
+    windowInfo: WindowInfo,
+    isSelected: Boolean
+) {
     SectorContent(
+        windowInfo = windowInfo,
         icon = Icons.Default.Add,
         label = stringResource(R.string.addMinuteTimerAction),
         isSelected = isSelected
@@ -212,8 +220,12 @@ fun TimerRadialSectorTop(isSelected: Boolean) {
 }
 
 @Composable
-fun TimerRadialSectorRight(isSelected: Boolean) {
+fun TimerRadialSectorRight(
+    windowInfo: WindowInfo,
+    isSelected: Boolean
+) {
     SectorContent(
+        windowInfo = windowInfo,
         icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         label = stringResource(R.string.finishTimerAction),
         isSelected = isSelected
@@ -221,8 +233,12 @@ fun TimerRadialSectorRight(isSelected: Boolean) {
 }
 
 @Composable
-fun TimerRadialSectorBottom(isSelected: Boolean) {
+fun TimerRadialSectorBottom(
+    windowInfo: WindowInfo,
+    isSelected: Boolean
+) {
     SectorContent(
+        windowInfo = windowInfo,
         icon = Icons.Default.Close,
         label = stringResource(R.string.closeTimerAction),
         isSelected = isSelected
@@ -230,8 +246,12 @@ fun TimerRadialSectorBottom(isSelected: Boolean) {
 }
 
 @Composable
-fun TimerRadialSectorLeft(isSelected: Boolean) {
+fun TimerRadialSectorLeft(
+    windowInfo: WindowInfo,
+    isSelected: Boolean
+) {
     SectorContent(
+        windowInfo = windowInfo,
         icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
         label = stringResource(R.string.resetTimerAction),
         isSelected = isSelected
@@ -240,6 +260,7 @@ fun TimerRadialSectorLeft(isSelected: Boolean) {
 
 @Composable
 fun SectorContent(
+    windowInfo: WindowInfo,
     icon: ImageVector,
     label: String,
     isSelected: Boolean
@@ -258,7 +279,7 @@ fun SectorContent(
             imageVector = icon,
             contentDescription = null,
             tint = tintColor,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(windowInfo.iconSize())
         )
         Text(
             text = label,
@@ -296,18 +317,25 @@ private fun CountdownTimerRadialMenuPreview(
                     .padding(dimensionResource(R.dimen.padding_content_horizontal)),
                 contentAlignment = Alignment.Center
             ) {
+                val windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                )
+
                 val menuItems = listOf(
                     RadialMenuItem(RadialAction.TOP) { isSelected ->
-                        TimerRadialSectorTop(isSelected = isSelected)
+                        TimerRadialSectorTop(windowInfo, isSelected)
                     },
                     RadialMenuItem(RadialAction.RIGHT) { isSelected ->
-                        TimerRadialSectorRight(isSelected = isSelected)
+                        TimerRadialSectorRight(windowInfo, isSelected)
                     },
                     RadialMenuItem(RadialAction.BOTTOM) { isSelected ->
-                        TimerRadialSectorBottom(isSelected = isSelected)
+                        TimerRadialSectorBottom(windowInfo, isSelected)
                     },
                     RadialMenuItem(RadialAction.LEFT) { isSelected ->
-                        TimerRadialSectorLeft(isSelected = isSelected)
+                        TimerRadialSectorLeft(windowInfo, isSelected )
                     }
                 )
 

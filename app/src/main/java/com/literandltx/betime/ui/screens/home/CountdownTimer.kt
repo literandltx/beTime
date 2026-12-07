@@ -103,7 +103,7 @@ fun CountdownTimer(
     var activeSectorIndex by remember { mutableStateOf<Int?>(null) }
     var currentSectorIndex by remember { mutableStateOf<Int?>(null) }
 
-    val menuItems = rememberTimerRadialMenuItems()
+    val menuItems = rememberTimerRadialMenuItems(windowInfo)
     val iconSize = windowInfo.iconSize()
 
     val totalSectors = menuItems.size
@@ -280,7 +280,10 @@ internal fun TimerDisplay(
         initialValue = 1f,
         targetValue = 0.6f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = TimerConstants.PAUSE_PULSE_DURATION_MS, easing = LinearEasing),
+            animation = tween(
+                durationMillis = TimerConstants.PAUSE_PULSE_DURATION_MS,
+                easing = LinearEasing
+            ),
             repeatMode = RepeatMode.Reverse
         ),
         label = "PauseAlphaAnim"
@@ -503,20 +506,34 @@ private fun rememberTimerStartIndicatorController(
 }
 
 @Composable
-private fun rememberTimerRadialMenuItems(): List<RadialMenuItem> {
+private fun rememberTimerRadialMenuItems(
+    windowInfo: WindowInfo
+): List<RadialMenuItem> {
     return remember {
         listOf(
             RadialMenuItem(RadialAction.TOP) { isSelected ->
-                TimerRadialSectorTop(isSelected = isSelected)
+                TimerRadialSectorTop(
+                    windowInfo = windowInfo,
+                    isSelected = isSelected
+                )
             },
             RadialMenuItem(RadialAction.RIGHT) { isSelected ->
-                TimerRadialSectorRight(isSelected = isSelected)
+                TimerRadialSectorRight(
+                    windowInfo = windowInfo,
+                    isSelected = isSelected
+                )
             },
             RadialMenuItem(RadialAction.BOTTOM) { isSelected ->
-                TimerRadialSectorBottom(isSelected = isSelected)
+                TimerRadialSectorBottom(
+                    windowInfo = windowInfo,
+                    isSelected = isSelected
+                )
             },
             RadialMenuItem(RadialAction.LEFT) { isSelected ->
-                TimerRadialSectorLeft(isSelected = isSelected)
+                TimerRadialSectorLeft(
+                    windowInfo = windowInfo,
+                    isSelected = isSelected
+                )
             }
         )
     }
@@ -677,7 +694,11 @@ private suspend fun AwaitPointerEventScope.waitForLongPressOrEarlyRelease(
             val change = event.changes.firstOrNull() ?: break
             currentPosition = change.position
 
-            if (hypot(currentPosition.x - downPosition.x, currentPosition.y - downPosition.y) > touchSlop) {
+            if (hypot(
+                    currentPosition.x - downPosition.x,
+                    currentPosition.y - downPosition.y
+                ) > touchSlop
+            ) {
                 hasMovedSignificantly = true
             }
 
