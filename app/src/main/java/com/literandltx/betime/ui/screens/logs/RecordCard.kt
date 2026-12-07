@@ -109,7 +109,7 @@ private fun RecordCardInfo(
                     R.string.recordDurationFormat,
                     formatTime(timerRecordWithDetails.record.value)
                 ),
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )

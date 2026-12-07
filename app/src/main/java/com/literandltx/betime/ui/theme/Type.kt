@@ -47,17 +47,11 @@ fun rememberAdaptiveTypography(windowMode: WindowMode): Typography {
                 fontWeight = FontWeight.Light
             ),
 
-//            displayMedium = BaseSans.copy(
-//                fontWeight = FontWeight.Bold,
-//                fontSize = 20.sp * scale
-//            ),
-//            displaySmall = BaseSans.copy(
-//                fontWeight = FontWeight.Medium,
-//                fontSize = 16.sp * scale
-//            ),
-
-            headlineMedium = BaseMono.copy(
+            headlineLarge = BaseMono.copy(
                 fontSize = 20.sp * scale
+            ),
+            headlineMedium = BaseMono.copy(
+                fontSize = 16.sp * scale
             ),
             headlineSmall = BaseMono.copy(
                 fontSize = 14.sp * scale
