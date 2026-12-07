@@ -26,6 +26,8 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.*
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -402,20 +404,21 @@ private fun PreferenceSwitchItem(
     onCheckedChange: (Boolean) -> Unit
 ) {
     ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(subtitle) },
+        modifier = Modifier,
         leadingContent = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null
-            )
-        },
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null
+                )
+            },
         trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = onCheckedChange
-            )
-        }
+                Switch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange
+                )
+            },
+        content = { Text(title) },
+        supportingContent = { Text(subtitle) },
     )
 }
 

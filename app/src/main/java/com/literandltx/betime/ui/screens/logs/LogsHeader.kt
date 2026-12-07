@@ -10,6 +10,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,10 +29,13 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.AddIconButton
 import com.literandltx.betime.ui.shared.MoreOptionsIconButton
 import com.literandltx.betime.ui.shared.SectionHeader
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 
 @Composable
 fun LogsHeader(
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     showAddButton: Boolean = true,
     onStartAddClick: () -> Unit = {},
@@ -42,11 +47,15 @@ fun LogsHeader(
         modifier = modifier
     ) {
         if (showAddButton) {
-            AddIconButton(onClick = onStartAddClick)
+            AddIconButton(
+                onClick = onStartAddClick,
+                size = windowInfo.iconSize()
+            )
         }
         LogsMoreOptionsDropdown(
             onExportCsv = onExportCsv,
-            onImportCsv = onImportCsv
+            onImportCsv = onImportCsv,
+            windowInfo = windowInfo
         )
     }
 }
@@ -55,12 +64,16 @@ fun LogsHeader(
 private fun LogsMoreOptionsDropdown(
     onExportCsv: () -> Unit,
     onImportCsv: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
-        MoreOptionsIconButton(onClick = { expanded = true })
+        MoreOptionsIconButton(
+            onClick = { expanded = true },
+            size = windowInfo.iconSize()
+        )
 
         DropdownMenu(
             expanded = expanded,
@@ -99,7 +112,13 @@ fun LogsHeaderPreview(
                     showAddButton = true,
                     onStartAddClick = {},
                     onExportCsv = {},
-                    onImportCsv = {}
+                    onImportCsv = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

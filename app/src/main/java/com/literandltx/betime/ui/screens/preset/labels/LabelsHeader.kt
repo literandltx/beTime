@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -18,22 +20,36 @@ import com.literandltx.betime.ui.shared.AddIconButton
 import com.literandltx.betime.ui.shared.ArchiveIconButton
 import com.literandltx.betime.ui.shared.ColorPickerIconButton
 import com.literandltx.betime.ui.shared.SectionHeader
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 
 @Composable
 fun LabelsHeader(
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     onStartAddClick: () -> Unit = {},
     onOpenArchiveClick: () -> Unit = {},
     onOpenColorPickerClick: () -> Unit = {}
 ) {
+    val iconSize = windowInfo.iconSize()
+
     SectionHeader(
         title = stringResource(R.string.labelsHeaderTitle),
         modifier = modifier
     ) {
-        AddIconButton(onClick = onStartAddClick)
-        ArchiveIconButton(onClick = onOpenArchiveClick)
-        ColorPickerIconButton(onClick = onOpenColorPickerClick)
+        AddIconButton(
+            onClick = onStartAddClick,
+            size = iconSize
+        )
+        ArchiveIconButton(
+            onClick = onOpenArchiveClick,
+            size = iconSize
+        )
+        ColorPickerIconButton(
+            onClick = onOpenColorPickerClick,
+            size = iconSize
+        )
     }
 }
 
@@ -49,6 +65,12 @@ fun LabelsHeaderPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 LabelsHeader(
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    ),
                     onStartAddClick = {},
                 )
             }

@@ -22,7 +22,7 @@ import com.literandltx.betime.R
 fun LabelIcon(
     modifier: Modifier = Modifier,
     tint: Color? = MaterialTheme.colorScheme.onSurface,
-    size: Dp = dimensionResource(R.dimen.icon_size_medium),
+    size: Dp = dimensionResource(R.dimen.icon_size_small),
     contentDescription: String? = null
 ) {
     Icon(
@@ -37,7 +37,7 @@ fun LabelIcon(
 fun DeleteIcon(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onErrorContainer,
-    size: Dp = dimensionResource(R.dimen.icon_size_medium),
+    size: Dp = dimensionResource(R.dimen.icon_size_small),
     iconScale: Float = 1f,
     alphaAnim: Float = 1f,
     contentDescription: String? = null
@@ -57,7 +57,7 @@ fun DropdownMenuIcon(
     imageVector: ImageVector,
     modifier: Modifier = Modifier,
     tint: Color = LocalContentColor.current,
-    size: Dp = dimensionResource(R.dimen.icon_size_medium),
+    size: Dp = dimensionResource(R.dimen.icon_size_small),
     contentDescription: String? = null
 ) {
     Icon(
@@ -72,7 +72,7 @@ fun DropdownMenuIcon(
 fun HourglassIcon(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
-    size: Dp = dimensionResource(R.dimen.icon_size_large),
+    size: Dp = dimensionResource(R.dimen.icon_size_small),
     contentDescription: String? = null
 ) {
     Icon(
@@ -87,7 +87,7 @@ fun HourglassIcon(
 fun ReorderHandleIcon(
     modifier: Modifier = Modifier,
     tint: Color = LocalContentColor.current,
-    size: Dp = dimensionResource(R.dimen.icon_size_medium),
+    size: Dp = dimensionResource(R.dimen.icon_size_small),
     contentDescription: String? = null
 ) {
     Icon(

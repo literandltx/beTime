@@ -1,11 +1,21 @@
 package com.literandltx.betime.ui.screens.preset
 
 import android.annotation.SuppressLint
-import android.util.Log
+import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -16,6 +26,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -25,8 +38,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -48,13 +61,13 @@ import com.literandltx.betime.ui.screens.preset.labels.LabelsHeader
 import com.literandltx.betime.ui.screens.preset.timers.TimersContent
 import com.literandltx.betime.ui.screens.preset.timers.TimersHeader
 import com.literandltx.betime.ui.shared.AppSnackbar
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleColors
+import com.literandltx.betime.ui.shared.sampleColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-
-private const val TAG_TIMERS = "PresetTimers"
-private const val TAG_LABELS = "PresetLabels"
 
 @Composable
 fun PresetScreen(
@@ -64,6 +77,7 @@ fun PresetScreen(
     viewModel: PresetViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.presetUiState.collectAsStateWithLifecycle()
+    val windowInfo: WindowInfo = rememberWindowInfo()
 
     PresetContent(
         labels = uiState.labelList,
@@ -71,17 +85,15 @@ fun PresetScreen(
         timerOptions = uiState.timerOptions,
         activeLabelId = uiState.activePreset?.label?.label?.id,
         activeTimerId = uiState.activePreset?.timerOption?.id,
-
+        windowInfo = windowInfo,
         onAddTimerClick = viewModel::insert,
         onDeleteTimerClick = viewModel::delete,
         onSelectTimerClick = viewModel::setAsActive,
-
         onAddLabelClick = viewModel::insert,
         onEditLabelClick = viewModel::update,
         onDeleteLabelClick = viewModel::delete,
         onSelectLabelClick = viewModel::setAsActive,
         onReorderFinished = viewModel::reorderLabels,
-
         onOpenArchiveClick = onOpenArchiveClick,
         onOpenColorPickerClick = onOpenColorPickerClick,
         onLabelArchiveClick = viewModel::setAsArchived,
@@ -97,29 +109,28 @@ fun PresetContent(
     timerOptions: List<TimerOption>,
     activeLabelId: Int?,
     activeTimerId: Int?,
-    modifier: Modifier = Modifier,
-
+    windowInfo: WindowInfo,
     onOpenArchiveClick: () -> Unit,
     onOpenColorPickerClick: () -> Unit,
-
     onAddTimerClick: (TimerOption) -> Unit,
     onDeleteTimerClick: (TimerOption) -> Unit,
     onSelectTimerClick: (TimerOption) -> Unit,
-
     onAddLabelClick: (Label, LabelColor) -> Unit,
     onEditLabelClick: (Label, LabelColor) -> Unit,
     onDeleteLabelClick: (LabelWithColor) -> Unit,
     onSelectLabelClick: (LabelWithColor) -> Unit,
     onLabelArchiveClick: (LabelWithColor) -> Unit,
-    onReorderFinished: (List<LabelWithColor>) -> Unit
+    onReorderFinished: (List<LabelWithColor>) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var isAddingLabel by remember { mutableStateOf(false) }
     var addingParentId by remember { mutableStateOf<Int?>(null) }
     var editingLabelId by remember { mutableStateOf<Int?>(null) }
     var isAddingTimerOption by remember { mutableStateOf(false) }
     var isEditingTimerOption by remember { mutableStateOf(false) }
-
     var deletedLabelIds by remember { mutableStateOf(setOf<Int>()) }
+
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val focusManager = LocalFocusManager.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -128,23 +139,20 @@ fun PresetContent(
 
     val currentDeletedIds by rememberUpdatedState(deletedLabelIds)
     val currentLabels by rememberUpdatedState(labels)
+    val currentOnDeleteLabel by rememberUpdatedState(onDeleteLabelClick)
 
     DisposableEffect(Unit) {
         onDispose {
             currentDeletedIds.forEach { id ->
                 currentLabels.find { it.label.id == id }?.let { label ->
-                    onDeleteLabelClick(label)
+                    currentOnDeleteLabel(label)
                 }
             }
         }
     }
 
     val displayedLabels = remember(labels, deletedLabelIds) {
-        if (deletedLabelIds.isNotEmpty()) {
-            labels.filter { it.label.id !in deletedLabelIds }
-        } else {
-            labels
-        }
+        labels.filterNot { it.label.id in deletedLabelIds }
     }
 
     val labelDeletedMessage = stringResource(R.string.labelDeletedMessage)
@@ -157,200 +165,292 @@ fun PresetContent(
         modifier = modifier
             .fillMaxSize()
             .pointerInput(Unit) {
-                detectTapGestures(onTap = {
-                    Log.v(
-                        "PresetScreen",
-                        "Background tapped: Clearing focus and resetting add/edit states"
-                    )
-                    focusManager.clearFocus()
-                    isAddingLabel = false
-                    addingParentId = null
-                    editingLabelId = null
-                    isAddingTimerOption = false
-                })
+                detectTapGestures(
+                    onTap = {
+                        focusManager.clearFocus()
+                        isAddingLabel = false
+                        addingParentId = null
+                        editingLabelId = null
+                        isAddingTimerOption = false
+                    }
+                )
             },
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState) { data ->
                 AppSnackbar(snackbarData = data)
             }
         }
-    ) { _ ->
-        Column(
+    ) {
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(
-                    WindowInsets(
-                        bottom = adjustedImeBottomPx
-                    )
+                    WindowInsets(bottom = adjustedImeBottomPx)
                 )
-                .padding(
-                    start = 12.dp,
-                    end = 12.dp,
-                    top = 12.dp,
-                    bottom = 24.dp
-                )
+                .padding(12.dp)
         ) {
-            TimersHeader(
-                onStartAddClick = {
-                    Log.d(
-                        TAG_TIMERS,
-                        "Add Clicked: Setting isAddingTimerOption=true (Was: $isAddingTimerOption)"
-                    )
-                    isAddingTimerOption = true
-                },
-                onEditClick = {
-                    Log.d(
-                        TAG_TIMERS,
-                        "Edit Clicked: Toggling isEditingTimerOption (New state: ${!isEditingTimerOption})"
-                    )
-                    isEditingTimerOption = !isEditingTimerOption
-                }
-            )
-            TimersContent(
-                timerOptions = timerOptions,
-                activeTimerId = activeTimerId,
-                isAdding = isAddingTimerOption,
-                isEditing = isEditingTimerOption,
-                onConfirmAdd = { value ->
-                    Log.i(
-                        TAG_TIMERS,
-                        "Timer Added: $value minutes. Resetting isAddingTimerOption=false"
-                    )
-                    onAddTimerClick(TimerOption(value = value))
-                    isAddingTimerOption = false
-                },
-                onCancelAdd = {
-                    Log.d(TAG_TIMERS, "Add Timer Cancelled: Resetting isAddingTimerOption=false")
-                    isAddingTimerOption = false
-                },
-                onSelectClick = { timer ->
-                    Log.d(TAG_TIMERS, "Timer Selected: ${timer.value}m (ID: ${timer.id})")
-                    onSelectTimerClick(timer)
-                },
-                onDeleteClick = { timer ->
-                    Log.w(TAG_TIMERS, "Timer Deleted: ${timer.value}m (ID: ${timer.id})")
-                    onDeleteTimerClick(timer)
-                }
-            )
+            val isLargeScreen = maxWidth >= 600.dp && maxHeight >= 480.dp
+            val useSplitLandscape = isLandscape && !isLargeScreen
 
-            LabelsHeader(
-                onStartAddClick = {
-                    Log.d(
-                        TAG_LABELS,
-                        "Add Clicked: Setting isAddingLabel=true, clearing editingLabelId"
+            PresetAdaptiveLayout(
+                useSplitLandscape = useSplitLandscape,
+                timers = { sectionModifier ->
+                    TimersSection(
+                        modifier = sectionModifier,
+                        timerOptions = timerOptions,
+                        activeTimerId = activeTimerId,
+                        isAdding = isAddingTimerOption,
+                        isEditing = isEditingTimerOption,
+                        windowInfo = windowInfo,
+                        onStartAdd = {
+                            isAddingTimerOption = true
+                        },
+                        onEdit = {
+                            isEditingTimerOption = !isEditingTimerOption
+                        },
+                        onConfirmAdd = { value ->
+                            onAddTimerClick(TimerOption(value = value))
+                            isAddingTimerOption = false
+                        },
+                        onCancelAdd = {
+                            isAddingTimerOption = false
+                        },
+                        onSelect = onSelectTimerClick,
+                        onDelete = onDeleteTimerClick
                     )
-                    editingLabelId = null
-                    addingParentId = null
-                    isAddingLabel = true
                 },
-                onOpenArchiveClick = onOpenArchiveClick,
-                onOpenColorPickerClick = onOpenColorPickerClick,
-            )
-            LabelsContent(
-                labels = displayedLabels,
-                colors = colors,
-                activeLabelId = activeLabelId,
-                isAdding = isAddingLabel,
-                addingParentId = addingParentId,
-                editingLabelId = editingLabelId,
-                onConfirmAdd = { name, color, parentId ->
-                    Log.i(
-                        TAG_LABELS,
-                        "Label Added: '$name' (parentId=$parentId). Resetting add state"
-                    )
-                    onAddLabelClick(
-                        Label(
-                            name = name,
-                            colorId = 1,
-                            parentId = parentId
-                        ),
-                        color
-                    )
-                    isAddingLabel = false
-                    addingParentId = null
-                },
-                onCancelAdd = {
-                    Log.d(TAG_LABELS, "Add Label Cancelled: Resetting add state")
-                    isAddingLabel = false
-                    addingParentId = null
-                },
-                onStartAddSubLabel = { parentId ->
-                    Log.d(TAG_LABELS, "Start Add SubLabel for parentId=$parentId")
-                    editingLabelId = null
-                    addingParentId = parentId
-                    isAddingLabel = true
-                },
-                onStartEdit = { labelWithColor ->
-                    Log.d(
-                        TAG_LABELS,
-                        "Edit Label Started: '${labelWithColor.label.name}' (ID: ${labelWithColor.label.id})"
-                    )
-                    isAddingLabel = false
-                    addingParentId = null
-                    editingLabelId = labelWithColor.label.id
-                },
-                onConfirmEdit = { updatedLabel, updatedColor ->
-                    Log.i(
-                        TAG_LABELS,
-                        "Label Edited: '${updatedLabel.name}' (ID: ${updatedLabel.id}). Clearing editingLabelId"
-                    )
-                    onEditLabelClick(updatedLabel, updatedColor)
-                    editingLabelId = null
-                },
-                onCancelEdit = {
-                    Log.d(TAG_LABELS, "Edit Label Cancelled. Clearing editingLabelId")
-                    editingLabelId = null
-                },
-                onReorderFinished = { reorderedList ->
-                    Log.d(TAG_LABELS, "Labels Reordered. New order size: ${reorderedList.size}")
-                    onReorderFinished(reorderedList)
-                },
-                onDeleteClick = { labelToDelete ->
-                    Log.w(
-                        TAG_LABELS,
-                        "Label Deleted (Pending): '${labelToDelete.label.name}' (ID: ${labelToDelete.label.id})"
-                    )
+                labels = { sectionModifier ->
+                    LabelsSection(
+                        modifier = sectionModifier,
+                        labels = displayedLabels,
+                        colors = colors,
+                        activeLabelId = activeLabelId,
+                        isAdding = isAddingLabel,
+                        windowInfo = windowInfo,
+                        addingParentId = addingParentId,
+                        editingLabelId = editingLabelId,
+                        onStartAdd = {
+                            editingLabelId = null
+                            addingParentId = null
+                            isAddingLabel = true
+                        },
+                        onOpenArchive = onOpenArchiveClick,
+                        onOpenColorPicker = onOpenColorPickerClick,
+                        onConfirmAdd = { name, color, parentId ->
+                            onAddLabelClick(
+                                Label(
+                                    name = name,
+                                    colorId = color.id,
+                                    parentId = parentId
+                                ),
+                                color
+                            )
+                            isAddingLabel = false
+                            addingParentId = null
+                        },
+                        onCancelAdd = {
+                            isAddingLabel = false
+                            addingParentId = null
+                        },
+                        onStartAddSubLabel = { parentId ->
+                            editingLabelId = null
+                            addingParentId = parentId
+                            isAddingLabel = true
+                        },
+                        onStartEdit = { label ->
+                            isAddingLabel = false
+                            addingParentId = null
+                            editingLabelId = label.label.id
+                        },
+                        onConfirmEdit = { label, color ->
+                            onEditLabelClick(label, color)
+                            editingLabelId = null
+                        },
+                        onCancelEdit = {
+                            editingLabelId = null
+                        },
+                        onReorderFinished = onReorderFinished,
+                        onDelete = { label ->
+                            val labelId = label.label.id
 
-                    val labelId = labelToDelete.label.id
+                            deletedLabelIds = deletedLabelIds + labelId
+                            deletionJobs[labelId]?.cancel()
 
-                    deletedLabelIds = deletedLabelIds + labelId
+                            deletionJobs[labelId] = coroutineScope.launch {
+                                snackbarHostState.currentSnackbarData?.dismiss()
 
-                    val job = coroutineScope.launch {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        val result = snackbarHostState.showSnackbar(
-                            message = labelDeletedMessage,
-                            actionLabel = undoActionLabel,
-                            duration = SnackbarDuration.Short
-                        )
+                                val result = snackbarHostState.showSnackbar(
+                                    message = labelDeletedMessage,
+                                    actionLabel = undoActionLabel,
+                                    duration = SnackbarDuration.Short
+                                )
 
-                        if (result == SnackbarResult.ActionPerformed) {
-                            deletedLabelIds = deletedLabelIds - labelId
-                        } else {
-                            onDeleteLabelClick(labelToDelete)
-                            deletedLabelIds = deletedLabelIds - labelId
-                        }
-                        deletionJobs.remove(labelId)
-                    }
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    deletedLabelIds = deletedLabelIds - labelId
+                                } else {
+                                    onDeleteLabelClick(label)
+                                    deletedLabelIds = deletedLabelIds - labelId
+                                }
 
-                    deletionJobs[labelId]?.cancel()
-                    deletionJobs[labelId] = job
-                },
-                onToggleClick = { labelWithColor ->
-                    Log.d(
-                        TAG_LABELS,
-                        "Label Selected: '${labelWithColor.label.name}' (ID: ${labelWithColor.label.id})"
+                                deletionJobs.remove(labelId)
+                            }
+                        },
+                        onSelect = onSelectLabelClick,
+                        onArchive = onLabelArchiveClick
                     )
-                    onSelectLabelClick(labelWithColor)
-                },
-                onArchiveClick = { labelWithColor ->
-                    Log.d(
-                        TAG_LABELS,
-                        "Label Archived: '${labelWithColor.label.name}' (ID: ${labelWithColor.label.id})"
-                    )
-                    onLabelArchiveClick(labelWithColor)
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun PresetAdaptiveLayout(
+    useSplitLandscape: Boolean,
+    timers: @Composable (Modifier) -> Unit,
+    labels: @Composable (Modifier) -> Unit
+) {
+    if (useSplitLandscape) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            timers(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+
+            VerticalDivider(
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+
+            labels(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+    } else {
+        Column(modifier = Modifier.fillMaxSize()) {
+            timers(Modifier.fillMaxWidth())
+            labels(Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun TimersSection(
+    timerOptions: List<TimerOption>,
+    activeTimerId: Int?,
+    isAdding: Boolean,
+    isEditing: Boolean,
+    windowInfo: WindowInfo,
+    onStartAdd: () -> Unit,
+    onEdit: () -> Unit,
+    onConfirmAdd: (Int) -> Unit,
+    onCancelAdd: () -> Unit,
+    onSelect: (TimerOption) -> Unit,
+    onDelete: (TimerOption) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        AnimatedVisibility(
+            visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
+            enter = fadeIn(
+                animationSpec = tween(150)
+            ) + expandVertically(
+                animationSpec = tween(150)
+            ),
+            exit = fadeOut(
+                animationSpec = tween(0)
+            ) + shrinkVertically(
+                animationSpec = tween(0)
+            )
+        ) {
+            TimersHeader(
+                windowInfo = windowInfo,
+                onStartAddClick = onStartAdd,
+                onEditClick = onEdit
+            )
+        }
+
+        TimersContent(
+            timerOptions = timerOptions,
+            activeTimerId = activeTimerId,
+            windowInfo = windowInfo,
+            isAdding = isAdding,
+            isEditing = isEditing,
+            onConfirmAdd = onConfirmAdd,
+            onCancelAdd = onCancelAdd,
+            onSelectClick = onSelect,
+            onDeleteClick = onDelete
+        )
+    }
+}
+
+@Composable
+private fun LabelsSection(
+    labels: List<LabelWithColor>,
+    colors: List<LabelColor>,
+    activeLabelId: Int?,
+    isAdding: Boolean,
+    windowInfo: WindowInfo,
+    addingParentId: Int?,
+    editingLabelId: Int?,
+    onStartAdd: () -> Unit,
+    onOpenArchive: () -> Unit,
+    onOpenColorPicker: () -> Unit,
+    onConfirmAdd: (String, LabelColor, Int?) -> Unit,
+    onCancelAdd: () -> Unit,
+    onStartAddSubLabel: (Int) -> Unit,
+    onStartEdit: (LabelWithColor) -> Unit,
+    onConfirmEdit: (Label, LabelColor) -> Unit,
+    onCancelEdit: () -> Unit,
+    onReorderFinished: (List<LabelWithColor>) -> Unit,
+    onDelete: (LabelWithColor) -> Unit,
+    onSelect: (LabelWithColor) -> Unit,
+    onArchive: (LabelWithColor) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        AnimatedVisibility(
+            visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
+            enter = fadeIn(
+                animationSpec = tween(150)
+            ) + expandVertically(
+                animationSpec = tween(150)
+            ),
+            exit = fadeOut(
+                animationSpec = tween(0)
+            ) + shrinkVertically(
+                animationSpec = tween(0)
+            )
+        ) {
+            LabelsHeader(
+                windowInfo = windowInfo,
+                onStartAddClick = onStartAdd,
+                onOpenArchiveClick = onOpenArchive,
+                onOpenColorPickerClick = onOpenColorPicker
+            )
+        }
+
+        LabelsContent(
+            labels = labels,
+            colors = colors,
+            activeLabelId = activeLabelId,
+            windowInfo = windowInfo,
+            isAdding = isAdding,
+            addingParentId = addingParentId,
+            editingLabelId = editingLabelId,
+            onConfirmAdd = onConfirmAdd,
+            onCancelAdd = onCancelAdd,
+            onStartAddSubLabel = onStartAddSubLabel,
+            onStartEdit = onStartEdit,
+            onConfirmEdit = onConfirmEdit,
+            onCancelEdit = onCancelEdit,
+            onReorderFinished = onReorderFinished,
+            onDeleteClick = onDelete,
+            onToggleClick = onSelect,
+            onArchiveClick = onArchive
+        )
     }
 }
 
@@ -367,16 +467,40 @@ fun PresetScreenPreview(
             PresetContent(
                 labels = listOf(
                     LabelWithColor(
-                        label = Label(id = 1, colorId = 1, name = "Chill", orderIndex = 0),
-                        color = LabelColor(id = 1, colorArgb = 0xFF2979FF.toInt())
+                        label = Label(
+                            id = 1,
+                            colorId = 1,
+                            name = "Chill",
+                            orderIndex = 0
+                        ),
+                        color = LabelColor(
+                            id = 1,
+                            colorArgb = 0xFF2979FF.toInt()
+                        )
                     ),
                     LabelWithColor(
-                        label = Label(id = 2, colorId = 2, name = "Study", orderIndex = 1),
-                        color = LabelColor(id = 2, colorArgb = 0xFF4CAF50.toInt())
+                        label = Label(
+                            id = 2,
+                            colorId = 2,
+                            name = "Study",
+                            orderIndex = 1
+                        ),
+                        color = LabelColor(
+                            id = 2,
+                            colorArgb = 0xFF4CAF50.toInt()
+                        )
                     ),
                     LabelWithColor(
-                        label = Label(id = 3, colorId = 3, name = "Work", orderIndex = 2),
-                        color = LabelColor(id = 3, colorArgb = 0xFFFF5252.toInt())
+                        label = Label(
+                            id = 3,
+                            colorId = 3,
+                            name = "Work",
+                            orderIndex = 2
+                        ),
+                        color = LabelColor(
+                            id = 3,
+                            colorArgb = 0xFFFF5252.toInt()
+                        )
                     )
                 ),
                 colors = sampleColors,
@@ -387,6 +511,12 @@ fun PresetScreenPreview(
                 ),
                 activeLabelId = 2,
                 activeTimerId = 1,
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                ),
                 onOpenArchiveClick = {},
                 onAddTimerClick = {},
                 onDeleteTimerClick = {},

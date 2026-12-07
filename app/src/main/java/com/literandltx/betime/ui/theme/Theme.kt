@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.literandltx.betime.data.preferences.AppThemeMode
+import com.literandltx.betime.ui.shared.window.WindowMode
 import com.materialkolor.DynamicMaterialTheme
 import com.materialkolor.PaletteStyle
 
@@ -39,8 +40,11 @@ private val DiscordColors = darkColorScheme(
 @Composable
 fun TimerTheme(
     themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    windowMode: WindowMode = WindowMode.SMALL_PORTRAIT,
     content: @Composable () -> Unit
 ) {
+    val typography = rememberAdaptiveTypography(windowMode)
+
     val darkTheme = when (themeMode) {
         AppThemeMode.SYSTEM -> isSystemInDarkTheme()
         AppThemeMode.LIGHT -> false
@@ -55,7 +59,7 @@ fun TimerTheme(
         AppThemeMode.DISCORD -> {
             MaterialTheme(
                 colorScheme = DiscordColors,
-                typography = Typography,
+                typography = typography,
                 content = content
             )
         }
@@ -70,7 +74,7 @@ fun TimerTheme(
                 isDark = darkTheme,
                 style = PaletteStyle.Neutral,
                 contrastLevel = 0.0,
-                typography = Typography,
+                typography = typography,
                 content = content,
             )
         }

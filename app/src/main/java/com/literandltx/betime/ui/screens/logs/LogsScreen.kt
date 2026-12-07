@@ -3,6 +3,12 @@ package com.literandltx.betime.ui.screens.logs
 import android.annotation.SuppressLint
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +28,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -43,17 +51,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.TimerRecord
-import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleLabels
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
-import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -65,6 +73,8 @@ fun LogsScreen(
     viewModel: LogsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.logsUiState.collectAsStateWithLifecycle()
+    val windowInfo: WindowInfo = rememberWindowInfo()
+
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -106,6 +116,7 @@ fun LogsScreen(
     LogsScreenContent(
         uiState = uiState,
         modifier = modifier,
+        windowInfo = windowInfo,
         onAddClick = viewModel::insert,
         onEditClick = viewModel::update,
         onDeleteClick = viewModel::delete,
@@ -122,6 +133,7 @@ fun LogsScreen(
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun LogsScreenContent(
     uiState: LogsUiState,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     onAddClick: (TimerRecord) -> Unit = {},
     onEditClick: (TimerRecord) -> Unit = {},
@@ -196,7 +208,7 @@ fun LogsScreenContent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = null
+                        contentDescription = null,
                     )
                 }
             }
@@ -217,16 +229,32 @@ fun LogsScreenContent(
                     bottom = 24.dp
                 )
         ) {
-            LogsHeader(
-                showAddButton = !uiState.isFabEnabled,
-                onStartAddClick = startAddAction,
-                onExportCsv = onExportCsv,
-                onImportCsv = onImportCsv
-            )
+            AnimatedVisibility(
+                visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
+                enter = fadeIn(
+                    animationSpec = tween(150)
+                ) + expandVertically(
+                    animationSpec = tween(150)
+                ),
+                exit = fadeOut(
+                    animationSpec = tween(0)
+                ) + shrinkVertically(
+                    animationSpec = tween(0)
+                )
+            ) {
+                LogsHeader(
+                    showAddButton = !uiState.isFabEnabled,
+                    windowInfo = windowInfo,
+                    onStartAddClick = startAddAction,
+                    onExportCsv = onExportCsv,
+                    onImportCsv = onImportCsv
+                )
+            }
 
             RecordsList(
                 records = displayedRecords,
                 labels = uiState.labels,
+                windowInfo = windowInfo,
                 isAdding = isAddingRecord,
                 editingRecordId = editingRecordId,
                 modifier = Modifier.weight(1f),
@@ -298,6 +326,12 @@ fun LogsScreenPreview(
                         records = sampleTimerRecordsWithLabel(),
                         labels = sampleLabelsWithColor,
                         isFabEnabled = false
+                    ),
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
                     ),
                     modifier = Modifier.fillMaxSize()
                 )

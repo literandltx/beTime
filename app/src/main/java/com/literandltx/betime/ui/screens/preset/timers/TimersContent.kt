@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -13,12 +15,14 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 
 @Composable
 fun TimersContent(
     timerOptions: List<TimerOption>,
     activeTimerId: Int?,
+    windowInfo: WindowInfo,
     isAdding: Boolean,
     isEditing: Boolean,
     onConfirmAdd: (value: Int) -> Unit,
@@ -65,7 +69,13 @@ fun TimersContentLightPreview() {
                 onCancelAdd = { },
                 activeTimerId = 3,
                 onSelectClick = {},
-                onDeleteClick = {}
+                onDeleteClick = {},
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                )
             )
         }
     }
@@ -96,7 +106,13 @@ fun TimersContentPreview(
                     onCancelAdd = { },
                     activeTimerId = 3,
                     onSelectClick = {},
-                    onDeleteClick = {}
+                    onDeleteClick = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

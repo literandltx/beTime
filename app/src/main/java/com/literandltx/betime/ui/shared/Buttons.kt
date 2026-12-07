@@ -27,9 +27,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 
 @Composable
@@ -39,7 +39,8 @@ fun AppIconButton(
     onClick: () -> Unit = {},
     isEnabled: Boolean = true,
     contentDescription: String? = null,
-    tint: Color = MaterialTheme.colorScheme.onSurface
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     IconButton(
         onClick = onClick,
@@ -50,7 +51,7 @@ fun AppIconButton(
             imageVector = imageVector,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
+            modifier = Modifier.size(size)
         )
     }
 }
@@ -62,7 +63,8 @@ fun AppIconButton(
     onClick: () -> Unit = {},
     isEnabled: Boolean = true,
     contentDescription: String? = null,
-    tint: Color = MaterialTheme.colorScheme.onSurface
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     IconButton(
         onClick = onClick,
@@ -73,7 +75,7 @@ fun AppIconButton(
             painter = painter,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
+            modifier = Modifier.size(size)
         )
     }
 }
@@ -82,13 +84,15 @@ fun AppIconButton(
 fun AddIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.Default.Add,
         contentDescription = contentDescription,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -96,13 +100,15 @@ fun AddIconButton(
 fun ArchiveIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.Outlined.Archive,
         contentDescription = contentDescription,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -110,13 +116,15 @@ fun ArchiveIconButton(
 fun ColorPickerIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.Outlined.Palette,
         contentDescription = contentDescription,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -124,13 +132,15 @@ fun ColorPickerIconButton(
 fun EditIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         painter = painterResource(R.drawable.ic_edit),
         contentDescription = contentDescription,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -138,13 +148,15 @@ fun EditIconButton(
 fun MoreOptionsIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.Default.MoreVert,
         contentDescription = contentDescription,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -153,14 +165,16 @@ fun ConfirmIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
     isEnabled: Boolean = true,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.Default.Check,
         contentDescription = contentDescription,
         isEnabled = isEnabled,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -168,13 +182,15 @@ fun ConfirmIconButton(
 fun CloseIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.Default.Close,
         contentDescription = contentDescription,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -183,14 +199,16 @@ fun PreviousIconButton(
     isEnabled: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
         contentDescription = contentDescription,
         isEnabled = isEnabled,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -199,14 +217,16 @@ fun NextIconButton(
     isEnabled: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = contentDescription,
         isEnabled = isEnabled,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -214,13 +234,15 @@ fun NextIconButton(
 fun TimerIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     AppIconButton(
         imageVector = Icons.Outlined.Timer,
         contentDescription = contentDescription,
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        size = size
     )
 }
 
@@ -229,7 +251,8 @@ fun LabelIconButton(
     onClick: () -> Unit,
     label: LabelWithColor?,
     modifier: Modifier = Modifier,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     IconButton(
         onClick = onClick,
@@ -237,7 +260,8 @@ fun LabelIconButton(
     ) {
         LabelIcon(
             tint = label?.color?.composeColor,
-            contentDescription = contentDescription
+            contentDescription = contentDescription,
+            size = size
         )
     }
 }
@@ -247,7 +271,8 @@ fun LabelIconTextButton(
     onClick: () -> Unit,
     label: LabelWithColor?,
     modifier: Modifier = Modifier,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    size: Dp = dimensionResource(R.dimen.icon_size_small)
 ) {
     Button(
         onClick = onClick,
@@ -259,11 +284,13 @@ fun LabelIconTextButton(
     ) {
         LabelIcon(
             tint = label?.color?.composeColor,
-            contentDescription = contentDescription
+            contentDescription = contentDescription,
+            size = size
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = label?.label?.name ?: stringResource(R.string.noLabelMessage)
+            text = label?.label?.name ?: stringResource(R.string.noLabelMessage),
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }

@@ -32,7 +32,7 @@ import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleColors
+import com.literandltx.betime.ui.shared.sampleColors
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

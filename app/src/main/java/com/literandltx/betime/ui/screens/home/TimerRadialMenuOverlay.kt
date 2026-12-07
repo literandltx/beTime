@@ -26,10 +26,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
@@ -76,6 +78,10 @@ internal fun TimerRadialMenuOverlay(
 
     val sweepAngle = 360f / totalSectors
     val midRadius = (innerRadius + outerRadius) / 2f
+    val ringBandPx = (outerRadius - innerRadius).coerceAtLeast(48f)
+    val itemSize = with(LocalDensity.current) {
+        (ringBandPx * 0.72f).toDp().coerceIn(40.dp, 72.dp)
+    }
 
     val backgroundColor = MaterialTheme.colorScheme.surface
     val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
@@ -102,6 +108,7 @@ internal fun TimerRadialMenuOverlay(
             activeSectorIndex = activeSectorIndex,
             midRadius = midRadius,
             sweepAngle = sweepAngle,
+            itemSize = itemSize,
             menuItems = menuItems
         )
     }
@@ -166,10 +173,9 @@ private fun RadialMenuSectorItems(
     activeSectorIndex: Int?,
     midRadius: Float,
     sweepAngle: Float,
+    itemSize: Dp,
     menuItems: List<RadialMenuItem>
 ) {
-    val itemSize = 48.dp
-
     menuItems.forEachIndexed { index, item ->
         val angleDeg = (index * sweepAngle) - 90f
         val itemCenter = pointOnCircle(

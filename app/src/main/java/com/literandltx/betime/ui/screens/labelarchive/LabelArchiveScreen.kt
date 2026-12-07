@@ -13,19 +13,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.AppViewModelProvider
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 
 @Composable
 fun LabelArchiveScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: LabelArchiveViewModel = viewModel(
-        factory = AppViewModelProvider.Factory
-    )
+    viewModel: LabelArchiveViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.labelArchiveUiState.collectAsStateWithLifecycle()
+    val windowInfo: WindowInfo = rememberWindowInfo()
 
     LabelArchiveContent(
         labels = uiState.labelList,
+        windowInfo = windowInfo,
         onBackClick = onBackClick,
         onUnarchiveLabel = viewModel::setAsUnarchived,
         modifier = modifier
@@ -37,6 +39,7 @@ private fun LabelArchiveContent(
     labels: List<LabelWithColor>,
     onBackClick: () -> Unit,
     onUnarchiveLabel: (Label) -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -53,10 +56,14 @@ private fun LabelArchiveContent(
                     bottom = 24.dp
                 )
         ) {
-            LabelArchiveHeader(onBackClick = onBackClick)
+            LabelArchiveHeader(
+                onBackClick = onBackClick,
+                windowInfo = windowInfo,
+            )
 
             ArchiveLabelsList(
                 labels = labels,
+                windowInfo = windowInfo,
                 onUnarchiveLabel = onUnarchiveLabel,
                 modifier = Modifier.fillMaxSize()
             )

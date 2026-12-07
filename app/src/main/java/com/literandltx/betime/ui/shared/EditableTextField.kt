@@ -28,9 +28,7 @@ fun EditableTextField(
         state = state,
         modifier = modifier,
         inputTransformation = inputTransformation,
-        textStyle = MaterialTheme.typography.displaySmall.copy(
-            color = MaterialTheme.colorScheme.onSurface
-        ),
+        textStyle = MaterialTheme.typography.headlineMedium,
         cursorBrush = SolidColor(cursorColor),
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
@@ -44,7 +42,7 @@ fun EditableTextField(
             if (state.text.isEmpty()) {
                 Text(
                     text = placeholder,
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

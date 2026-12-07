@@ -59,6 +59,8 @@ configurations.configureEach {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3.adaptive)
+    implementation(libs.androidx.compose.material3.window.size.class1)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.compose.animation.core)
     implementation(libs.androidx.compose.foundation)

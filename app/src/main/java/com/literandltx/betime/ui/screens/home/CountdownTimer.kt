@@ -14,14 +14,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,11 +53,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.HourglassIcon
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.TimerConstants
 import com.literandltx.betime.util.formatTime
@@ -69,13 +78,10 @@ import kotlin.time.Duration.Companion.milliseconds
 fun CountdownTimer(
     timeLeft: Int,
     totalTimeSeconds: Int,
+    windowInfo: WindowInfo,
+    timerSettings: HomeTimerSettings,
     modifier: Modifier = Modifier,
     isRunning: Boolean = false,
-    isDotEnabled: Boolean = true,
-    isHintsEnabled: Boolean = true,
-    isStartIconEnabled: Boolean = true,
-    isDoubleClickEnabled: Boolean = true,
-    isSwipeBottomEnabled: Boolean = true,
     onPauseToggle: () -> Unit = {},
     onReset: () -> Unit = {},
     onSwipeLeft: () -> Unit = {},
@@ -85,7 +91,7 @@ fun CountdownTimer(
     onMenuVisibilityChanged: (Boolean) -> Unit = {}
 ) {
     val scaleController = rememberTimerScaleController()
-    val startIndicatorController = rememberTimerStartIndicatorController(isEnabled = isStartIconEnabled)
+    val startIndicatorController = rememberTimerStartIndicatorController(isEnabled = timerSettings.isStartIconEnabled)
     val animatedProgress = rememberTimerProgress(
         timeLeft = timeLeft,
         totalTimeSeconds = totalTimeSeconds,
@@ -98,7 +104,13 @@ fun CountdownTimer(
     var currentSectorIndex by remember { mutableStateOf<Int?>(null) }
 
     val menuItems = rememberTimerRadialMenuItems()
+    val iconSize = windowInfo.iconSize()
+
     val totalSectors = menuItems.size
+    val horizontalPadding = dimensionResource(R.dimen.padding_content_horizontal)
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
 
     LaunchedEffect(isMenuVisible) {
         onMenuVisibilityChanged(isMenuVisible)
@@ -112,11 +124,25 @@ fun CountdownTimer(
             },
         contentAlignment = Alignment.Center
     ) {
-        val dynamicSize = minOf(maxWidth, maxHeight) * 0.8f
+        val timerMetrics = rememberAdaptiveLayoutMetrics(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
+            windowInfo = windowInfo,
+            horizontalPadding = horizontalPadding,
+            statusBarTop = statusBarTop,
+            navBarBottom = navBarBottom,
+            radialScaleFactor = 1.06f
+        ).timer
+
         Box(
             modifier = Modifier
-                .size(dynamicSize)
-                .pointerInput(totalSectors, isDoubleClickEnabled, isSwipeBottomEnabled) {
+                .size(timerMetrics.containerSize)
+                .pointerInput(
+                    totalSectors,
+                    timerSettings.isDoubleClickEnabled,
+                    timerSettings.isSwipeBottomEnabled,
+                    timerMetrics.radialDeadzoneRadiusPx
+                ) {
                     var lastTapTime = 0L
                     val touchSlop = 12.dp.toPx()
                     val swipeDownThreshold = 48.dp.toPx()
@@ -140,7 +166,8 @@ fun CountdownTimer(
 
                                 val selectedIndex = trackRadialMenuSelection(
                                     center = localCenter,
-                                    totalSectors = totalSectors
+                                    totalSectors = totalSectors,
+                                    deadzoneRadius = timerMetrics.radialDeadzoneRadiusPx
                                 ) { index ->
                                     currentSectorIndex = index
                                     activeSectorIndex = index
@@ -165,8 +192,8 @@ fun CountdownTimer(
                                     releasePosition = pressState.currentPosition,
                                     hasMovedSignificantly = pressState.hasMovedSignificantly,
                                     swipeDownThreshold = swipeDownThreshold,
-                                    isDoubleClickEnabled = isDoubleClickEnabled,
-                                    isSwipeBottomEnabled = isSwipeBottomEnabled,
+                                    isDoubleClickEnabled = timerSettings.isDoubleClickEnabled,
+                                    isSwipeBottomEnabled = timerSettings.isSwipeBottomEnabled,
                                     lastTapTime = lastTapTime,
                                     onLastTapTimeChanged = { lastTapTime = it },
                                     onPrimaryClick = {
@@ -197,9 +224,12 @@ fun CountdownTimer(
             TimerProgressRing(
                 animatedProgress = animatedProgress,
                 isRunning = isRunning,
-                isDotEnabled = isDotEnabled,
+                isDotEnabled = timerSettings.isDotEnabled,
                 timeLeft = timeLeft,
-                totalTimeSeconds = totalTimeSeconds
+                totalTimeSeconds = totalTimeSeconds,
+                ringSize = timerMetrics.ringSize,
+                ringPadding = timerMetrics.ringPadding,
+                strokeWidth = timerMetrics.ringStrokeWidth
             )
 
             TimerDisplay(
@@ -207,23 +237,25 @@ fun CountdownTimer(
                 scale = scaleController.scale,
                 isRunning = isRunning,
                 isNotActive = timeLeft == totalTimeSeconds || timeLeft <= 0,
-                isHintsEnabled = isHintsEnabled,
+                isHintsEnabled = timerSettings.isHintsEnabled,
                 isMenuVisible = isMenuVisible
             )
         }
 
         TimerStartIndicator(
             isVisible = startIndicatorController.isVisible,
-            alpha = startIndicatorController.alpha
+            alpha = startIndicatorController.alpha,
+            size = iconSize,
+            offsetY = timerMetrics.startIndicatorOffsetY
         )
 
         if (isMenuVisible && boxCenter != Offset.Zero) {
             TimerRadialMenuOverlay(
                 boxCenter = boxCenter,
                 activeSectorIndex = activeSectorIndex,
-                outerRadius = TimerConstants.RADIAL_OUTER_RADIUS,
-                innerRadius = TimerConstants.RADIAL_INNER_RADIUS,
-                sectorDividerWidth = TimerConstants.RADIAL_DIVIDER_WIDTH,
+                outerRadius = timerMetrics.radialOuterRadiusPx,
+                innerRadius = timerMetrics.radialInnerRadiusPx,
+                sectorDividerWidth = timerMetrics.radialDividerWidthPx,
                 menuItems = menuItems
             )
         }
@@ -298,7 +330,10 @@ internal fun TimerProgressRing(
     isDotEnabled: Boolean,
     timeLeft: Int,
     totalTimeSeconds: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    ringSize: Dp = 260.dp,
+    ringPadding: Dp = 12.dp,
+    strokeWidth: Dp = 6.dp
 ) {
     val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     val progressColor = MaterialTheme.colorScheme.primary
@@ -309,18 +344,18 @@ internal fun TimerProgressRing(
 
     Canvas(
         modifier = modifier
-            .size(260.dp)
-            .padding(12.dp)
+            .size(ringSize)
+            .padding(ringPadding)
     ) {
-        val strokeWidth = 6.dp.toPx()
+        val strokeWidthPx = strokeWidth.toPx()
         val diameter = size.minDimension
-        val radius = (diameter - strokeWidth) / 2f
+        val radius = (diameter - strokeWidthPx) / 2f
 
         drawCircle(
             color = trackColor,
             radius = radius,
             style = Stroke(
-                width = strokeWidth,
+                width = strokeWidthPx,
                 cap = StrokeCap.Round
             )
         )
@@ -335,7 +370,7 @@ internal fun TimerProgressRing(
             sweepAngle = sweepAngle,
             useCenter = false,
             style = Stroke(
-                width = strokeWidth,
+                width = strokeWidthPx,
                 cap = StrokeCap.Round
             )
         )
@@ -345,7 +380,7 @@ internal fun TimerProgressRing(
             val centerX = center.x
             val centerY = center.y
 
-            val dotRadius = radius + (strokeWidth * 0.5f)
+            val dotRadius = radius + (strokeWidthPx * 0.5f)
 
             val dotX = centerX + (dotRadius * cos(currentAngleRad)).toFloat()
             val dotY = centerY + (dotRadius * sin(currentAngleRad)).toFloat()
@@ -354,7 +389,7 @@ internal fun TimerProgressRing(
 
             drawCircle(
                 color = dotColor,
-                radius = strokeWidth,
+                radius = strokeWidthPx,
                 center = Offset(dotX, dotY)
             )
         }
@@ -365,7 +400,9 @@ internal fun TimerProgressRing(
 internal fun TimerStartIndicator(
     isVisible: Boolean,
     alpha: Float,
-    modifier: Modifier = Modifier
+    size: Dp,
+    modifier: Modifier = Modifier,
+    offsetY: Dp = (-60).dp
 ) {
     if (isVisible) {
         Box(
@@ -374,9 +411,10 @@ internal fun TimerStartIndicator(
         ) {
             HourglassIcon(
                 tint = MaterialTheme.colorScheme.primary,
+                size = size,
                 contentDescription = null,
                 modifier = Modifier
-                    .offset(y = (-60).dp)
+                    .offset(y = offsetY)
                     .alpha(alpha)
             )
         }
@@ -588,6 +626,7 @@ private fun calculateRadialSectorIndex(
 private suspend fun AwaitPointerEventScope.trackRadialMenuSelection(
     center: Offset,
     totalSectors: Int,
+    deadzoneRadius: Float = TimerConstants.RADIAL_DEADZONE_RADIUS,
     onSectorChanged: (Int?) -> Unit
 ): Int? {
     var selectedSectorIndex: Int? = null
@@ -602,7 +641,8 @@ private suspend fun AwaitPointerEventScope.trackRadialMenuSelection(
                 selectedSectorIndex = calculateRadialSectorIndex(
                     pointerPosition = change.position,
                     center = center,
-                    totalSectors = totalSectors
+                    totalSectors = totalSectors,
+                    deadzoneRadius = deadzoneRadius
                 )
                 onSectorChanged(selectedSectorIndex)
             }
@@ -732,7 +772,14 @@ private fun CountdownTimerDefaultPreview(
             ) {
                 CountdownTimer(
                     timeLeft = 1500,
-                    totalTimeSeconds = 1800
+                    totalTimeSeconds = 1800,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    ),
+                    timerSettings = HomeTimerSettings(),
                 )
             }
         }

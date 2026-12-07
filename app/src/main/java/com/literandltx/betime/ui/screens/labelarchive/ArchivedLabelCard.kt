@@ -20,6 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,8 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelArchiveOptionsMenu
 import com.literandltx.betime.ui.shared.LabelIcon
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 
@@ -50,11 +54,13 @@ import com.literandltx.betime.ui.theme.card
 fun ArchivedLabelCard(
     label: LabelWithColor,
     isArchivedItem: Boolean,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     parentName: String? = null,
     shape: Shape = MaterialTheme.shapes.card,
     onUnarchiveLabel: () -> Unit = {}
 ) {
+    val iconSize = windowInfo.iconSize()
     val isSubLabel = label.label.parentId != null
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
@@ -117,7 +123,7 @@ fun ArchivedLabelCard(
                     imageVector = Icons.Outlined.SubdirectoryArrowRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(iconSize)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
             }
@@ -128,6 +134,7 @@ fun ArchivedLabelCard(
                 } else {
                     label.color.composeColor
                 },
+                size = iconSize,
                 modifier = Modifier.padding(
                     end = dimensionResource(R.dimen.padding_small)
                 )
@@ -152,9 +159,10 @@ fun ArchivedLabelCard(
             }
 
             if (isArchivedItem) {
-                ArchivedStatusBadge()
+                ArchivedStatusBadge(windowInfo = windowInfo)
                 Spacer(modifier = Modifier.width(4.dp))
                 LabelArchiveOptionsMenu(
+                    windowInfo = windowInfo,
                     onUnarchiveLabel = onUnarchiveLabel
                 )
             } else {
@@ -166,6 +174,7 @@ fun ArchivedLabelCard(
 
 @Composable
 private fun ArchivedStatusBadge(
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -238,7 +247,13 @@ private fun ArchivedLabelCardPreview(
                             colorArgb = 0xFF2E7D32.toInt(),
                         )
                     ),
-                    isArchivedItem = false
+                    isArchivedItem = false,
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
                 ArchivedLabelCard(
                     label = LabelWithColor(
@@ -256,7 +271,13 @@ private fun ArchivedLabelCardPreview(
                         )
                     ),
                     isArchivedItem = true,
-                    parentName = "Work"
+                    parentName = "Work",
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
                 )
             }
         }

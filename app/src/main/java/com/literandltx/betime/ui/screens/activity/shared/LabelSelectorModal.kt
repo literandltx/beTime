@@ -6,21 +6,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.GenericModal
 import com.literandltx.betime.ui.shared.SelectableChip
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.preview.sampleLabels
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 
 @Composable
 fun LabelSelectorModal(
@@ -28,12 +28,14 @@ fun LabelSelectorModal(
     onDismissRequest: () -> Unit,
     labels: List<LabelWithColor>,
     selectedLabels: Set<LabelWithColor>,
-    onLabelsChanged: (Set<LabelWithColor>) -> Unit
+    onLabelsChanged: (Set<LabelWithColor>) -> Unit,
+    windowInfo: WindowInfo,
 ) {
     GenericModal(
         isVisible = isOpen,
         onDismissRequest = onDismissRequest,
-        title = "Labels"
+        title = "Labels",
+        windowInfo = windowInfo
     ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -75,7 +77,13 @@ fun LabelSelectorModalFullscreenPreview(
                 onDismissRequest = {},
                 labels = sampleLabelsWithColor,
                 selectedLabels = setOf(sampleLabelsWithColor[0], sampleLabelsWithColor[2]),
-                onLabelsChanged = {}
+                onLabelsChanged = {},
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                )
             )
         }
     }

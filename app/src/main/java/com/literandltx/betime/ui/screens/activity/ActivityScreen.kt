@@ -1,5 +1,6 @@
 package com.literandltx.betime.ui.screens.activity
 
+import android.content.res.Configuration
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,6 +25,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -37,13 +41,15 @@ import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.activity.widgets.WidgetType
 import com.literandltx.betime.ui.screens.activity.widgets.calendar.CalendarWidget
 import com.literandltx.betime.ui.screens.activity.widgets.donut.DonutWidget
-import com.literandltx.betime.ui.screens.activity.widgets.heatmap.HeatmapContainer
 import com.literandltx.betime.ui.screens.activity.widgets.histogram.HistogramWidget
-import com.literandltx.betime.util.preview.sampleLabelsWithColor
-import com.literandltx.betime.util.preview.sampleTimerRecordsWithLabel
-import java.time.ZoneId
+import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.window.rememberWindowInfo
+import com.literandltx.betime.ui.shared.sampleLabelsWithColor
+import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import java.time.ZoneId
 
 private const val TAG = "ActivityScreen"
 
@@ -53,9 +59,11 @@ fun ActivityScreen(
     viewModel: ActivityViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState: ActivityUiState by viewModel.activityUiState.collectAsStateWithLifecycle()
+    val windowInfo = rememberWindowInfo()
 
     ActivityScreenContent(
         uiState = uiState,
+        windowInfo = windowInfo,
         onReorder = { newOrder -> viewModel.updateWidgetOrder(newOrder) },
         modifier = modifier
     )
@@ -64,16 +72,18 @@ fun ActivityScreen(
 @Composable
 fun ActivityScreenContent(
     uiState: ActivityUiState,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     onReorder: (List<WidgetType>) -> Unit = {}
 ) {
     val focusManager = LocalFocusManager.current
     var isEditing by remember { mutableStateOf(false) }
 
-    val windowInfo = LocalWindowInfo.current
+    val configuration = LocalConfiguration.current
+    val localWindowInfo = LocalWindowInfo.current
     val density = LocalDensity.current
 
-    val screenHeight = with(density) { windowInfo.containerSize.height.toDp() }
+    val screenHeight = with(density) { localWindowInfo.containerSize.height.toDp() }
     val bottomHeight = if (uiState.isBottomNavEnabled) {
         dimensionResource(R.dimen.navigation_bar_height)
     } else {
@@ -81,12 +91,21 @@ fun ActivityScreenContent(
     }
 
     var headerHeightPx by remember { mutableFloatStateOf(0f) }
-    val halfWidgetHeight = remember(screenHeight, density, bottomHeight, headerHeightPx) {
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val halfWidgetHeight = remember(
+        screenHeight,
+        density,
+        bottomHeight,
+        headerHeightPx,
+        isLandscape
+    ) {
         calculateWidgetHeight(
             screenHeight = screenHeight,
             density = density,
             bottomHeight = bottomHeight,
-            headerHeightPx = headerHeightPx
+            headerHeightPx = headerHeightPx,
+            isLandscape = isLandscape,
+            windowInfo = windowInfo
         )
     }
 
@@ -100,6 +119,7 @@ fun ActivityScreenContent(
 
     ActivityWidgetList(
         uiState = uiState,
+        windowInfo = windowInfo,
         widgetList = widgetList,
         widgetHeight = halfWidgetHeight,
         isEditing = isEditing,
@@ -121,6 +141,7 @@ fun ActivityScreenContent(
 @Composable
 private fun ActivityWidgetList(
     uiState: ActivityUiState,
+    windowInfo: WindowInfo,
     widgetList: MutableList<WidgetType>,
     widgetHeight: Dp,
     isEditing: Boolean,
@@ -153,7 +174,10 @@ private fun ActivityWidgetList(
                     }
             ) {
                 Column {
-                    ActivityHeader(onEditClick = onToggleEditing)
+                    ActivityHeader(
+                        onEditClick = onToggleEditing,
+                        windowInfo = windowInfo
+                    )
                 }
             }
         }
@@ -191,6 +215,7 @@ private fun ActivityWidgetList(
                 when (widgetType) {
                     WidgetType.DONUT -> DonutWidget(
                         index = uiState.index,
+                        windowInfo = windowInfo,
                         height = widgetHeight,
                         labels = uiState.labels,
                         isEditing = isEditing,
@@ -203,6 +228,7 @@ private fun ActivityWidgetList(
 
                     WidgetType.CALENDAR -> CalendarWidget(
                         index = uiState.index,
+                        windowInfo = windowInfo,
                         height = widgetHeight,
                         isEditing = isEditing,
                         canMoveUp = canMoveUp,
@@ -212,20 +238,22 @@ private fun ActivityWidgetList(
                         dragModifier = dragModifier
                     )
 
-                    WidgetType.HEATMAP -> HeatmapContainer(
-                        index = uiState.index,
-                        height = widgetHeight,
-                        unitLabel = "records",
-                        isEditing = isEditing,
-                        canMoveUp = canMoveUp,
-                        canMoveDown = canMoveDown,
-                        onMoveUp = moveUpAction,
-                        onMoveDown = moveDownAction,
-                        dragModifier = dragModifier
-                    )
+                    WidgetType.HEATMAP -> {}
+//                    WidgetType.HEATMAP -> HeatmapContainer(
+//                        index = uiState.index,
+//                        height = widgetHeight,
+//                        unitLabel = "records",
+//                        isEditing = isEditing,
+//                        canMoveUp = canMoveUp,
+//                        canMoveDown = canMoveDown,
+//                        onMoveUp = moveUpAction,
+//                        onMoveDown = moveDownAction,
+//                        dragModifier = dragModifier
+//                    )
 
                     WidgetType.HISTOGRAM -> HistogramWidget(
                         index = uiState.index,
+                        windowInfo = windowInfo,
                         height = widgetHeight,
                         labels = uiState.labels,
                         isEditing = isEditing,
@@ -245,18 +273,32 @@ private fun calculateWidgetHeight(
     screenHeight: Dp,
     density: Density,
     bottomHeight: Dp,
-    headerHeightPx: Float
+    headerHeightPx: Float,
+    isLandscape: Boolean,
+    windowInfo: WindowInfo
 ): Dp {
     val headerHeight = if (headerHeightPx > 0f) {
         with(density) { headerHeightPx.toDp() }
     } else {
         50.dp
     }
-    val availableHeight = screenHeight - headerHeight - bottomHeight - 40.dp
-    val rawWidgetHeight = ((availableHeight / 2) - 8.dp).coerceAtLeast(200.dp)
+    val verticalAllowance = when (windowInfo.mode) {
+        WindowMode.SMALL_LANDSCAPE,
+        WindowMode.SMALL_PORTRAIT -> 40.dp
+        WindowMode.LARGE -> 45.dp
+        WindowMode.EXTRA_LARGE -> 50.dp
+    }
+
+    val availableHeight = screenHeight - headerHeight - bottomHeight - verticalAllowance
+
+    val rawWidgetHeight = if (isLandscape) {
+        availableHeight - 8.dp
+    } else {
+        (availableHeight / 2) - 8.dp
+    }
 
     return with(density) {
-        rawWidgetHeight.roundToPx().toDp()
+        rawWidgetHeight.coerceAtLeast(200.dp).roundToPx().toDp()
     }
 }
 
@@ -274,6 +316,12 @@ fun ActivityScreenContentPreview() {
             records = sampleTimerRecordsWithLabel(),
             labels = sampleLabelsWithColor,
             index = index
+        ),
+        windowInfo = WindowInfo(
+            widthSizeClass = WindowWidthSizeClass.Compact,
+            heightSizeClass = WindowHeightSizeClass.Medium,
+            isLandscape = false,
+            isImeVisible = false
         )
     )
 }

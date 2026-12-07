@@ -9,10 +9,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Composable
@@ -20,6 +20,7 @@ fun LabelsContent(
     labels: List<LabelWithColor>,
     colors: List<LabelColor>,
     activeLabelId: Int?,
+    windowInfo: WindowInfo,
     isAdding: Boolean,
     addingParentId: Int?,
     editingLabelId: Int?,
@@ -139,6 +140,7 @@ fun LabelsContent(
             onArchiveClick = onArchiveClick,
             onToggleClick = onToggleClick
         ),
+        windowInfo = windowInfo,
         modifier = modifier
     )
 }
