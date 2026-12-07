@@ -285,12 +285,12 @@ private fun EditorDurationInput(
                 .focusRequester(focusRequester)
         )
 
-        Text(
-            text = stringResource(R.string.timeUnitMin),
-            modifier = Modifier.padding(end = dimensionResource(R.dimen.padding_small)),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+//        Text(
+//            text = stringResource(R.string.timeUnitMin),
+//            modifier = Modifier.padding(end = dimensionResource(R.dimen.padding_small)),
+//            style = MaterialTheme.typography.headlineMedium,
+//            color = MaterialTheme.colorScheme.onSurfaceVariant
+//        )
 
         ConfirmIconButton(
             onClick = onConfirm,

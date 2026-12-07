@@ -162,6 +162,7 @@ private fun LabelSelector(
         LabelIconButton(
             label = if (selectedLabels.size == 1) selectedLabels.first() else null,
             onClick = { isModalOpen = true },
+            size = windowInfo.iconSize(),
             modifier = Modifier.size(36.dp)
         )
 
