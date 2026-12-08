@@ -326,14 +326,14 @@ private fun NotificationSection(
         )
 
         if (isNotificationsEnabled) {
-            PreferenceDivider()
-            PreferenceSwitchItem(
-                title = stringResource(R.string.notificationBannerTitle),
-                subtitle = stringResource(R.string.notificationBannerSubtitle),
-                icon = Icons.Outlined.NotificationsActive,
-                checked = isBannerEnabled,
-                onCheckedChange = onBannerChanged
-            )
+//            PreferenceDivider()
+//            PreferenceSwitchItem(
+//                title = stringResource(R.string.notificationBannerTitle),
+//                subtitle = stringResource(R.string.notificationBannerSubtitle),
+//                icon = Icons.Outlined.NotificationsActive,
+//                checked = isBannerEnabled,
+//                onCheckedChange = onBannerChanged
+//            )
 
             PreferenceDivider()
             PreferenceSwitchItem(

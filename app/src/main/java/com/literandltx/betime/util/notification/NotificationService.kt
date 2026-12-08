@@ -220,8 +220,15 @@ class AndroidNotifier(
             )
 
         if (!ongoing) {
-            notificationBuilder.setCategory(NotificationCompat.CATEGORY_ALARM)
+            val showsBanner = channel.importance == NotificationManagerCompat.IMPORTANCE_HIGH
+            notificationBuilder.setCategory(
+                if (showsBanner) NotificationCompat.CATEGORY_ALARM
+                else NotificationCompat.CATEGORY_REMINDER
+            )
         }
+
+        val actual = manager.getNotificationChannelCompat(channel.id)?.importance
+        Log.d(TAG, "channel=${channel.id} declared=${channel.importance} actual=$actual")
 
         manager.notify(notificationId, notificationBuilder.build())
         Log.d(TAG, "Dispatched id=$notificationId channel=${channel.id}")
