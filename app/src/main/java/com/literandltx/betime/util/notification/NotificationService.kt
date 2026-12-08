@@ -1,6 +1,7 @@
 package com.literandltx.betime.util.notification
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -15,7 +16,7 @@ import com.literandltx.betime.data.preferences.SettingsPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val TAG = "AndroidNotifier"
@@ -24,12 +25,6 @@ const val NOTIFICATION_TIMER_RUNNING = 1
 const val NOTIFICATION_TIMER_FINISHED = 2
 
 private val DEFAULT_VIBRATION = longArrayOf(0L, 300L, 200L, 300L)
-
-private data class AlertChannelSettings(
-    val bannerEnabled: Boolean = SettingsPreferences.DEFAULT_ALERT_BANNER_ENABLED,
-    val soundEnabled: Boolean = SettingsPreferences.DEFAULT_ALERT_SOUND_ENABLED,
-    val vibrationEnabled: Boolean = SettingsPreferences.DEFAULT_ALERT_VIBRATION_ENABLED,
-)
 
 enum class NotificationChannelType(
     val id: String,
@@ -48,7 +43,7 @@ enum class NotificationChannelType(
         sound = false,
     ),
     ALERT_SOUND_VIBRATION_BANNER(
-        id = "alert_sv_banner_v2",
+        id = "alert_sv_banner_v3",
         channelName = "Sound + vibration (banner)",
         channelDescription = "Banner, sound and vibration when a timer ends",
         importance = NotificationManagerCompat.IMPORTANCE_HIGH,
@@ -56,7 +51,7 @@ enum class NotificationChannelType(
         sound = true,
     ),
     ALERT_SOUND_VIBRATION(
-        id = "alert_sv_v2",
+        id = "alert_sv_v3",
         channelName = "Sound + vibration",
         channelDescription = "Sound and vibration without banner when a timer ends",
         importance = NotificationManagerCompat.IMPORTANCE_DEFAULT,
@@ -64,7 +59,7 @@ enum class NotificationChannelType(
         sound = true,
     ),
     ALERT_VIBRATION_BANNER(
-        id = "alert_v_banner_v2",
+        id = "alert_v_banner_v3",
         channelName = "Vibration only (banner)",
         channelDescription = "Banner and vibration without sound when a timer ends",
         importance = NotificationManagerCompat.IMPORTANCE_HIGH,
@@ -72,7 +67,7 @@ enum class NotificationChannelType(
         sound = false,
     ),
     ALERT_VIBRATION(
-        id = "alert_v_v2",
+        id = "alert_v_v3",
         channelName = "Vibration only",
         channelDescription = "Vibration without sound or banner when a timer ends",
         importance = NotificationManagerCompat.IMPORTANCE_DEFAULT,
@@ -80,7 +75,7 @@ enum class NotificationChannelType(
         sound = false,
     ),
     ALERT_SOUND_BANNER(
-        id = "alert_s_banner_v2",
+        id = "alert_s_banner_v3",
         channelName = "Sound only (banner)",
         channelDescription = "Banner and sound without vibration when a timer ends",
         importance = NotificationManagerCompat.IMPORTANCE_HIGH,
@@ -88,7 +83,7 @@ enum class NotificationChannelType(
         sound = true,
     ),
     ALERT_SOUND(
-        id = "alert_s_v2",
+        id = "alert_s_v3",
         channelName = "Sound only",
         channelDescription = "Sound without vibration or banner when a timer ends",
         importance = NotificationManagerCompat.IMPORTANCE_DEFAULT,
@@ -96,7 +91,7 @@ enum class NotificationChannelType(
         sound = true,
     ),
     ALERT_SILENT(
-        id = "alert_silent_v2",
+        id = "alert_silent_v3",
         channelName = "Silent",
         channelDescription = "Notification only, no banner, sound or vibration",
         importance = NotificationManagerCompat.IMPORTANCE_LOW,
@@ -164,49 +159,37 @@ interface Notifier {
 class AndroidNotifier(
     private val context: Context,
     channelRegistrar: NotificationChannelRegistrar,
-    settings: SettingsPreferences,
-    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val settings: SettingsPreferences,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : Notifier {
 
     private val manager = NotificationManagerCompat.from(context)
 
-    @Volatile
-    private var currentAlertSettings = AlertChannelSettings()
-
     init {
         channelRegistrar.register()
-        scope.launch {
-            combine(
-                settings.alertBannerEnabledFlow,
-                settings.alertSoundEnabledFlow,
-                settings.alertVibrationEnabledFlow,
-            ) { banner, sound, vibration ->
-                AlertChannelSettings(
-                    bannerEnabled = banner,
-                    soundEnabled = sound,
-                    vibrationEnabled = vibration,
-                )
-            }.collect { latest ->
-                currentAlertSettings = latest
-            }
-        }
     }
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     override fun notifyTimerFinished(title: String, content: String) {
-        val alert = currentAlertSettings
-        val channel = NotificationChannelType.resolve(
-            banner = alert.bannerEnabled,
-            sound = alert.soundEnabled,
-            vibration = alert.vibrationEnabled,
-        )
+        scope.launch {
+            val banner = settings.alertBannerEnabledFlow.first()
+            val sound = settings.alertSoundEnabledFlow.first()
+            val vibration = settings.alertVibrationEnabledFlow.first()
 
-        notify(
-            channel = channel,
-            notificationId = NOTIFICATION_TIMER_FINISHED,
-            title = title,
-            content = content,
-        )
+            val channel = NotificationChannelType.resolve(
+                banner = banner,
+                sound = sound,
+                vibration = vibration,
+            )
+            Log.d(TAG, "resolve banner=$banner sound=$sound vibration=$vibration -> ${channel.id}")
+
+            notify(
+                channel = channel,
+                notificationId = NOTIFICATION_TIMER_FINISHED,
+                title = title,
+                content = content,
+            )
+        }
     }
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -228,6 +211,13 @@ class AndroidNotifier(
             .setContentText(content)
             .setOngoing(ongoing)
             .setAutoCancel(!ongoing)
+            .setPriority(
+                if (channel.importance >= NotificationManagerCompat.IMPORTANCE_HIGH) {
+                    NotificationCompat.PRIORITY_HIGH
+                } else {
+                    NotificationCompat.PRIORITY_DEFAULT
+                }
+            )
 
         if (!ongoing) {
             notificationBuilder.setCategory(NotificationCompat.CATEGORY_ALARM)
