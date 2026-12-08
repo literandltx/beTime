@@ -8,7 +8,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
@@ -20,62 +19,46 @@ import com.literandltx.betime.ui.shared.window.WindowMode
 import com.materialkolor.DynamicMaterialTheme
 import com.materialkolor.PaletteStyle
 
-private val DiscordColors = darkColorScheme(
-    primary = discord_primary,
-    onPrimary = discord_onPrimary,
-    primaryContainer = discord_primaryContainer,
-    onPrimaryContainer = discord_onPrimaryContainer,
-    secondary = discord_secondary,
-    onSecondary = discord_onSecondary,
-    background = discord_background,
-    onBackground = discord_onBackground,
-    surface = discord_surface,
-    onSurface = discord_onSurface,
-    surfaceVariant = discord_surfaceVariant,
-    onSurfaceVariant = discord_onSurfaceVariant,
-    outline = discord_outline,
-    error = discord_error
-)
-
 @Composable
 fun TimerTheme(
     themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     windowMode: WindowMode = WindowMode.SMALL_PORTRAIT,
     content: @Composable () -> Unit
 ) {
+    val config = resolveThemeConfig(
+        mode = themeMode,
+        systemDark = isSystemInDarkTheme()
+    )
+
     val typography = rememberAdaptiveTypography(windowMode)
 
-    val darkTheme = when (themeMode) {
-        AppThemeMode.SYSTEM -> isSystemInDarkTheme()
-        AppThemeMode.LIGHT -> false
-        AppThemeMode.DARK -> true
-        AppThemeMode.DISCORD -> true
-        AppThemeMode.LIME -> isSystemInDarkTheme()
-    }
+    SyncSystemBarsWithTheme(darkTheme = config.isDark)
 
-    SyncSystemBarsWithTheme(darkTheme = darkTheme)
-
-    when (themeMode) {
-        AppThemeMode.DISCORD -> {
+    when {
+        config.useDiscordColors -> {
             MaterialTheme(
                 colorScheme = DiscordColors,
                 typography = typography,
                 content = content
             )
         }
-        else -> {
-            val seedColor = when (themeMode) {
-                AppThemeMode.LIME -> SeedColorLime
-                else -> SeedColor
-            }
 
+        config.useBeeColors -> {
+            MaterialTheme(
+                colorScheme = if (config.isDark) BeeDarkColors else BeeLightColors,
+                typography = typography,
+                content = content
+            )
+        }
+
+        else -> {
             DynamicMaterialTheme(
-                seedColor = seedColor,
-                isDark = darkTheme,
+                seedColor = config.seedColor,
+                isDark = config.isDark,
                 style = PaletteStyle.Neutral,
                 contrastLevel = 0.0,
                 typography = typography,
-                content = content,
+                content = content
             )
         }
     }

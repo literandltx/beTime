@@ -252,6 +252,7 @@ private fun AppearanceSection(
         AppThemeMode.DARK -> stringResource(R.string.themeDark)
         AppThemeMode.DISCORD -> stringResource(R.string.themeDiscord)
         AppThemeMode.LIME -> stringResource(R.string.themeLime)
+        AppThemeMode.BEE -> stringResource(R.string.themeBee)
     }
 
     SettingsSection(title = stringResource(R.string.settingsAppearanceTitle)) {
@@ -290,6 +291,7 @@ private fun AppearanceSection(
                         AppThemeMode.DARK -> stringResource(R.string.themeDark)
                         AppThemeMode.DISCORD -> stringResource(R.string.themeDiscord)
                         AppThemeMode.LIME -> stringResource(R.string.themeLime)
+                        AppThemeMode.BEE -> stringResource(R.string.themeBee)
                     }
                     ThemeMenuItem(
                         text = text,

@@ -163,6 +163,7 @@
     <string name="themeDark">Dark</string>
     <string name="themeDiscord">Discord</string>
     <string name="themeLime">Lime</string>
+    <string name="themeBee">Bee</string>
 
     <!-- Settings Options: Preferences -->
     <string name="bottomNavigationTitle">Bottom Navigation</string>
