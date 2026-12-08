@@ -53,7 +53,8 @@ object AppViewModelProvider {
 
         initializer {
             SettingsViewModel(
-                settingsPreferences = timerApplication().container.settingsPreferences
+                settingsPreferences = timerApplication().container.settingsPreferences,
+                notifier = timerApplication().container.notifier
             )
         }
 

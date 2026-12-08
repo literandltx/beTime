@@ -2,7 +2,6 @@ package com.literandltx.betime.ui.screens.settings
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,13 +20,15 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.*
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -59,6 +59,10 @@ fun SettingsScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
+    val isAlertBannerEnabled by viewModel.isAlertBannerEnabled.collectAsStateWithLifecycle()
+    val isAlertSoundEnabled by viewModel.isAlertSoundEnabled.collectAsStateWithLifecycle()
+    val isAlertVibrationEnabled by viewModel.isAlertVibrationEnabled.collectAsStateWithLifecycle()
+
     val isBottomNavEnabled by viewModel.isBottomNavEnabled.collectAsStateWithLifecycle()
     val isBottomLabelButtonEnabled by viewModel.isBottomLabelButtonEnabled.collectAsStateWithLifecycle()
     val isBottomTimerButtonEnabled by viewModel.isBottomTimerButtonEnabled.collectAsStateWithLifecycle()
@@ -69,16 +73,7 @@ fun SettingsScreen(
     val isTimerDoubleClickEnabled by viewModel.isTimerDoubleClickEnabled.collectAsStateWithLifecycle()
     val isTimerSwipeBottomEnabled by viewModel.isTimerSwipeBottomEnabled.collectAsStateWithLifecycle()
 
-    fun checkNotificationPermission(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
-
-    var isNotificationsEnabled by remember {
-        mutableStateOf(checkNotificationPermission())
-    }
+    var isNotificationsEnabled by remember { mutableStateOf(viewModel.notifier.hasPermission()) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -89,7 +84,7 @@ fun SettingsScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                isNotificationsEnabled = checkNotificationPermission()
+                isNotificationsEnabled = viewModel.notifier.hasPermission()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -111,6 +106,9 @@ fun SettingsScreen(
         isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
         isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
         isNotificationsEnabled = isNotificationsEnabled,
+        isAlertBannerEnabled = isAlertBannerEnabled,
+        isAlertSoundEnabled = isAlertSoundEnabled,
+        isAlertVibrationEnabled = isAlertVibrationEnabled,
         onBottomNavChanged = viewModel::setBottomNavEnabled,
         onBottomLabelButtonEnabled = viewModel::setBottomLabelButtonEnabled,
         onBottomTimerButtonEnabled = viewModel::setBottomTimerButtonEnabled,
@@ -134,6 +132,9 @@ fun SettingsScreen(
                 context.startActivity(intent)
             }
         },
+        onAlertBannerChanged = viewModel::setAlertBannerEnabled,
+        onAlertSoundChanged = viewModel::setAlertSoundEnabled,
+        onAlertVibrationChanged = viewModel::setAlertVibrationEnabled,
         modifier = modifier
     )
 }
@@ -152,6 +153,9 @@ fun SettingsScreenContent(
     isTimerDoubleClickEnabled: Boolean,
     isTimerSwipeBottomEnabled: Boolean,
     isNotificationsEnabled: Boolean,
+    isAlertBannerEnabled: Boolean,
+    isAlertSoundEnabled: Boolean,
+    isAlertVibrationEnabled: Boolean,
     onBottomNavChanged: (Boolean) -> Unit,
     onBottomLabelButtonEnabled: (Boolean) -> Unit,
     onBottomTimerButtonEnabled: (Boolean) -> Unit,
@@ -162,6 +166,9 @@ fun SettingsScreenContent(
     onTimerDoubleClickEnabledChanged: (Boolean) -> Unit,
     onTimerSwipeBottomEnabledChanged: (Boolean) -> Unit,
     onNotificationsChanged: (Boolean) -> Unit,
+    onAlertBannerChanged: (Boolean) -> Unit,
+    onAlertSoundChanged: (Boolean) -> Unit,
+    onAlertVibrationChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val focusManager = LocalFocusManager.current
@@ -196,6 +203,17 @@ fun SettingsScreenContent(
                 onThemeSelected = onThemeSelected
             )
 
+            NotificationSection(
+                isNotificationsEnabled = isNotificationsEnabled,
+                onNotificationsChanged = onNotificationsChanged,
+                isBannerEnabled = isAlertBannerEnabled,
+                onBannerChanged = onAlertBannerChanged,
+                isSoundEnabled = isAlertSoundEnabled,
+                onSoundChanged = onAlertSoundChanged,
+                isVibrationEnabled = isAlertVibrationEnabled,
+                onVibrationChanged = onAlertVibrationChanged,
+            )
+
             PreferencesSection(
                 isBottomNavEnabled = isBottomNavEnabled,
                 isBottomTimerButtonEnabled = isBottomTimerButtonEnabled,
@@ -206,7 +224,6 @@ fun SettingsScreenContent(
                 isTimerStartIconEnabled = isTimerStartIconEnabled,
                 isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
                 isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
-                isNotificationsEnabled = isNotificationsEnabled,
                 onBottomNavChanged = onBottomNavChanged,
                 onBottomTimerButtonEnabled = onBottomTimerButtonEnabled,
                 onBottomLabelButtonEnabled = onBottomLabelButtonEnabled,
@@ -216,7 +233,6 @@ fun SettingsScreenContent(
                 onTimerStartIconEnabledChanged = onTimerStartIconEnabledChanged,
                 onTimerDoubleClickEnabledChanged = onTimerDoubleClickEnabledChanged,
                 onTimerSwipeBottomEnabledChanged = onTimerSwipeBottomEnabledChanged,
-                onNotificationsChanged = onNotificationsChanged
             )
         }
     }
@@ -290,6 +306,57 @@ private fun AppearanceSection(
 }
 
 @Composable
+private fun NotificationSection(
+    isNotificationsEnabled: Boolean,
+    onNotificationsChanged: (Boolean) -> Unit,
+    isBannerEnabled: Boolean,
+    onBannerChanged: (Boolean) -> Unit,
+    isSoundEnabled: Boolean,
+    onSoundChanged: (Boolean) -> Unit,
+    isVibrationEnabled: Boolean,
+    onVibrationChanged: (Boolean) -> Unit,
+) {
+    SettingsSection(title = stringResource(R.string.settingsNotificationTitle)) {
+        PreferenceSwitchItem(
+            title = stringResource(R.string.notificationsTitle),
+            subtitle = stringResource(R.string.notificationsSubtitle),
+            icon = Icons.Outlined.Notifications,
+            checked = isNotificationsEnabled,
+            onCheckedChange = onNotificationsChanged
+        )
+
+        if (isNotificationsEnabled) {
+            PreferenceDivider()
+            PreferenceSwitchItem(
+                title = stringResource(R.string.notificationBannerTitle),
+                subtitle = stringResource(R.string.notificationBannerSubtitle),
+                icon = Icons.Outlined.NotificationsActive,
+                checked = isBannerEnabled,
+                onCheckedChange = onBannerChanged
+            )
+
+            PreferenceDivider()
+            PreferenceSwitchItem(
+                title = stringResource(R.string.notificationSoundTitle),
+                subtitle = stringResource(R.string.notificationSoundSubtitle),
+                icon = Icons.Outlined.MusicNote,
+                checked = isSoundEnabled,
+                onCheckedChange = onSoundChanged
+            )
+
+            PreferenceDivider()
+            PreferenceSwitchItem(
+                title = stringResource(R.string.notificationVibrationTitle),
+                subtitle = stringResource(R.string.notificationVibrationSubtitle),
+                icon = Icons.Outlined.Vibration,
+                checked = isVibrationEnabled,
+                onCheckedChange = onVibrationChanged
+            )
+        }
+    }
+}
+
+@Composable
 private fun PreferencesSection(
     isBottomNavEnabled: Boolean,
     isBottomTimerButtonEnabled: Boolean,
@@ -300,7 +367,6 @@ private fun PreferencesSection(
     isTimerStartIconEnabled: Boolean,
     isTimerDoubleClickEnabled: Boolean,
     isTimerSwipeBottomEnabled: Boolean,
-    isNotificationsEnabled: Boolean,
     onBottomNavChanged: (Boolean) -> Unit,
     onBottomTimerButtonEnabled: (Boolean) -> Unit,
     onBottomLabelButtonEnabled: (Boolean) -> Unit,
@@ -310,7 +376,6 @@ private fun PreferencesSection(
     onTimerStartIconEnabledChanged: (Boolean) -> Unit,
     onTimerDoubleClickEnabledChanged: (Boolean) -> Unit,
     onTimerSwipeBottomEnabledChanged: (Boolean) -> Unit,
-    onNotificationsChanged: (Boolean) -> Unit
 ) {
     SettingsSection(title = stringResource(R.string.settingsPreferencesTitle)) {
         PreferenceSwitchItem(
@@ -384,14 +449,6 @@ private fun PreferencesSection(
             checked = isTimerSwipeBottomEnabled,
             onCheckedChange = onTimerSwipeBottomEnabledChanged
         )
-        PreferenceDivider()
-        PreferenceSwitchItem(
-            title = stringResource(R.string.notificationsTitle),
-            subtitle = stringResource(R.string.notificationsSubtitle),
-            icon = Icons.Outlined.Notifications,
-            checked = isNotificationsEnabled,
-            onCheckedChange = onNotificationsChanged
-        )
     }
 }
 
@@ -406,17 +463,17 @@ private fun PreferenceSwitchItem(
     ListItem(
         modifier = Modifier,
         leadingContent = {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null
-                )
-            },
+            Icon(
+                imageVector = icon,
+                contentDescription = null
+            )
+        },
         trailingContent = {
-                Switch(
-                    checked = checked,
-                    onCheckedChange = onCheckedChange
-                )
-            },
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange
+            )
+        },
         content = { Text(title) },
         supportingContent = { Text(subtitle) },
     )
@@ -510,7 +567,13 @@ private fun SettingsScreenPreview(
                     onTimerDoubleClickEnabledChanged = {},
                     onTimerSwipeBottomEnabledChanged = {},
                     onNotificationsChanged = {},
-                    modifier = Modifier.fillMaxSize()
+                    isAlertBannerEnabled = true,
+                    isAlertSoundEnabled = true,
+                    isAlertVibrationEnabled = true,
+                    onAlertBannerChanged = {},
+                    onAlertSoundChanged = {},
+                    onAlertVibrationChanged = {},
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }

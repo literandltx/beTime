@@ -138,6 +138,21 @@
     <!-- Settings Sections -->
     <string name="settingsAppearanceTitle">Appearance</string>
     <string name="settingsPreferencesTitle">UI Preferences</string>
+    <string name="settingsNotificationTitle">Notification Preferences</string>
+
+    <string name="notificationBannerTitle">Banner alert</string>
+    <string name="notificationBannerSubtitle">Show floating banner when timer ends</string>
+    <string name="notificationSoundTitle">Sound</string>
+    <string name="notificationSoundSubtitle">Play sound when timer ends</string>
+    <string name="alertSoundToneTitle">Alert sound</string>
+    <string name="defaultSound">Default alarm sound</string>
+    <string name="soundDisabled">Sound off</string>
+    <string name="notificationVibrationTitle">Vibration</string>
+    <string name="notificationVibrationSubtitle">Vibrate when timer ends</string>
+    <string name="vibrationPatternTitle">Vibration pattern</string>
+    <string name="vibrationShort">Short double</string>
+    <string name="vibrationLong">Long double</string>
+    <string name="vibrationPulse">Pulse</string>
 
     <!-- Settings Options: Appearance -->
     <string name="appThemeTitle">Appearance</string>
