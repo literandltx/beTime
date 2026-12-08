@@ -81,12 +81,8 @@ fun LabelCard(
                 MaterialTheme.colorScheme.outlineVariant
             }
         ),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSubLabel) {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
         )
     ) {
