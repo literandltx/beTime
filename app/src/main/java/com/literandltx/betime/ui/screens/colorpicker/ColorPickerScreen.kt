@@ -13,6 +13,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,11 +43,13 @@ import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleColors
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import java.util.Locale
 
 @Composable
 fun ColorPickerScreen(
     onBackClick: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     viewModel: ColorPickerViewModel = viewModel(
         factory = AppViewModelProvider.Factory
@@ -75,6 +79,7 @@ fun ColorPickerScreen(
         onBackClick = onBackClick,
         onAddColor = viewModel::insert,
         onDeleteColor = viewModel::delete,
+        windowInfo = windowInfo,
         modifier = modifier
     )
 }
@@ -87,6 +92,7 @@ fun ColorPickerContent(
     onBackClick: () -> Unit,
     onAddColor: (LabelColor) -> Unit,
     onDeleteColor: (LabelColor) -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
     var selectedColorId by rememberSaveable {
@@ -136,7 +142,8 @@ fun ColorPickerContent(
             ColorPickerHeader(
                 selectedColor = selectedColor,
                 onBackClick = onBackClick,
-                onDeleteColor = onDeleteColor
+                onDeleteColor = onDeleteColor,
+                windowInfo = windowInfo
             )
         },
         bottomBar = {
@@ -213,7 +220,13 @@ private fun ColorPickerContentPreview(
                 onBackClick = {},
                 onAddColor = {},
                 onDeleteColor = {},
-                snackbarHostState = SnackbarHostState()
+                snackbarHostState = SnackbarHostState(),
+                windowInfo = WindowInfo(
+                    widthSizeClass = WindowWidthSizeClass.Compact,
+                    heightSizeClass = WindowHeightSizeClass.Medium,
+                    isLandscape = false,
+                    isImeVisible = false
+                )
             )
         }
     }

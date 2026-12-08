@@ -8,7 +8,8 @@
     <string name="activityHeaderTitle">Activity</string>
     <string name="labelsHeaderTitle">Labels</string>
     <string name="timersHeaderTitle">Timers</string>
-    <string name="labelsArchiveTitle">Labels Archive</string>
+    <string name="labelsArchiveTitle">Archive</string>
+    <string name="colorsTitle">Colors</string>
     <string name="settingsHeaderTitle">Settings</string>
 
     <!-- General Action -->

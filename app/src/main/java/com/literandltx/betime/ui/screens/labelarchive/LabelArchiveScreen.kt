@@ -14,16 +14,15 @@ import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 
 @Composable
 fun LabelArchiveScreen(
     onBackClick: () -> Unit,
+    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     viewModel: LabelArchiveViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.labelArchiveUiState.collectAsStateWithLifecycle()
-    val windowInfo: WindowInfo = rememberWindowInfo()
 
     LabelArchiveContent(
         labels = uiState.labelList,
@@ -43,7 +42,13 @@ private fun LabelArchiveContent(
     modifier: Modifier = Modifier
 ) {
     Scaffold(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            LabelArchiveHeader(
+                onBackClick = onBackClick,
+                windowInfo = windowInfo
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -56,11 +61,6 @@ private fun LabelArchiveContent(
                     bottom = 24.dp
                 )
         ) {
-            LabelArchiveHeader(
-                onBackClick = onBackClick,
-                windowInfo = windowInfo,
-            )
-
             ArchiveLabelsList(
                 labels = labels,
                 windowInfo = windowInfo,
