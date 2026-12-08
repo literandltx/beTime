@@ -16,6 +16,11 @@ class SettingsPreferences(
         // Appearance
         val DEFAULT_THEME_MODE = AppThemeMode.SYSTEM
 
+        // Notifications
+        const val DEFAULT_ALERT_BANNER_ENABLED = true
+        const val DEFAULT_ALERT_SOUND_ENABLED = true
+        const val DEFAULT_ALERT_VIBRATION_ENABLED = true
+
         // Navigation & Controls
         const val DEFAULT_BOTTOM_NAV_ENABLED = false
         const val DEFAULT_BOTTOM_TIMER_BUTTON_ENABLED = true
@@ -35,6 +40,11 @@ class SettingsPreferences(
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+
+        val ALERT_BANNER_ENABLED = booleanPreferencesKey("alert_banner_enabled")
+        val ALERT_SOUND_ENABLED = booleanPreferencesKey("alert_sound_enabled")
+        val ALERT_VIBRATION_ENABLED = booleanPreferencesKey("alert_vibration_enabled")
+
         val BOTTOM_NAV_ENABLED = booleanPreferencesKey("bottom_nav_enabled")
         val BOTTOM_TIMER_BUTTON_ENABLED = booleanPreferencesKey("bottom_timer_button_enabled")
         val BOTTOM_LABEL_BUTTON_ENABLED = booleanPreferencesKey("bottom_label_button_enabled")
@@ -56,6 +66,15 @@ class SettingsPreferences(
                 DEFAULT_THEME_MODE
             }
         }
+
+    val alertBannerEnabledFlow: Flow<Boolean> = dataStore.data
+        .map { it[Keys.ALERT_BANNER_ENABLED] ?: DEFAULT_ALERT_BANNER_ENABLED }
+
+    val alertSoundEnabledFlow: Flow<Boolean> = dataStore.data
+        .map { it[Keys.ALERT_SOUND_ENABLED] ?: DEFAULT_ALERT_SOUND_ENABLED }
+
+    val alertVibrationEnabledFlow: Flow<Boolean> = dataStore.data
+        .map { it[Keys.ALERT_VIBRATION_ENABLED] ?: DEFAULT_ALERT_VIBRATION_ENABLED }
 
     val bottomNavEnabledFlow: Flow<Boolean> = dataStore.data
         .map { preferences ->
@@ -115,6 +134,18 @@ class SettingsPreferences(
         .map { preferences ->
             preferences[Keys.TIMER_SWIPE_BOTTOM_ENABLED] ?: DEFAULT_TIMER_SWIPE_BOTTOM_ENABLED
         }
+
+    suspend fun setAlertBannerEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.ALERT_BANNER_ENABLED] = enabled }
+    }
+
+    suspend fun setAlertSoundEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.ALERT_SOUND_ENABLED] = enabled }
+    }
+
+    suspend fun setAlertVibrationEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.ALERT_VIBRATION_ENABLED] = enabled }
+    }
 
     suspend fun setTimerStartIconEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.TIMER_START_ICON_ENABLED] = enabled }

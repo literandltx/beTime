@@ -15,9 +15,9 @@ import com.literandltx.betime.data.repository.LabelsRepository
 import com.literandltx.betime.data.repository.TimerOptionsRepository
 import com.literandltx.betime.data.repository.TimerRecordRepository
 import com.literandltx.betime.util.DEFAULT_INITIAL_TIME_SECONDS
-import com.literandltx.betime.util.Notifier
 import com.literandltx.betime.util.SECONDS_PER_MINUTE
 import com.literandltx.betime.util.TimerConstants
+import com.literandltx.betime.util.notification.Notifier
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
