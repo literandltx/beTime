@@ -6,9 +6,10 @@ enum class AppThemeMode {
     SYSTEM,
     LIGHT,
     DARK,
+    BEE_LIGHT,
+    BEE_DARK,
     DISCORD,
-    LIME,
-    BEE
+    LIME
 }
 
 class AppThemeModeProvider : PreviewParameterProvider<AppThemeMode> {
@@ -16,6 +17,5 @@ class AppThemeModeProvider : PreviewParameterProvider<AppThemeMode> {
         AppThemeMode.LIGHT,
         AppThemeMode.DARK,
         AppThemeMode.DISCORD,
-        AppThemeMode.LIME
     )
 }

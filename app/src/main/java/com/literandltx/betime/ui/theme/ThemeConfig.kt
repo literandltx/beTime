@@ -41,8 +41,14 @@ internal fun resolveThemeConfig(
             seedColor = SeedColorLime
         )
 
-        AppThemeMode.BEE -> ThemeConfig(
-            isDark = systemDark,
+        AppThemeMode.BEE_LIGHT -> ThemeConfig(
+            isDark = false,
+            seedColor = SeedColor,
+            useBeeColors = true
+        )
+
+        AppThemeMode.BEE_DARK -> ThemeConfig(
+            isDark = true,
             seedColor = SeedColor,
             useBeeColors = true
         )
