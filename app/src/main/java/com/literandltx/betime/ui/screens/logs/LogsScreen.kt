@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -178,6 +179,11 @@ fun LogsScreenContent(
     val recordDeletedMessage = stringResource(R.string.recordDeletedMessage)
     val undoActionLabel = stringResource(R.string.undoAction)
 
+    val bottomPadding by animateDpAsState(
+        targetValue = if (windowInfo.isImeVisible) 8.dp else 24.dp,
+        label = "logsBottomPadding"
+    )
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -216,7 +222,7 @@ fun LogsScreenContent(
                     start = 12.dp,
                     end = 12.dp,
                     top = 12.dp,
-                    bottom = 24.dp
+                    bottom = bottomPadding
                 )
         ) {
             AnimatedVisibility(

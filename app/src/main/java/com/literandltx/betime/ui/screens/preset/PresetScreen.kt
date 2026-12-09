@@ -3,6 +3,7 @@ package com.literandltx.betime.ui.screens.preset
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -155,6 +156,11 @@ fun PresetContent(
     val labelDeletedMessage = stringResource(R.string.labelDeletedMessage)
     val undoActionLabel = stringResource(R.string.undoAction)
 
+    val bottomPadding by animateDpAsState(
+        targetValue = if (windowInfo.isImeVisible) 0.dp else 12.dp,
+        label = "presetBottomPadding"
+    )
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -179,7 +185,12 @@ fun PresetContent(
             modifier = Modifier
                 .fillMaxSize()
                 .imePadding()
-                .padding(12.dp)
+                .padding(
+                    start = 12.dp,
+                    top = 12.dp,
+                    end = 12.dp,
+                    bottom = bottomPadding
+                )
         ) {
             val isLargeScreen = maxWidth >= 600.dp && maxHeight >= 480.dp
             val useSplitLandscape = isLandscape && !isLargeScreen
