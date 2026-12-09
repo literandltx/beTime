@@ -49,6 +49,10 @@
     <string name="notificationsTitle">Notifications</string>
     <string name="notificationsSubtitle">Alert when timer finishes</string>
 
+    <string name="finishAction">Finish</string>
+    <string name="resumeAction">Resume</string>
+    <string name="pauseAction">Pause</string>
+
     <!-- Placeholder -->
     <string name="newLabelPlaceholder">New label…</string>
     <string name="newTimerPlaceholder">New timer…</string>

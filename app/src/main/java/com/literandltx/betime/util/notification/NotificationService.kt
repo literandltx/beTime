@@ -1,7 +1,6 @@
 package com.literandltx.betime.util.notification
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -11,7 +10,6 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.SettingsPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -154,6 +152,14 @@ interface Notifier {
             content = content,
             ongoing = true,
         )
+
+    fun syncLiveTimerNotification(
+        timeLeftSeconds: Int,
+        isRunning: Boolean,
+        labelName: String,
+    )
+
+    fun stopLiveTimerNotification()
 }
 
 class AndroidNotifier(
@@ -206,7 +212,7 @@ class AndroidNotifier(
         }
 
         val notificationBuilder = NotificationCompat.Builder(context, channel.id)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(com.literandltx.betime.R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(content)
             .setOngoing(ongoing)
@@ -232,6 +238,28 @@ class AndroidNotifier(
 
         manager.notify(notificationId, notificationBuilder.build())
         Log.d(TAG, "Dispatched id=$notificationId channel=${channel.id}")
+    }
+
+    override fun syncLiveTimerNotification(
+        timeLeftSeconds: Int,
+        isRunning: Boolean,
+        labelName: String,
+    ) {
+        if (!hasPermission()) {
+            Log.w(TAG, "POST_NOTIFICATIONS not granted; skipping live notification")
+            return
+        }
+        TimerLiveNotificationService.sync(
+            context = context,
+            timeLeftSeconds = timeLeftSeconds,
+            isRunning = isRunning,
+            labelName = labelName
+        )
+    }
+
+    override fun stopLiveTimerNotification() {
+        TimerLiveNotificationService.stopSelfNotification(context)
+        manager.cancel(NOTIFICATION_TIMER_RUNNING)
     }
 
     override fun cancel(notificationId: Int) = manager.cancel(notificationId)
