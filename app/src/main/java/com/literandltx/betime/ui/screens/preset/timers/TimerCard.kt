@@ -105,9 +105,9 @@ private fun TimerCardContent(
         elevation = CardDefaults.cardElevation(
             defaultElevation = dimensionResource(R.dimen.card_elevation)
         ),
-        colors = CardDefaults.cardColors(
-            containerColor = containerColor,
-            contentColor = textColor
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = BorderStroke(
             width = if (isActive) 1.dp else 0.dp,

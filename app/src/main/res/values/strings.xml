@@ -8,7 +8,8 @@
     <string name="activityHeaderTitle">Activity</string>
     <string name="labelsHeaderTitle">Labels</string>
     <string name="timersHeaderTitle">Timers</string>
-    <string name="labelsArchiveTitle">Labels Archive</string>
+    <string name="labelsArchiveTitle">Archive</string>
+    <string name="colorsTitle">Colors</string>
     <string name="settingsHeaderTitle">Settings</string>
 
     <!-- General Action -->
@@ -163,6 +164,8 @@
     <string name="themeDark">Dark</string>
     <string name="themeDiscord">Discord</string>
     <string name="themeLime">Lime</string>
+    <string name="themeLightBee">Light Bee</string>
+    <string name="themeDarkBee">Dark Bee</string>
 
     <!-- Settings Options: Preferences -->
     <string name="bottomNavigationTitle">Bottom Navigation</string>

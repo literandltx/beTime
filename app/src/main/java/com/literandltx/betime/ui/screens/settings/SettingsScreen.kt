@@ -250,6 +250,8 @@ private fun AppearanceSection(
         AppThemeMode.SYSTEM -> stringResource(R.string.themeSystemDefault)
         AppThemeMode.LIGHT -> stringResource(R.string.themeLight)
         AppThemeMode.DARK -> stringResource(R.string.themeDark)
+        AppThemeMode.BEE_LIGHT -> stringResource(R.string.themeLightBee)
+        AppThemeMode.BEE_DARK -> stringResource(R.string.themeDarkBee)
         AppThemeMode.DISCORD -> stringResource(R.string.themeDiscord)
         AppThemeMode.LIME -> stringResource(R.string.themeLime)
     }
@@ -288,6 +290,8 @@ private fun AppearanceSection(
                         AppThemeMode.SYSTEM -> stringResource(R.string.themeSystemDefault)
                         AppThemeMode.LIGHT -> stringResource(R.string.themeLight)
                         AppThemeMode.DARK -> stringResource(R.string.themeDark)
+                        AppThemeMode.BEE_LIGHT -> stringResource(R.string.themeLightBee)
+                        AppThemeMode.BEE_DARK -> stringResource(R.string.themeDarkBee)
                         AppThemeMode.DISCORD -> stringResource(R.string.themeDiscord)
                         AppThemeMode.LIME -> stringResource(R.string.themeLime)
                     }

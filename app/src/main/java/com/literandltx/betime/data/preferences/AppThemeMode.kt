@@ -6,6 +6,8 @@ enum class AppThemeMode {
     SYSTEM,
     LIGHT,
     DARK,
+    BEE_LIGHT,
+    BEE_DARK,
     DISCORD,
     LIME
 }
@@ -14,7 +16,8 @@ class AppThemeModeProvider : PreviewParameterProvider<AppThemeMode> {
     override val values: Sequence<AppThemeMode> = sequenceOf(
         AppThemeMode.LIGHT,
         AppThemeMode.DARK,
+        AppThemeMode.BEE_LIGHT,
+        AppThemeMode.BEE_DARK,
         AppThemeMode.DISCORD,
-        AppThemeMode.LIME
     )
 }

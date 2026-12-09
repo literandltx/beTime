@@ -59,12 +59,11 @@ class SettingsPreferences(
 
     val themeModeFlow: Flow<AppThemeMode> = dataStore.data
         .map { preferences ->
-            val modeName = preferences[Keys.THEME_MODE] ?: DEFAULT_THEME_MODE.name
-            try {
-                AppThemeMode.valueOf(modeName)
-            } catch (_: IllegalArgumentException) {
-                DEFAULT_THEME_MODE
-            }
+            preferences[Keys.THEME_MODE]
+                ?.let { name ->
+                    AppThemeMode.entries.firstOrNull { it.name == name }
+                }
+                ?: DEFAULT_THEME_MODE
         }
 
     val alertBannerEnabledFlow: Flow<Boolean> = dataStore.data
