@@ -52,7 +52,6 @@ fun LabelCard(
     modifier: Modifier = Modifier,
     hasSubLabels: Boolean = false,
     isSubLabelsCollapsed: Boolean = false,
-    shape: Shape = MaterialTheme.shapes.card,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onArchiveClick: () -> Unit,
@@ -65,13 +64,10 @@ fun LabelCard(
     val isSubLabel = label.label.parentId != null
 
     Card(
-        onClick = onToggleClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = if (isSubLabel) 24.dp else 0.dp),
-        shape = shape,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        shape = MaterialTheme.shapes.card,
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = BorderStroke(
             width = if (isActive) 0.5.dp else 0.dp,
@@ -81,10 +77,13 @@ fun LabelCard(
                 MaterialTheme.colorScheme.outlineVariant
             }
         ),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        )
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
+        onClick = onToggleClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = if (isSubLabel) 24.dp else 0.dp)
     ) {
         Row(
             modifier = Modifier

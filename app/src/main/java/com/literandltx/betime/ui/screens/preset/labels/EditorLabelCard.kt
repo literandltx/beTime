@@ -1,5 +1,6 @@
 package com.literandltx.betime.ui.screens.preset.labels
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,6 @@ fun EditorLabelCard(
     modifier: Modifier = Modifier,
     parentId: Int? = null,
     placeholder: String = stringResource(R.string.newLabelPlaceholder),
-    shape: Shape = MaterialTheme.shapes.card
 ) {
     val iconSize = windowInfo.iconSize()
     val nameState = rememberTextFieldState(initialName)
@@ -106,18 +106,22 @@ fun EditorLabelCard(
     }
 
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = if (parentId != null) 24.dp else 0.dp)
-            .bringIntoViewRequester(bringIntoViewRequester),
-        shape = shape,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        ),
+        shape = MaterialTheme.shapes.card,
         colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
-        )
+        ),
+        border = BorderStroke(
+            width = 0.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = if (parentId != null) 24.dp else 0.dp)
+            .bringIntoViewRequester(bringIntoViewRequester)
     ) {
         Column(
             modifier = Modifier

@@ -1,5 +1,6 @@
 package com.literandltx.betime.ui.screens.preset.timers
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
@@ -41,7 +43,6 @@ fun EditorTimerCard(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = stringResource(R.string.timerValuePlaceholder),
-    shape: Shape = MaterialTheme.shapes.card
 ) {
     val initialValueString = if (initialValue == 0) "" else initialValue.toString()
     val timerState = rememberTextFieldState(initialValueString)
@@ -69,15 +70,19 @@ fun EditorTimerCard(
     }
 
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = shape,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        ),
+        shape = MaterialTheme.shapes.card,
         colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
-        )
+        ),
+        border = BorderStroke(
+            width = 0.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier

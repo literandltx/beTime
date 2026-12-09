@@ -1,5 +1,6 @@
 package com.literandltx.betime.ui.screens.colorpicker
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -23,7 +24,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
+import com.literandltx.betime.R
 import com.literandltx.betime.ui.theme.dialog
 import kotlin.math.atan2
 import kotlin.math.min
@@ -39,11 +42,19 @@ fun ColorWheelSection(
     onBrightnessChange: (Float) -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.dialog,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        border = BorderStroke(
+            width = 0.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier

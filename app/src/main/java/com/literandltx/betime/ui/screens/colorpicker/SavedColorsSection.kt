@@ -1,5 +1,6 @@
 package com.literandltx.betime.ui.screens.colorpicker
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,7 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
+import com.literandltx.betime.R
 import com.literandltx.betime.data.model.LabelColor
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -34,13 +37,21 @@ fun SavedColorsSection(
     onColorSelected: (Int) -> Unit
 ) {
     Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        border = BorderStroke(
+            width = 0.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(0.dp),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+            .padding(0.dp)
     ) {
         if (colors.isEmpty()) {
             Text(

@@ -30,7 +30,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,7 +56,6 @@ fun ArchivedLabelCard(
     windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     parentName: String? = null,
-    shape: Shape = MaterialTheme.shapes.card,
     onUnarchiveLabel: () -> Unit = {}
 ) {
     val iconSize = windowInfo.iconSize()
@@ -65,6 +63,30 @@ fun ArchivedLabelCard(
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
     Card(
+        shape = MaterialTheme.shapes.card,
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = if (isArchivedItem) {
+                MaterialTheme.colorScheme.surfaceContainerLowest
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
+            contentColor = if (isArchivedItem) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        ),
+        border = if (isArchivedItem) {
+            null
+        } else {
+            BorderStroke(
+                width = 0.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+        },
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
         modifier = modifier
             .fillMaxWidth()
             .padding(start = if (isSubLabel) 24.dp else 0.dp)
@@ -78,32 +100,7 @@ fun ArchivedLabelCard(
                 } else {
                     Modifier
                 }
-            ),
-        shape = shape,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = if (isArchivedItem) {
-                0.dp
-            } else {
-                dimensionResource(R.dimen.card_elevation)
-            }
-        ),
-        border = if (isArchivedItem) {
-            null
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        },
-        colors = CardDefaults.cardColors(
-            containerColor = if (isArchivedItem) {
-                MaterialTheme.colorScheme.surfaceContainerLowest
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
-            contentColor = if (isArchivedItem) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            }
-        )
+            )
     ) {
         Row(
             modifier = Modifier

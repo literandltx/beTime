@@ -1,6 +1,7 @@
 package com.literandltx.betime.ui.screens.logs
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.dimensionResource
@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.LabelWithColor
@@ -49,21 +50,24 @@ fun RecordCard(
     timerRecordWithDetails: TimerRecordWithLabel,
     windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.card,
     force24Hour: Boolean? = null,
     onEditClick: () -> Unit = {},
     onDeleteClick: () -> Unit = {},
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = shape,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        ),
+        shape = MaterialTheme.shapes.card,
         colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
-        )
+        ),
+        border = BorderStroke(
+            width = 0.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier

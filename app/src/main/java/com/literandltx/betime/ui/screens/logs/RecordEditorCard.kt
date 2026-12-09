@@ -1,6 +1,7 @@
 package com.literandltx.betime.ui.screens.logs
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +57,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -102,7 +102,6 @@ fun EditorRecordCard(
     onConfirm: (durationSeconds: Int, startTimestamp: Long, labelId: Int?, dateTimeMode: DateTimePickMode) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.card,
     initialDateTimeMode: DateTimePickMode = DateTimePickMode.DATE_AND_TIME,
     force24Hour: Boolean? = null
 ) {
@@ -186,17 +185,21 @@ fun EditorRecordCard(
     }
 
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .bringIntoViewRequester(bringIntoViewRequester),
-        shape = shape,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        ),
+        shape = MaterialTheme.shapes.card,
         colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
-        )
+        ),
+        border = BorderStroke(
+            width = 0.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .bringIntoViewRequester(bringIntoViewRequester),
     ) {
         Column(
             modifier = Modifier
@@ -381,7 +384,8 @@ fun EditorDateTimePicker(
             }
         }
 
-        val paddingModifier = if (!showDateTimeLabel) Modifier.padding(start = 8.dp) else Modifier
+//        val paddingModifier = if (!showDateTimeLabel) Modifier.padding(start = 8.dp) else Modifier
+        val paddingModifier = Modifier.padding(start = 8.dp)
 
         Text(
             text = labelText,
@@ -782,6 +786,36 @@ private fun EditorRecordCardUncertainPreview(
                     initialValueSeconds = 0,
                     initialStartTimestamp = UNSPECIFIED_TIMESTAMP,
                     initialLabelId = 3,
+                    labels = sampleLabelsWithColor,
+                    onConfirm = { _, _, _, _ -> },
+                    onCancel = {},
+                    windowInfo = WindowInfo(
+                        widthSizeClass = WindowWidthSizeClass.Compact,
+                        heightSizeClass = WindowHeightSizeClass.Medium,
+                        isLandscape = false,
+                        isImeVisible = false
+                    )
+                )
+            }
+        }
+    }
+}
+
+@Preview(group = "Edge Cases", showBackground = true)
+@Composable
+private fun EditorRecordCardNoLabelPreview(
+    @PreviewParameter(AppThemeModeProvider::class) themeMode: AppThemeMode
+) {
+    TimerTheme(themeMode = themeMode) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Box(modifier = Modifier.padding(dimensionResource(R.dimen.padding_content_horizontal))) {
+                EditorRecordCard(
+                    initialValueSeconds = 0,
+                    initialStartTimestamp = UNSPECIFIED_TIMESTAMP,
+                    initialLabelId = null,
                     labels = sampleLabelsWithColor,
                     onConfirm = { _, _, _, _ -> },
                     onCancel = {},

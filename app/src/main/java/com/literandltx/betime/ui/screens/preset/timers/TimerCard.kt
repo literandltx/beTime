@@ -42,8 +42,7 @@ fun TimerCard(
     isActive: Boolean,
     onSelectClick: () -> Unit,
     onDeleteClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.card
+    modifier: Modifier = Modifier
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
 
@@ -73,7 +72,6 @@ fun TimerCard(
             isActive = isActive,
             containerColor = containerColor,
             textColor = textColor,
-            shape = shape,
             onSelectClick = onSelectClick
         )
 
@@ -94,29 +92,28 @@ private fun TimerCardContent(
     isActive: Boolean,
     containerColor: Color,
     textColor: Color,
-    shape: Shape,
     onSelectClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
-        onClick = onSelectClick,
-        modifier = modifier,
-        shape = shape,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        ),
+        shape = MaterialTheme.shapes.card,
         colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = BorderStroke(
-            width = if (isActive) 1.dp else 0.dp,
+            width = if (isActive) 0.5.dp else 0.dp,
             color = if (isActive) {
                 MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.outlineVariant
             }
         ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.card_elevation)
+        ),
+        onClick = onSelectClick,
+        modifier = modifier,
     ) {
         Box(
             contentAlignment = Alignment.Center,
