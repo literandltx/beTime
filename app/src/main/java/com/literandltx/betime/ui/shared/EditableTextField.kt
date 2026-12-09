@@ -28,7 +28,9 @@ fun EditableTextField(
         state = state,
         modifier = modifier,
         inputTransformation = inputTransformation,
-        textStyle = MaterialTheme.typography.headlineMedium,
+        textStyle = MaterialTheme.typography.headlineMedium.copy(
+            color = MaterialTheme.colorScheme.onSurface
+        ),
         cursorBrush = SolidColor(cursorColor),
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
