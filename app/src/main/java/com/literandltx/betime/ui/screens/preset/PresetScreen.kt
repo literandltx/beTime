@@ -12,13 +12,11 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -40,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -158,9 +155,6 @@ fun PresetContent(
     val labelDeletedMessage = stringResource(R.string.labelDeletedMessage)
     val undoActionLabel = stringResource(R.string.undoAction)
 
-    val imeBottomPx = WindowInsets.ime.getBottom(LocalDensity.current)
-    val adjustedImeBottomPx = (imeBottomPx * 0.78f).toInt()
-
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -184,9 +178,7 @@ fun PresetContent(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(
-                    WindowInsets(bottom = adjustedImeBottomPx)
-                )
+                .imePadding()
                 .padding(12.dp)
         ) {
             val isLargeScreen = maxWidth >= 600.dp && maxHeight >= 480.dp
