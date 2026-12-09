@@ -138,22 +138,22 @@ interface Notifier {
         channel: NotificationChannelType,
         notificationId: Int,
         title: String,
-        content: String,
         ongoing: Boolean = false,
+        content: String? = null
     )
 
     fun cancel(notificationId: Int)
 
-    fun notifyTimerFinished(title: String, content: String)
+    fun notifyTimerFinished(title: String)
 
-    fun notifyTimerRunning(title: String, content: String) =
+    fun notifyTimerRunning(title: String) {
         notify(
             channel = NotificationChannelType.TIMER_RUNNING,
             notificationId = NOTIFICATION_TIMER_RUNNING,
             title = title,
-            content = content,
             ongoing = true,
         )
+    }
 
     fun syncLiveTimerNotification(
         timeLeftSeconds: Int,
@@ -178,7 +178,7 @@ class AndroidNotifier(
     }
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-    override fun notifyTimerFinished(title: String, content: String) {
+    override fun notifyTimerFinished(title: String) {
         scope.launch {
             val banner = settings.alertBannerEnabledFlow.first()
             val sound = settings.alertSoundEnabledFlow.first()
@@ -195,7 +195,7 @@ class AndroidNotifier(
                 channel = channel,
                 notificationId = NOTIFICATION_TIMER_FINISHED,
                 title = title,
-                content = content,
+                content = null,
             )
         }
     }
@@ -205,8 +205,8 @@ class AndroidNotifier(
         channel: NotificationChannelType,
         notificationId: Int,
         title: String,
-        content: String,
         ongoing: Boolean,
+        content: String?
     ) {
         if (!hasPermission()) {
             Log.w(TAG, "POST_NOTIFICATIONS not granted; skipping id=$notificationId")

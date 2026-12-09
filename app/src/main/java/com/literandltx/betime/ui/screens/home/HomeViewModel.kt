@@ -242,8 +242,7 @@ class HomeViewModel(
         if (completedTime > 0) {
             insert(completedTime)
             notifier.notifyTimerFinished(
-                title = "Timer finished",
-                content = activeLabelName?.let { "$it session complete" } ?: "Session complete"
+                title = activeLabelName?.let { "$it session complete" } ?: "Session complete",
             )
         }
     }
