@@ -88,8 +88,7 @@ class HomeViewModel(
         TimerActionBridge.onFinish = { finishCurrentSession() }
     }
 
-    private fun activeLabelName(): String =
-        homeUiState.value.activePreset?.label?.label?.name.orEmpty()
+    private fun activeLabel(): LabelWithColor? = homeUiState.value.activePreset?.label
 
     private fun syncNotificationState(state: TimerUiState = _timerState.value) {
         val isSessionActive = state.isRunning || state.isCustomSession || state.timeLeft < state.totalSeconds
@@ -102,7 +101,7 @@ class HomeViewModel(
         notifier.syncLiveTimerNotification(
             timeLeftSeconds = state.timeLeft,
             isRunning = state.isRunning,
-            labelName = activeLabelName()
+            label = activeLabel()
         )
     }
 

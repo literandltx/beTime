@@ -6,10 +6,12 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresPermission
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.SettingsPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -156,7 +158,7 @@ interface Notifier {
     fun syncLiveTimerNotification(
         timeLeftSeconds: Int,
         isRunning: Boolean,
-        labelName: String,
+        label: LabelWithColor?
     )
 
     fun stopLiveTimerNotification()
@@ -243,7 +245,7 @@ class AndroidNotifier(
     override fun syncLiveTimerNotification(
         timeLeftSeconds: Int,
         isRunning: Boolean,
-        labelName: String,
+        label: LabelWithColor?
     ) {
         if (!hasPermission()) {
             Log.w(TAG, "POST_NOTIFICATIONS not granted; skipping live notification")
@@ -253,7 +255,9 @@ class AndroidNotifier(
             context = context,
             timeLeftSeconds = timeLeftSeconds,
             isRunning = isRunning,
-            labelName = labelName
+            labelName = label?.label?.name.orEmpty(),
+            title = "Focus",
+            labelColor = label?.color?.composeColor?.toArgb()
         )
     }
 

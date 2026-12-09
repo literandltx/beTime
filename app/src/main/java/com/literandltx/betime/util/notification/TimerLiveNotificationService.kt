@@ -6,7 +6,10 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.literandltx.betime.R
 
@@ -25,11 +28,19 @@ class TimerLiveNotificationService : Service() {
                 val timeLeftSeconds = intent.getIntExtra(EXTRA_TIME_LEFT_SECONDS, 0)
                 val isRunning = intent.getBooleanExtra(EXTRA_IS_RUNNING, false)
                 val labelName = intent.getStringExtra(EXTRA_LABEL_NAME).orEmpty()
+                val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
+                val labelColor = if (intent.hasExtra(EXTRA_LABEL_COLOR)) {
+                    intent.getIntExtra(EXTRA_LABEL_COLOR, 0) or 0xFF000000.toInt()
+                } else {
+                    null
+                }
 
                 val notification = buildLiveNotification(
                     timeLeftSeconds = timeLeftSeconds,
                     isRunning = isRunning,
-                    labelName = labelName
+                    labelName = labelName,
+                    title = title,
+                    labelColor = labelColor
                 )
                 startForeground(NOTIFICATION_TIMER_RUNNING, notification)
                 Log.d(TAG, "Live notification updated: timeLeft=${timeLeftSeconds}s, isRunning=$isRunning")
@@ -63,10 +74,11 @@ class TimerLiveNotificationService : Service() {
     private fun buildLiveNotification(
         timeLeftSeconds: Int,
         isRunning: Boolean,
-        labelName: String
+        labelName: String,
+        title: String,
+        labelColor: Int?
     ): Notification {
-        val remainingMillis = (timeLeftSeconds.coerceAtLeast(0) * 1000L)
-        val targetWhenMillis = System.currentTimeMillis() + remainingMillis
+        val safeSeconds = timeLeftSeconds.coerceAtLeast(0)
 
         val toggleTitle = if (isRunning) {
             getString(R.string.pauseAction)
@@ -74,17 +86,36 @@ class TimerLiveNotificationService : Service() {
             getString(R.string.resumeAction)
         }
 
-        return NotificationCompat.Builder(this, NotificationChannelType.TIMER_RUNNING.id)
+        val contentView = RemoteViews(packageName, R.layout.notification_timer_content).apply {
+            setTextViewText(R.id.timerLabel, labelName.ifBlank { title })
+            setChronometerCountDown(R.id.timerChronometer, true)
+            setChronometer(
+                R.id.timerChronometer,
+                SystemClock.elapsedRealtime() + safeSeconds * 1000L,
+                null,
+                isRunning
+            )
+            if (labelColor != null) {
+                setViewVisibility(R.id.timerLabelIcon, View.VISIBLE)
+                setInt(R.id.timerLabelIcon, "setColorFilter", labelColor)
+            } else {
+                setViewVisibility(R.id.timerLabelIcon, View.GONE)
+            }
+        }
+
+        val builder = NotificationCompat.Builder(this, NotificationChannelType.TIMER_RUNNING.id)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(labelName.ifBlank { getString(R.string.app_name) })
-            .setWhen(targetWhenMillis)
-            .setShowWhen(true)
-            .setUsesChronometer(isRunning)
-            .setChronometerCountDown(true)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(contentView)
+            .setShowWhen(false)
+            .setUsesChronometer(false)
+            .setContentIntent(createOpenAppPendingIntent())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(
                 0,
                 toggleTitle,
@@ -92,7 +123,7 @@ class TimerLiveNotificationService : Service() {
             )
             .addAction(
                 0,
-                "+1 min",
+                getString(R.string.addMinuteTimerAction),
                 createActionPendingIntent(ACTION_ADD_MINUTE, requestCode = 102)
             )
             .addAction(
@@ -100,7 +131,24 @@ class TimerLiveNotificationService : Service() {
                 getString(R.string.finishAction),
                 createActionPendingIntent(ACTION_FINISH, requestCode = 103)
             )
-            .build()
+
+        if (labelColor != null) {
+            builder.setColor(labelColor)
+        }
+
+        return builder.build()
+    }
+
+    private fun createOpenAppPendingIntent(): PendingIntent? {
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        } ?: return null
+        return PendingIntent.getActivity(
+            this,
+            100,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun createActionPendingIntent(action: String, requestCode: Int): PendingIntent {
@@ -127,18 +175,26 @@ class TimerLiveNotificationService : Service() {
         const val EXTRA_TIME_LEFT_SECONDS = "extra_time_left_seconds"
         const val EXTRA_IS_RUNNING = "extra_is_running"
         const val EXTRA_LABEL_NAME = "extra_label_name"
+        const val EXTRA_TITLE = "extra_title"
+        const val EXTRA_LABEL_COLOR = "extra_label_color"
 
         fun sync(
             context: Context,
             timeLeftSeconds: Int,
             isRunning: Boolean,
-            labelName: String
+            title: String = "",
+            labelName: String,
+            labelColor: Int? = null
         ) {
             val intent = Intent(context, TimerLiveNotificationService::class.java).apply {
                 action = ACTION_SHOW_OR_UPDATE
                 putExtra(EXTRA_TIME_LEFT_SECONDS, timeLeftSeconds)
                 putExtra(EXTRA_IS_RUNNING, isRunning)
                 putExtra(EXTRA_LABEL_NAME, labelName)
+                putExtra(EXTRA_TITLE, title)
+                if (labelColor != null) {
+                    putExtra(EXTRA_LABEL_COLOR, labelColor)
+                }
             }
             context.startForegroundService(intent)
         }
