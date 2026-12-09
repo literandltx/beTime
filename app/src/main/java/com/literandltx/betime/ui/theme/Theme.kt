@@ -34,33 +34,36 @@ fun TimerTheme(
 
     SyncSystemBarsWithTheme(darkTheme = config.isDark)
 
+    val beeColors = when (config.beeTheme) {
+        AppThemeMode.BEE_LIGHT -> BeeLightColors
+        AppThemeMode.BEE_DARK -> BeeDarkColors
+        AppThemeMode.BEE_DARKER -> BeeDarkerColors
+        AppThemeMode.BEE_DARK_ULTRA -> BeeDarkUltraColors
+        AppThemeMode.BEE_DARK_ABYSS -> BeeDarkAbyssColors
+        else -> null
+    }
+
     when {
-        config.useDiscordColors -> {
-            MaterialTheme(
-                colorScheme = DiscordColors,
-                typography = typography,
-                content = content
-            )
-        }
+        beeColors != null -> MaterialTheme(
+            colorScheme = beeColors,
+            typography = typography,
+            content = content
+        )
 
-        config.useBeeColors -> {
-            MaterialTheme(
-                colorScheme = if (config.isDark) BeeDarkColors else BeeLightColors,
-                typography = typography,
-                content = content
-            )
-        }
+        config.useDiscordColors -> MaterialTheme(
+            colorScheme = DiscordColors,
+            typography = typography,
+            content = content
+        )
 
-        else -> {
-            DynamicMaterialTheme(
-                seedColor = config.seedColor,
-                isDark = config.isDark,
-                style = PaletteStyle.Neutral,
-                contrastLevel = 0.0,
-                typography = typography,
-                content = content
-            )
-        }
+        else -> DynamicMaterialTheme(
+            seedColor = config.seedColor,
+            isDark = config.isDark,
+            style = PaletteStyle.Neutral,
+            contrastLevel = 0.0,
+            typography = typography,
+            content = content
+        )
     }
 }
 

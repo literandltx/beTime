@@ -6,8 +6,8 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 internal data class ThemeConfig(
     val isDark: Boolean,
     val seedColor: Color,
-    val useDiscordColors: Boolean = false,
-    val useBeeColors: Boolean = false
+    val beeTheme: AppThemeMode? = null,
+    val useDiscordColors: Boolean = false
 )
 
 internal fun resolveThemeConfig(
@@ -44,13 +44,15 @@ internal fun resolveThemeConfig(
         AppThemeMode.BEE_LIGHT -> ThemeConfig(
             isDark = false,
             seedColor = SeedColor,
-            useBeeColors = true
+            beeTheme = mode
         )
-
-        AppThemeMode.BEE_DARK -> ThemeConfig(
+        AppThemeMode.BEE_DARK,
+        AppThemeMode.BEE_DARKER,
+        AppThemeMode.BEE_DARK_ULTRA,
+        AppThemeMode.BEE_DARK_ABYSS -> ThemeConfig(
             isDark = true,
             seedColor = SeedColor,
-            useBeeColors = true
+            beeTheme = mode
         )
     }
 }

@@ -8,6 +8,9 @@ enum class AppThemeMode {
     DARK,
     BEE_LIGHT,
     BEE_DARK,
+    BEE_DARKER,
+    BEE_DARK_ULTRA,
+    BEE_DARK_ABYSS,
     DISCORD,
     LIME
 }

@@ -170,6 +170,9 @@
     <string name="themeLime">Lime</string>
     <string name="themeLightBee">Light Bee</string>
     <string name="themeDarkBee">Dark Bee</string>
+    <string name="themeDarkerBee">Darker Bee</string>
+    <string name="themeDarkUltraBee">Dark Bee Ultra</string>
+    <string name="themeDarkAbyssBee">Dark Bee Abyss</string>
 
     <!-- Settings Options: Preferences -->
     <string name="bottomNavigationTitle">Bottom Navigation</string>
