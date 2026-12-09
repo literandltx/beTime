@@ -125,11 +125,10 @@ class PresetViewModel(
     }
 
     private fun resolveColorId(color: LabelColor): Int {
-        val targetArgb = color.colorArgb
-        return presetUiState.value.labelList
-            .firstOrNull { it.color.colorArgb == targetArgb }
-            ?.color
-            ?.id
-            ?: 1
+        val colors = presetUiState.value.colorList
+        return colors.firstOrNull { it.id == color.id }?.id
+            ?: colors.firstOrNull { it.colorArgb == color.colorArgb }?.id
+            ?: colors.firstOrNull()?.id
+            ?: color.id
     }
 }
