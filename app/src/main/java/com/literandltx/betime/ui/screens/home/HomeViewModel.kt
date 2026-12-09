@@ -18,6 +18,7 @@ import com.literandltx.betime.util.DEFAULT_INITIAL_TIME_SECONDS
 import com.literandltx.betime.util.SECONDS_PER_MINUTE
 import com.literandltx.betime.util.TimerConstants
 import com.literandltx.betime.util.notification.Notifier
+import com.literandltx.betime.util.notification.TimerActionBridge
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,6 +82,29 @@ class HomeViewModel(
     private var timerDeadline: Long? = null
     private var remainingMillisOnPause: Long? = null
 
+    init {
+        TimerActionBridge.onToggle = { toggleTimer() }
+        TimerActionBridge.onAddMinute = { addMinute() }
+        TimerActionBridge.onFinish = { finishCurrentSession() }
+    }
+
+    private fun activeLabel(): LabelWithColor? = homeUiState.value.activePreset?.label
+
+    private fun syncNotificationState(state: TimerUiState = _timerState.value) {
+        val isSessionActive = state.isRunning || state.isCustomSession || state.timeLeft < state.totalSeconds
+
+        if (!isSessionActive) {
+            notifier.stopLiveTimerNotification()
+            return
+        }
+
+        notifier.syncLiveTimerNotification(
+            timeLeftSeconds = state.timeLeft,
+            isRunning = state.isRunning,
+            label = activeLabel()
+        )
+    }
+
     fun updateTimerDuration(duration: Int) {
         if (duration <= 0) return
 
@@ -102,6 +126,7 @@ class HomeViewModel(
             isRunning = false,
             isCustomSession = false
         )
+        notifier.stopLiveTimerNotification()
         Log.d(TAG, "Timer duration updated to preset: ${duration}s")
     }
 
@@ -132,10 +157,12 @@ class HomeViewModel(
         remainingMillisOnPause = null
         timerDeadline = SystemClock.elapsedRealtime() + resumeMillis
 
-        _timerState.value = currentState.copy(
+        val startedState = currentState.copy(
             timeLeft = initialDisplaySeconds,
             isRunning = true
         )
+        _timerState.value = startedState
+        syncNotificationState(startedState)
 
         if (resumeMillis <= 0L) {
             finishTimer()
@@ -184,10 +211,12 @@ class HomeViewModel(
             return
         }
 
-        _timerState.value = _timerState.value.copy(
+        val pausedState = _timerState.value.copy(
             timeLeft = remainingSeconds,
             isRunning = false
         )
+        _timerState.value = pausedState
+        syncNotificationState(pausedState)
 
         Log.d(TAG, "Timer paused with ${remainingSeconds}s left")
     }
@@ -196,6 +225,7 @@ class HomeViewModel(
         val completedTime = _timerState.value.totalSeconds
 
         clearTimerRunState()
+        notifier.stopLiveTimerNotification()
 
         val activeLabelName = homeUiState.value.activePreset?.label?.label?.name
         val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
@@ -212,14 +242,14 @@ class HomeViewModel(
         if (completedTime > 0) {
             insert(completedTime)
             notifier.notifyTimerFinished(
-                title = "Timer finished",
-                content = activeLabelName?.let { "$it session complete" } ?: "Session complete"
+                title = activeLabelName?.let { "$it session complete" } ?: "Session complete",
             )
         }
     }
 
     fun resetTimer() {
         clearTimerRunState()
+        notifier.stopLiveTimerNotification()
 
         val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
             ?: DEFAULT_INITIAL_TIME_SECONDS
@@ -246,11 +276,13 @@ class HomeViewModel(
             remainingMillisOnPause = baseMillis + TimerConstants.MILLISECONDS_PER_MINUTE
         }
 
-        _timerState.value = currentState.copy(
+        val updatedState = currentState.copy(
             totalSeconds = newTotal,
             timeLeft = newTimeLeft,
             isCustomSession = true
         )
+        _timerState.value = updatedState
+        syncNotificationState(updatedState)
         Log.d(TAG, "Added 1 minute: newTimeLeft=${newTimeLeft}s, newTotal=${newTotal}s")
     }
 
@@ -259,6 +291,7 @@ class HomeViewModel(
         val elapsedActiveTime = currentState.totalSeconds - currentState.timeLeft
 
         clearTimerRunState()
+        notifier.stopLiveTimerNotification()
 
         val presetSeconds = homeUiState.value.activePreset?.timerOption?.value?.times(SECONDS_PER_MINUTE)
             ?: DEFAULT_INITIAL_TIME_SECONDS
@@ -285,6 +318,7 @@ class HomeViewModel(
             activePresetRepository.setActivePreset(
                 currentPreset.copy(labelId = label.id)
             )
+            syncNotificationState()
             Log.d(TAG, "Active label set: ${label.name} (id=${label.id})")
         }
     }
@@ -296,6 +330,7 @@ class HomeViewModel(
                     ?: ActivePreset()
 
             clearTimerRunState()
+            notifier.stopLiveTimerNotification()
             _timerState.value = _timerState.value.copy(isCustomSession = false)
 
             activePresetRepository.setActivePreset(
@@ -327,6 +362,7 @@ class HomeViewModel(
 
     fun onAppBackgrounded() {
         wasBackgrounded = true
+        syncNotificationState()
         Log.d(TAG, "App moved to background. Timer continues running.")
     }
 
@@ -341,7 +377,9 @@ class HomeViewModel(
             if (remainingMillis <= 0L) {
                 finishTimer()
             } else {
-                _timerState.value = _timerState.value.copy(timeLeft = remainingSeconds)
+                val updated = _timerState.value.copy(timeLeft = remainingSeconds)
+                _timerState.value = updated
+                syncNotificationState(updated)
             }
         }
         Log.d(TAG, "App returned to foreground.")
@@ -379,6 +417,12 @@ class HomeViewModel(
                 }
                 Log.d(TAG, "App killed/cleared. Saved elapsed time: ${elapsedTime}s")
             }
+        }
+
+        if (TimerActionBridge.onToggle === ::toggleTimer) {
+            TimerActionBridge.onToggle = null
+            TimerActionBridge.onAddMinute = null
+            TimerActionBridge.onFinish = null
         }
 
         clearTimerRunState()

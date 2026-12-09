@@ -1,17 +1,17 @@
 package com.literandltx.betime.util.notification
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresPermission
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.literandltx.betime.R
+import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.SettingsPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -138,22 +138,30 @@ interface Notifier {
         channel: NotificationChannelType,
         notificationId: Int,
         title: String,
-        content: String,
         ongoing: Boolean = false,
+        content: String? = null
     )
 
     fun cancel(notificationId: Int)
 
-    fun notifyTimerFinished(title: String, content: String)
+    fun notifyTimerFinished(title: String)
 
-    fun notifyTimerRunning(title: String, content: String) =
+    fun notifyTimerRunning(title: String) {
         notify(
             channel = NotificationChannelType.TIMER_RUNNING,
             notificationId = NOTIFICATION_TIMER_RUNNING,
             title = title,
-            content = content,
             ongoing = true,
         )
+    }
+
+    fun syncLiveTimerNotification(
+        timeLeftSeconds: Int,
+        isRunning: Boolean,
+        label: LabelWithColor?
+    )
+
+    fun stopLiveTimerNotification()
 }
 
 class AndroidNotifier(
@@ -170,7 +178,7 @@ class AndroidNotifier(
     }
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-    override fun notifyTimerFinished(title: String, content: String) {
+    override fun notifyTimerFinished(title: String) {
         scope.launch {
             val banner = settings.alertBannerEnabledFlow.first()
             val sound = settings.alertSoundEnabledFlow.first()
@@ -187,7 +195,7 @@ class AndroidNotifier(
                 channel = channel,
                 notificationId = NOTIFICATION_TIMER_FINISHED,
                 title = title,
-                content = content,
+                content = null,
             )
         }
     }
@@ -197,8 +205,8 @@ class AndroidNotifier(
         channel: NotificationChannelType,
         notificationId: Int,
         title: String,
-        content: String,
         ongoing: Boolean,
+        content: String?
     ) {
         if (!hasPermission()) {
             Log.w(TAG, "POST_NOTIFICATIONS not granted; skipping id=$notificationId")
@@ -206,7 +214,7 @@ class AndroidNotifier(
         }
 
         val notificationBuilder = NotificationCompat.Builder(context, channel.id)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(com.literandltx.betime.R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(content)
             .setOngoing(ongoing)
@@ -232,6 +240,30 @@ class AndroidNotifier(
 
         manager.notify(notificationId, notificationBuilder.build())
         Log.d(TAG, "Dispatched id=$notificationId channel=${channel.id}")
+    }
+
+    override fun syncLiveTimerNotification(
+        timeLeftSeconds: Int,
+        isRunning: Boolean,
+        label: LabelWithColor?
+    ) {
+        if (!hasPermission()) {
+            Log.w(TAG, "POST_NOTIFICATIONS not granted; skipping live notification")
+            return
+        }
+        TimerLiveNotificationService.sync(
+            context = context,
+            timeLeftSeconds = timeLeftSeconds,
+            isRunning = isRunning,
+            labelName = label?.label?.name.orEmpty(),
+            title = "Focus",
+            labelColor = label?.color?.composeColor?.toArgb()
+        )
+    }
+
+    override fun stopLiveTimerNotification() {
+        TimerLiveNotificationService.stopSelfNotification(context)
+        manager.cancel(NOTIFICATION_TIMER_RUNNING)
     }
 
     override fun cancel(notificationId: Int) = manager.cancel(notificationId)
