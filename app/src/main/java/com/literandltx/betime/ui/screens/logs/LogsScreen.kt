@@ -180,7 +180,7 @@ fun LogsScreenContent(
     val undoActionLabel = stringResource(R.string.undoAction)
 
     val bottomPadding by animateDpAsState(
-        targetValue = if (windowInfo.isImeVisible) 8.dp else 24.dp,
+        targetValue = if (windowInfo.isImeVisible) 0.dp else 24.dp,
         label = "logsBottomPadding"
     )
 
