@@ -3,7 +3,9 @@ package com.literandltx.betime.ui.screens.logs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,6 +18,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,6 +36,8 @@ import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun RecordsList(
@@ -53,18 +58,23 @@ fun RecordsList(
     val listState = rememberLazyListState()
     val hasAddHeader = if (isAdding) 1 else 0
 
+    val isKeyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
     LaunchedEffect(isAdding) {
         if (isAdding && listState.firstVisibleItemIndex > 0) {
             listState.scrollToItem(index = 0, scrollOffset = 0)
         }
     }
 
-    LaunchedEffect(editingRecordId) {
+    LaunchedEffect(editingRecordId, isKeyboardOpen) {
         if (isAdding || editingRecordId == null) return@LaunchedEffect
 
         val recordIndex = records.indexOfFirst { it.record.id == editingRecordId }
         if (recordIndex < 0) return@LaunchedEffect
 
+        if (isKeyboardOpen) {
+            delay(100.milliseconds)
+        }
         listState.animateScrollToItem(index = hasAddHeader + recordIndex)
     }
 

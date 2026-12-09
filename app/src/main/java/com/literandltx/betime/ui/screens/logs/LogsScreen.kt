@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -12,11 +13,9 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -181,8 +179,10 @@ fun LogsScreenContent(
     val recordDeletedMessage = stringResource(R.string.recordDeletedMessage)
     val undoActionLabel = stringResource(R.string.undoAction)
 
-    val imeBottomPx = WindowInsets.ime.getBottom(LocalDensity.current)
-    val adjustedImeBottomPx = (imeBottomPx * 0.78f).toInt()
+    val bottomPadding by animateDpAsState(
+        targetValue = if (windowInfo.isImeVisible) 8.dp else 24.dp,
+        label = "logsBottomPadding"
+    )
 
     Scaffold(
         modifier = modifier
@@ -217,16 +217,12 @@ fun LogsScreenContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(
-                    WindowInsets(
-                        bottom = adjustedImeBottomPx
-                    )
-                )
+                .imePadding()
                 .padding(
                     start = 12.dp,
                     end = 12.dp,
                     top = 12.dp,
-                    bottom = 24.dp
+                    bottom = bottomPadding
                 )
         ) {
             AnimatedVisibility(

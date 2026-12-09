@@ -33,7 +33,7 @@ fun LabelsList(
         state = state.lazyListState,
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(bottom = 16.dp)
+        contentPadding = PaddingValues(bottom = if (windowInfo.isImeVisible) 4.dp else 16.dp)
     ) {
         if (state.isAdding && state.addingParentId == null) {
             item(key = "add_label_form") {
