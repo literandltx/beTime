@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -90,7 +92,8 @@ fun ActivityScreenContent(
         dimensionResource(R.dimen.navigation_bar_hidden_padding)
     }
 
-    var headerHeightPx by remember { mutableFloatStateOf(0f) }
+    var headerHeightPx by rememberSaveable { mutableFloatStateOf(0f) }
+    val isHeaderMeasured = headerHeightPx > 0f || LocalInspectionMode.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val halfWidgetHeight = remember(
         screenHeight,
@@ -120,7 +123,7 @@ fun ActivityScreenContent(
     ActivityWidgetList(
         uiState = uiState,
         windowInfo = windowInfo,
-        widgetList = widgetList,
+        widgetList = if (isHeaderMeasured) widgetList else mutableListOf(),
         widgetHeight = halfWidgetHeight,
         isEditing = isEditing,
         onToggleEditing = { isEditing = !isEditing },
