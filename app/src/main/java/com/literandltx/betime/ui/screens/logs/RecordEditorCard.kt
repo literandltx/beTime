@@ -130,19 +130,6 @@ fun EditorRecordCard(
     }
     val isUncertainSelected = selectedLabel?.label?.isUncertainOnly == true
 
-    var hasDateTime by remember(initialStartTimestamp, isUncertainSelected) {
-        mutableStateOf(!isUncertainSelected || initialStartTimestamp > UNSPECIFIED_TIMESTAMP)
-    }
-
-    LaunchedEffect(isUncertainSelected) {
-        if (!isUncertainSelected) {
-            if (selectedTimestamp <= UNSPECIFIED_TIMESTAMP) {
-                selectedTimestamp = System.currentTimeMillis()
-            }
-            hasDateTime = true
-        }
-    }
-
     val minsValue = durationState.text.toString().toIntOrNull() ?: 0
     val isConfirmEnabled = if (isUncertainSelected) true else minsValue > 0
 
@@ -166,15 +153,7 @@ fun EditorRecordCard(
     val submitForm = {
         val durationSeconds = minsValue.coerceAtLeast(0) * 60
         if (isUncertainSelected || minsValue > 0) {
-            val finalTimestamp = when {
-                !isUncertainSelected -> {
-                    if (selectedTimestamp > UNSPECIFIED_TIMESTAMP) selectedTimestamp else System.currentTimeMillis()
-                }
-                !hasDateTime -> UNSPECIFIED_TIMESTAMP
-                selectedTimestamp > UNSPECIFIED_TIMESTAMP -> selectedTimestamp
-                else -> System.currentTimeMillis()
-            }
-            onConfirm(durationSeconds, finalTimestamp, selectedLabelId, currentDateTimeMode)
+            onConfirm(durationSeconds, selectedTimestamp, selectedLabelId, currentDateTimeMode)
         }
     }
 
@@ -226,18 +205,10 @@ fun EditorRecordCard(
             ) {
                 EditorDateTimePicker(
                     selectedTimestamp = selectedTimestamp,
-                    isUncertain = isUncertainSelected,
-                    hasDateTime = hasDateTime,
                     dateTimeMode = currentDateTimeMode,
                     onDateTimeModeChanged = { currentDateTimeMode = it },
-                    onDateTimeSelected = { newTs ->
-                        selectedTimestamp = newTs
-                        hasDateTime = true
-                    },
-                    onClearDateTime = {
-                        hasDateTime = false
-                        selectedTimestamp = UNSPECIFIED_TIMESTAMP
-                    },
+                    onDateTimeSelected = { selectedTimestamp = it },
+                    onClearDateTime = { selectedTimestamp = UNSPECIFIED_TIMESTAMP },
                     force24Hour = force24Hour,
                     windowInfo = windowInfo,
                     modifier = Modifier.weight(1f)
@@ -309,8 +280,6 @@ private fun EditorDurationInput(
 @Composable
 fun EditorDateTimePicker(
     selectedTimestamp: Long,
-    isUncertain: Boolean,
-    hasDateTime: Boolean,
     dateTimeMode: DateTimePickMode,
     onDateTimeModeChanged: (DateTimePickMode) -> Unit,
     onDateTimeSelected: (Long) -> Unit,
@@ -329,7 +298,8 @@ fun EditorDateTimePicker(
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
 
-    val baseMillis = if (selectedTimestamp > UNSPECIFIED_TIMESTAMP) {
+    val hasDateTime = selectedTimestamp > UNSPECIFIED_TIMESTAMP
+    val baseMillis = if (hasDateTime) {
         selectedTimestamp
     } else {
         System.currentTimeMillis()
@@ -343,9 +313,8 @@ fun EditorDateTimePicker(
     }
     val sdf = remember(locale, pattern) { SimpleDateFormat(pattern, locale.platformLocale) }
 
-    val showDateTimeLabel = !isUncertain || hasDateTime
-    val labelText = if (showDateTimeLabel) sdf.format(Date(baseMillis)) else stringResource(R.string.noDateTime)
-    val textColor = if (showDateTimeLabel) {
+    val labelText = if (hasDateTime) sdf.format(Date(baseMillis)) else stringResource(R.string.noDateTime)
+    val textColor = if (hasDateTime) {
         MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
@@ -370,7 +339,7 @@ fun EditorDateTimePicker(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (isUncertain && hasDateTime) {
+        if (hasDateTime) {
             IconButton(
                 onClick = onClearDateTime,
                 modifier = Modifier.size(24.dp)
@@ -384,7 +353,7 @@ fun EditorDateTimePicker(
             }
         }
 
-//        val paddingModifier = if (!showDateTimeLabel) Modifier.padding(start = 8.dp) else Modifier
+//        val paddingModifier = if (!hasDateTime) Modifier.padding(start = 8.dp) else Modifier
         val paddingModifier = Modifier.padding(start = 8.dp)
 
         Text(
