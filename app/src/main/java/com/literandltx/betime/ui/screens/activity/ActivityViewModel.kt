@@ -2,6 +2,7 @@ package com.literandltx.betime.ui.screens.activity
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.SettingsPreferences
@@ -107,7 +108,6 @@ internal fun buildActivityIndex(
     for (details in records) {
         val rec = details.record
         val zdt = Instant.ofEpochMilli(rec.startTimestamp).atZone(zoneId)
-        val epochDay = zdt.toLocalDate().toEpochDay()
         val startHourFloat = zdt.hour + zdt.minute / 60f + zdt.second / 3600f
 
         val resolvedLabel = details.label ?: rec.labelId?.let { labelsById[it] }
@@ -122,7 +122,16 @@ internal fun buildActivityIndex(
         )
 
         allIndexed.add(indexed)
-        groupedByDay.getOrPut(epochDay) { ArrayList() }.add(indexed)
+
+        val isPinnedToDay = rec.startTimestamp > 0L && (
+                rec.dateTimeMode == DateTimePickMode.DATE_AND_TIME ||
+                        rec.dateTimeMode == DateTimePickMode.DATE_ONLY
+                )
+
+        if (isPinnedToDay) {
+            val epochDay = zdt.toLocalDate().toEpochDay()
+            groupedByDay.getOrPut(epochDay) { ArrayList() }.add(indexed)
+        }
     }
 
     val buckets = HashMap<Long, DayActivityBucket>(groupedByDay.size)
