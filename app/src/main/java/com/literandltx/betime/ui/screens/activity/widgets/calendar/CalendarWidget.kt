@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
+import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.screens.activity.ActivityDataIndex
@@ -358,6 +359,7 @@ private fun buildWeekColumnsFromIndex(
         val dayDate = weekStart.plusDays(dayOffset.toLong())
         val bucket = index.byDay[dayDate.toEpochDay()]
         val dayRecords = bucket?.records.orEmpty()
+            .filter { it.dateTimeMode != DateTimePickMode.DATE_ONLY }
 
         val blocks = dayRecords.mapNotNull { rec ->
             val durationHours = rec.durationSeconds / 3600f

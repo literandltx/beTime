@@ -26,7 +26,8 @@ data class IndexedRecord(
     val startHourFloat: Float,
     val durationSeconds: Int,
     val labelId: Int?,
-    val label: LabelWithColor?
+    val label: LabelWithColor?,
+    val dateTimeMode: DateTimePickMode = DateTimePickMode.DATE_AND_TIME
 )
 
 data class DayActivityBucket(
@@ -118,7 +119,8 @@ internal fun buildActivityIndex(
             startHourFloat = startHourFloat,
             durationSeconds = rec.value,
             labelId = rec.labelId,
-            label = resolvedLabel
+            label = resolvedLabel,
+            dateTimeMode = rec.dateTimeMode
         )
 
         allIndexed.add(indexed)
