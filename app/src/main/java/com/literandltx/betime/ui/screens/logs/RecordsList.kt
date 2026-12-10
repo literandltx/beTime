@@ -17,6 +17,7 @@ import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -91,9 +92,11 @@ fun RecordsList(
     ) {
         if (isAdding) {
             item(key = "add_record_form") {
+                val initialTimestamp = rememberSaveable { System.currentTimeMillis() }
+
                 EditorRecordCard(
                     initialValueSeconds = 0,
-                    initialStartTimestamp = System.currentTimeMillis(),
+                    initialStartTimestamp = initialTimestamp,
                     initialLabelId = null,
                     windowInfo = windowInfo,
                     labels = labels,

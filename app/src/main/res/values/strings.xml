@@ -18,6 +18,7 @@
     <string name="confirmAction">Confirm</string>
     <string name="cancelAction">Cancel</string>
     <string name="undoAction">Undo</string>
+    <string name="skipAction">Skip</string>
     <string name="addSubLabelAction">Add sub-label</string>
     <string name="archiveAction">Archive</string>
     <string name="unarchiveAction">Unarchive</string>

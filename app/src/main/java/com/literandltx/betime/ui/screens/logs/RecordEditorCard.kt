@@ -20,9 +20,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
-import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Clear
-import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.LocalOffer
 import androidx.compose.material3.BasicAlertDialog
@@ -57,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
@@ -75,7 +72,6 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
-import com.literandltx.betime.ui.shared.GenericModal
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -130,19 +126,6 @@ fun EditorRecordCard(
     }
     val isUncertainSelected = selectedLabel?.label?.isUncertainOnly == true
 
-    var hasDateTime by remember(initialStartTimestamp, isUncertainSelected) {
-        mutableStateOf(!isUncertainSelected || initialStartTimestamp > UNSPECIFIED_TIMESTAMP)
-    }
-
-    LaunchedEffect(isUncertainSelected) {
-        if (!isUncertainSelected) {
-            if (selectedTimestamp <= UNSPECIFIED_TIMESTAMP) {
-                selectedTimestamp = System.currentTimeMillis()
-            }
-            hasDateTime = true
-        }
-    }
-
     val minsValue = durationState.text.toString().toIntOrNull() ?: 0
     val isConfirmEnabled = if (isUncertainSelected) true else minsValue > 0
 
@@ -166,15 +149,7 @@ fun EditorRecordCard(
     val submitForm = {
         val durationSeconds = minsValue.coerceAtLeast(0) * 60
         if (isUncertainSelected || minsValue > 0) {
-            val finalTimestamp = when {
-                !isUncertainSelected -> {
-                    if (selectedTimestamp > UNSPECIFIED_TIMESTAMP) selectedTimestamp else System.currentTimeMillis()
-                }
-                !hasDateTime -> UNSPECIFIED_TIMESTAMP
-                selectedTimestamp > UNSPECIFIED_TIMESTAMP -> selectedTimestamp
-                else -> System.currentTimeMillis()
-            }
-            onConfirm(durationSeconds, finalTimestamp, selectedLabelId, currentDateTimeMode)
+            onConfirm(durationSeconds, selectedTimestamp, selectedLabelId, currentDateTimeMode)
         }
     }
 
@@ -226,18 +201,10 @@ fun EditorRecordCard(
             ) {
                 EditorDateTimePicker(
                     selectedTimestamp = selectedTimestamp,
-                    isUncertain = isUncertainSelected,
-                    hasDateTime = hasDateTime,
                     dateTimeMode = currentDateTimeMode,
                     onDateTimeModeChanged = { currentDateTimeMode = it },
-                    onDateTimeSelected = { newTs ->
-                        selectedTimestamp = newTs
-                        hasDateTime = true
-                    },
-                    onClearDateTime = {
-                        hasDateTime = false
-                        selectedTimestamp = UNSPECIFIED_TIMESTAMP
-                    },
+                    onDateTimeSelected = { selectedTimestamp = it },
+                    onClearDateTime = { selectedTimestamp = UNSPECIFIED_TIMESTAMP },
                     force24Hour = force24Hour,
                     windowInfo = windowInfo,
                     modifier = Modifier.weight(1f)
@@ -309,8 +276,6 @@ private fun EditorDurationInput(
 @Composable
 fun EditorDateTimePicker(
     selectedTimestamp: Long,
-    isUncertain: Boolean,
-    hasDateTime: Boolean,
     dateTimeMode: DateTimePickMode,
     onDateTimeModeChanged: (DateTimePickMode) -> Unit,
     onDateTimeSelected: (Long) -> Unit,
@@ -325,11 +290,12 @@ fun EditorDateTimePicker(
         force24Hour ?: DateFormat.is24HourFormat(context)
     }
 
-    var showModeChooser by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var isDatePicked by remember { mutableStateOf(false) }
 
-    val baseMillis = if (selectedTimestamp > UNSPECIFIED_TIMESTAMP) {
+    val hasDateTime = selectedTimestamp > UNSPECIFIED_TIMESTAMP
+    val baseMillis = if (hasDateTime) {
         selectedTimestamp
     } else {
         System.currentTimeMillis()
@@ -343,34 +309,18 @@ fun EditorDateTimePicker(
     }
     val sdf = remember(locale, pattern) { SimpleDateFormat(pattern, locale.platformLocale) }
 
-    val showDateTimeLabel = !isUncertain || hasDateTime
-    val labelText = if (showDateTimeLabel) sdf.format(Date(baseMillis)) else stringResource(R.string.noDateTime)
-    val textColor = if (showDateTimeLabel) {
+    val labelText = if (hasDateTime) sdf.format(Date(baseMillis)) else stringResource(R.string.noDateTime)
+    val textColor = if (hasDateTime) {
         MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    fun startPickerForMode(mode: DateTimePickMode, sourceMillis: Long) {
-        onDateTimeModeChanged(mode)
-        pendingMillis = sourceMillis
-        when (mode) {
-            DateTimePickMode.DATE_AND_TIME, DateTimePickMode.DATE_ONLY -> {
-                showDatePicker = true
-                showTimePicker = false
-            }
-            DateTimePickMode.TIME_ONLY -> {
-                showDatePicker = false
-                showTimePicker = true
-            }
-        }
     }
 
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (isUncertain && hasDateTime) {
+        if (hasDateTime) {
             IconButton(
                 onClick = onClearDateTime,
                 modifier = Modifier.size(24.dp)
@@ -384,7 +334,7 @@ fun EditorDateTimePicker(
             }
         }
 
-//        val paddingModifier = if (!showDateTimeLabel) Modifier.padding(start = 8.dp) else Modifier
+//        val paddingModifier = if (!hasDateTime) Modifier.padding(start = 8.dp) else Modifier
         val paddingModifier = Modifier.padding(start = 8.dp)
 
         Text(
@@ -395,34 +345,26 @@ fun EditorDateTimePicker(
                 .clip(MaterialTheme.shapes.smallElement)
                 .clickable {
                     pendingMillis = baseMillis
-                    showModeChooser = true
+                    isDatePicked = false
+                    showDatePicker = true
                 }
                 .then(paddingModifier)
         )
     }
 
-    DateTimeModeDialog(
-        isVisible = showModeChooser,
-        currentMode = dateTimeMode,
-        onDismiss = { showModeChooser = false },
-        onSelectMode = { chosenMode ->
-            showModeChooser = false
-            startPickerForMode(chosenMode, pendingMillis)
-        },
-        windowInfo = windowInfo
-    )
-
     if (showDatePicker) {
         EditorDateDialog(
             initialMillis = pendingMillis,
             onDismiss = { showDatePicker = false },
+            onSkip = {
+                showDatePicker = false
+                showTimePicker = true
+            },
             onDateConfirmed = { updatedMillis ->
                 pendingMillis = updatedMillis
+                isDatePicked = true
                 showDatePicker = false
-                when (dateTimeMode) {
-                    DateTimePickMode.DATE_AND_TIME -> showTimePicker = true
-                    DateTimePickMode.DATE_ONLY, DateTimePickMode.TIME_ONLY -> onDateTimeSelected(updatedMillis)
-                }
+                showTimePicker = true
             }
         )
     }
@@ -432,78 +374,20 @@ fun EditorDateTimePicker(
             initialMillis = pendingMillis,
             is24Hour = is24Hour,
             onDismiss = { showTimePicker = false },
-            onTimeConfirmed = { finalMillis ->
-                pendingMillis = finalMillis
-                onDateTimeSelected(finalMillis)
+            onSkip = {
                 showTimePicker = false
+                if (isDatePicked) {
+                    onDateTimeModeChanged(DateTimePickMode.DATE_ONLY)
+                    onDateTimeSelected(pendingMillis)
+                }
+            },
+            onTimeConfirmed = { finalMillis ->
+                showTimePicker = false
+                onDateTimeModeChanged(
+                    if (isDatePicked) DateTimePickMode.DATE_AND_TIME else DateTimePickMode.TIME_ONLY
+                )
+                onDateTimeSelected(finalMillis)
             }
-        )
-    }
-}
-
-@Composable
-private fun DateTimeModeDialog(
-    isVisible: Boolean,
-    currentMode: DateTimePickMode,
-    onDismiss: () -> Unit,
-    onSelectMode: (DateTimePickMode) -> Unit,
-    windowInfo: WindowInfo
-) {
-    GenericModal(
-        isVisible = isVisible,
-        onDismissRequest = onDismiss,
-        title = "What to set?",
-        spaceBetweenHeaderAndContent = 8.dp,
-        windowInfo = windowInfo
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            ModeOptionRow(
-                icon = Icons.Outlined.DateRange,
-                title = "Date & time",
-                selected = currentMode == DateTimePickMode.DATE_AND_TIME,
-                onClick = { onSelectMode(DateTimePickMode.DATE_AND_TIME) }
-            )
-            ModeOptionRow(
-                icon = Icons.Outlined.CalendarToday,
-                title = "Date only",
-                selected = currentMode == DateTimePickMode.DATE_ONLY,
-                onClick = { onSelectMode(DateTimePickMode.DATE_ONLY) }
-            )
-            ModeOptionRow(
-                icon = Icons.Outlined.AccessTime,
-                title = "Time only",
-                selected = currentMode == DateTimePickMode.TIME_ONLY,
-                onClick = { onSelectMode(DateTimePickMode.TIME_ONLY) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun ModeOptionRow(
-    icon: ImageVector,
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.smallElement)
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -513,6 +397,7 @@ private fun ModeOptionRow(
 private fun EditorDateDialog(
     initialMillis: Long,
     onDismiss: () -> Unit,
+    onSkip: () -> Unit,
     onDateConfirmed: (Long) -> Unit
 ) {
     val datePickerState = rememberDatePickerState(
@@ -533,8 +418,13 @@ private fun EditorDateDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancelAction))
+            Row {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.cancelAction))
+                }
+                TextButton(onClick = onSkip) {
+                    Text(stringResource(R.string.skipAction))
+                }
             }
         }
     ) {
@@ -548,6 +438,7 @@ private fun EditorTimeDialog(
     initialMillis: Long,
     is24Hour: Boolean,
     onDismiss: () -> Unit,
+    onSkip: () -> Unit,
     onTimeConfirmed: (Long) -> Unit
 ) {
     val initialCal = remember(initialMillis) {
@@ -612,6 +503,9 @@ private fun EditorTimeDialog(
                     Row {
                         TextButton(onClick = onDismiss) {
                             Text(stringResource(R.string.cancelAction))
+                        }
+                        TextButton(onClick = onSkip) {
+                            Text(stringResource(R.string.skipAction))
                         }
                         TextButton(
                             onClick = {
