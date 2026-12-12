@@ -329,9 +329,9 @@ class HomeViewModel(
                 activePresetRepository.getActivePresetWithDetails()?.activePreset
                     ?: ActivePreset()
 
-            clearTimerRunState()
-            notifier.stopLiveTimerNotification()
-            _timerState.value = _timerState.value.copy(isCustomSession = false)
+//            clearTimerRunState()
+//            notifier.stopLiveTimerNotification()
+//            _timerState.value = _timerState.value.copy(isCustomSession = false)
 
             activePresetRepository.setActivePreset(
                 currentPreset.copy(timerOptionId = timerOption.id)
