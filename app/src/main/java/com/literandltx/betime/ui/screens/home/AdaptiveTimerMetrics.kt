@@ -117,7 +117,8 @@ private fun calculateTimerSection(
 
     val ringSize = containerSize * 0.88f
     val ringPadding = (ringSize * 0.045f).coerceIn(8.dp, 20.dp)
-    val ringStrokeWidth = (containerSize * 0.022f).coerceIn(4.dp, 12.dp)
+    val ringStrokeWidth = (containerSize * 0.015f).coerceIn(1.dp, 12.dp) // Noto sans mono
+//    val ringStrokeWidth = (containerSize * 0.021f).coerceIn(1.dp, 12.dp) // Google sans code
     val startIndicatorOffsetY = -(containerSize * 0.22f)
 
     val visualRingOuterRadius = ((ringSize - ringPadding * 2) / 2f)

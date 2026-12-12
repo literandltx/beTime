@@ -48,12 +48,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
@@ -67,6 +69,7 @@ import com.literandltx.betime.util.formatTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -111,7 +114,6 @@ fun CountdownTimer(
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-
     LaunchedEffect(isMenuVisible) {
         onMenuVisibilityChanged(isMenuVisible)
     }
@@ -133,6 +135,7 @@ fun CountdownTimer(
             navBarBottom = navBarBottom,
             radialScaleFactor = 1.06f
         ).timer
+        val timerFontSize = rememberTimerFontSize(containerSize = timerMetrics.containerSize)
 
         Box(
             modifier = Modifier
@@ -234,6 +237,7 @@ fun CountdownTimer(
 
             TimerDisplay(
                 timeLeft = timeLeft,
+                fontSize = timerFontSize,
                 scale = scaleController.scale,
                 isRunning = isRunning,
                 isNotActive = timeLeft == totalTimeSeconds || timeLeft <= 0,
@@ -265,6 +269,7 @@ fun CountdownTimer(
 @Composable
 internal fun TimerDisplay(
     timeLeft: Int,
+    fontSize: TextUnit,
     scale: Float,
     isRunning: Boolean,
     isNotActive: Boolean,
@@ -302,8 +307,12 @@ internal fun TimerDisplay(
         Text(
             text = formatTime(totalSeconds = timeLeft),
             style = MaterialTheme.typography.displayLarge.copy(
-                fontWeight = FontWeight.Light
+                fontSize = fontSize,
+                fontWeight = FontWeight.Light,
+                fontFeatureSettings = "tnum"
             ),
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.alpha(currentAlpha)
         )
 
@@ -336,7 +345,7 @@ internal fun TimerProgressRing(
     modifier: Modifier = Modifier,
     ringSize: Dp = 260.dp,
     ringPadding: Dp = 12.dp,
-    strokeWidth: Dp = 6.dp
+    strokeWidth: Dp = 2.dp
 ) {
     val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     val progressColor = MaterialTheme.colorScheme.primary
@@ -536,6 +545,19 @@ private fun rememberTimerRadialMenuItems(
                 )
             }
         )
+    }
+}
+
+@Composable
+private fun rememberTimerFontSize(containerSize: Dp): TextUnit {
+    val density = LocalDensity.current
+    return remember(containerSize, density) {
+        val rawPx = with(density) { (containerSize * 0.15f).toPx() }
+        val minPx = with(density) { 36.dp.toPx() }
+        val maxPx = with(density) { 96.dp.toPx() }
+        val clampedPx = rawPx.coerceIn(minPx, maxPx)
+
+        with(density) { clampedPx.toSp() }
     }
 }
 

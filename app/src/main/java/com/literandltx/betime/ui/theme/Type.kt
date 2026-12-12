@@ -16,12 +16,24 @@ val Montserrat = FontFamily(
     Font(R.font.montserrat_bold, FontWeight.Bold)
 )
 
-val RobotoMono = FontFamily(
-    Font(R.font.roboto_mono_regular, FontWeight.Normal)
+val NotoSansMono = FontFamily(
+    Font(R.font.noto_sans_mono_thin, FontWeight.Thin),
+    Font(R.font.noto_sans_mono_extra_light, FontWeight.ExtraLight),
+    Font(R.font.noto_sans_mono_light, FontWeight.Light),
+    Font(R.font.noto_sans_mono_regular, FontWeight.Normal)
 )
 
+val GoogleSansMono = FontFamily(
+    Font(R.font.google_sans_code_light, FontWeight.Light),
+    Font(R.font.google_sans_code_regular, FontWeight.Normal),
+    Font(R.font.google_sans_code_medium, FontWeight.Medium),
+)
+
+
 private val BaseSans = TextStyle(fontFamily = Montserrat, fontWeight = FontWeight.Normal)
-private val BaseMono = TextStyle(fontFamily = RobotoMono, fontWeight = FontWeight.Normal)
+
+//private val BaseMono = TextStyle(fontFamily = GoogleSansMono, fontWeight = FontWeight.Normal)
+private val BaseMono = TextStyle(fontFamily = NotoSansMono, fontWeight = FontWeight.Normal)
 
 @Composable
 fun rememberAdaptiveTypography(windowMode: WindowMode): Typography {
