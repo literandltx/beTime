@@ -107,7 +107,7 @@ fun RangeSelectorWithTextButton(
             Text(
                 text = text,
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray
             )
         }
@@ -138,7 +138,7 @@ fun HistogramRangeSelectorWithTextButton(
 
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray,
             )
         }

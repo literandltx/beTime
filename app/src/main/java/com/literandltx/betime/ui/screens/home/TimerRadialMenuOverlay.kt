@@ -284,7 +284,7 @@ fun SectorContent(
         Text(
             text = label,
             color = tintColor,
-            style = MaterialTheme.typography.labelSmall
+            style = MaterialTheme.typography.bodySmall
         )
     }
 }

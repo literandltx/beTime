@@ -93,7 +93,7 @@ fun CalendarHeatmapElement(
                     text = wd,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     color = Color.Gray
                 )
@@ -159,7 +159,7 @@ fun CalendarHeatmapElement(
         ) {
             Text(
                 text = "Less",
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray
             )
             Row(
@@ -178,7 +178,7 @@ fun CalendarHeatmapElement(
             }
             Text(
                 text = "More",
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray
             )
         }

@@ -68,7 +68,7 @@ fun TimeSelectorModal(
                     ) {
                         Text(
                             text = timeSpan.getName(),
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }
@@ -149,7 +149,7 @@ fun ThreeOptionTimeSelectorModal(
                     ) {
                         Text(
                             text = timeSpan.getName(),
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }

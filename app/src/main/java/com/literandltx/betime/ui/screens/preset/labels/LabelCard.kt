@@ -120,11 +120,7 @@ fun LabelCard(
             )
             Text(
                 text = label.label.name,
-                style = if (isSubLabel) {
-                    MaterialTheme.typography.bodyMedium
-                } else {
-                    MaterialTheme.typography.bodyLarge
-                }
+                style = MaterialTheme.typography.bodyLarge
             )
             Spacer(modifier = Modifier.weight(1f))
             if (!isSubLabel && hasSubLabels) {

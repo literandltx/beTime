@@ -88,7 +88,7 @@ fun ColorWheelSection(
                     Text(
                         text = "${(brightness * 100).toInt()}%",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
 

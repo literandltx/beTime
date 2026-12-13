@@ -337,7 +337,7 @@ fun EditorDateTimePicker(
 
         Text(
             text = labelText,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.bodyMedium,
             color = textColor,
             modifier = Modifier
                 .clip(MaterialTheme.shapes.smallElement)
@@ -461,7 +461,7 @@ private fun EditorTimeDialog(
             ) {
                 Text(
                     text = stringResource(R.string.selectTimeTitle),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -554,7 +554,7 @@ fun EditorLabelPicker(
             )
             Text(
                 text = activeLabel?.label?.name ?: noLabelText,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyMedium,
                 color = activeLabel?.color?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

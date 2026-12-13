@@ -149,7 +149,7 @@ fun ArchivedLabelCard(
                 if (isArchivedItem && parentName != null) {
                     Text(
                         text = parentName,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                     )
                 }
@@ -190,7 +190,7 @@ private fun ArchivedStatusBadge(
         )
         Text(
             text = "Archived",
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

@@ -123,7 +123,7 @@ private fun TimerCardContent(
             Text(
                 text = text,
                 color = textColor,
-                style = MaterialTheme.typography.labelMedium
+                style = MaterialTheme.typography.bodyMedium
             )
         }
     }

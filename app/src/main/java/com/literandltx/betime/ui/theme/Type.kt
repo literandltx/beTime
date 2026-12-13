@@ -70,7 +70,8 @@ fun rememberAdaptiveTypography(windowMode: WindowMode): Typography {
             ),
 
             titleLarge = BaseSans.copy(
-                fontSize = 20.sp * scale
+                fontSize = 22.sp * scale,
+                fontWeight = FontWeight.Medium
             ),
             titleMedium = BaseSans.copy(
                 fontSize = 16.sp * scale
@@ -80,24 +81,15 @@ fun rememberAdaptiveTypography(windowMode: WindowMode): Typography {
             ),
 
             bodyLarge = BaseSans.copy(
-                fontSize = 14.sp * scale
+                fontSize = 16.sp * scale
             ),
             bodyMedium = BaseSans.copy(
-                fontSize = 12.sp * scale
+                fontSize = 14.sp * scale
             ),
             bodySmall = BaseSans.copy(
                 fontWeight = FontWeight.Light,
-                fontSize = 10.sp * scale
-            ),
-
-            labelMedium = BaseSans.copy(
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp * scale
-            ),
-            labelSmall = BaseSans.copy(
-                fontWeight = FontWeight.Light,
                 fontSize = 12.sp * scale
-            )
+            ),
         )
     }
 }

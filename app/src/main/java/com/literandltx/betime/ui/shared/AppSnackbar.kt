@@ -43,7 +43,7 @@ fun AppSnackbar(
                     Text(
                         text = actionLabel,
                         color = MaterialTheme.colorScheme.inversePrimary,
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }

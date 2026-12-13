@@ -189,7 +189,7 @@ private fun FormattedTimerText(
         Text(
             text = formattedTime,
             modifier = modifier,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         )
     }
