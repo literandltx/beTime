@@ -21,9 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
@@ -116,21 +116,8 @@ private fun BoxScope.TimerDeleteBadge(
     isActive: Boolean,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
-    badgeOffset: Dp = 8.dp,
-    primaryColor: Color = MaterialTheme.colorScheme.primary,
+    badgeOffset: Dp = dimensionResource(R.dimen.padding_small)
 ) {
-    val outlineColor = if (isActive) {
-        primaryColor
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.24f)
-    }
-
-    val circleColor = if (isActive) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -138,22 +125,25 @@ private fun BoxScope.TimerDeleteBadge(
             .offset(x = badgeOffset, y = -badgeOffset)
             .size(dimensionResource(R.dimen.timer_delete_badge_size))
             .clip(CircleShape)
-            .background(circleColor, CircleShape)
+            .background(
+                if (isActive) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
+                }
+            )
             .border(
                 width = 1.dp,
                 color = if (isActive) {
-                    primaryColor.copy(alpha = 0.5f)
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                 } else {
-                    outlineColor
+                    MaterialTheme.colorScheme.outlineVariant
                 },
-                CircleShape
+                shape = CircleShape
             )
-            .clickable(onClick = onDeleteClick)
+            .clickable(role = Role.Button, onClick = onDeleteClick)
     ) {
-        DeleteIcon(
-            alphaAnim = 1f,
-            contentDescription = stringResource(R.string.deleteAction),
-        )
+        DeleteIcon()
     }
 }
 
