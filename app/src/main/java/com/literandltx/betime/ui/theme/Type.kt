@@ -69,6 +69,16 @@ fun rememberAdaptiveTypography(windowMode: WindowMode): Typography {
                 fontSize = 14.sp * scale
             ),
 
+            titleLarge = BaseSans.copy(
+                fontSize = 20.sp * scale
+            ),
+            titleMedium = BaseSans.copy(
+                fontSize = 16.sp * scale
+            ),
+            titleSmall = BaseSans.copy(
+                fontSize = 14.sp * scale
+            ),
+
             bodyLarge = BaseSans.copy(
                 fontSize = 14.sp * scale
             ),

@@ -7,8 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -16,14 +15,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -32,7 +30,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
-import com.literandltx.betime.ui.shared.EditableTextField
+import com.literandltx.betime.ui.shared.EditableNumberField
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 
@@ -44,14 +42,8 @@ fun EditorTimerCard(
     modifier: Modifier = Modifier,
     placeholder: String = stringResource(R.string.timerValuePlaceholder),
 ) {
-    val initialValueString = if (initialValue == 0) "" else initialValue.toString()
-    val timerState = rememberTextFieldState(initialValueString)
-
-    LaunchedEffect(initialValue) {
-        val updatedValueString = if (initialValue == 0) "" else initialValue.toString()
-        if (timerState.text.toString() != updatedValueString) {
-            timerState.setTextAndPlaceCursorAtEnd(updatedValueString)
-        }
+    val timerState = rememberSaveable(initialValue, saver = TextFieldState.Saver) {
+        TextFieldState(if (initialValue == 0) "" else initialValue.toString())
     }
 
     val focusRequester = remember { FocusRequester() }
@@ -60,11 +52,10 @@ fun EditorTimerCard(
         focusRequester.requestFocus()
     }
 
-    val parsedValue = timerState.text.toString().toIntOrNull()
-    val isConfirmEnabled = timerState.text.isNotBlank() && parsedValue != null
+    val parsedValue = timerState.text.toString().toIntOrNull()?.takeIf { it > 0 }
 
-    val submitForm = {
-        if (isConfirmEnabled) {
+    val submitForm: () -> Unit = {
+        if (parsedValue != null) {
             onConfirm(parsedValue)
         }
     }
@@ -93,17 +84,9 @@ fun EditorTimerCard(
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            EditableTextField(
+            EditableNumberField(
                 state = timerState,
                 placeholder = placeholder,
-                inputTransformation = {
-                    val text = asCharSequence().toString()
-                    if (text.isNotEmpty() && text.toIntOrNull() == null) {
-                        revertAllChanges()
-                    }
-                },
-                cursorColor = MaterialTheme.colorScheme.primary,
-                keyboardType = KeyboardType.Number,
                 onConfirm = submitForm,
                 modifier = Modifier
                     .weight(1f)
@@ -112,7 +95,7 @@ fun EditorTimerCard(
             Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
             ConfirmIconButton(
                 onClick = submitForm,
-                isEnabled = isConfirmEnabled,
+                isEnabled = parsedValue != null,
                 contentDescription = stringResource(R.string.confirmAction)
             )
             CloseIconButton(
