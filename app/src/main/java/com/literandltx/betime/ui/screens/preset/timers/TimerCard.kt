@@ -22,11 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
@@ -44,22 +44,6 @@ fun TimerCard(
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val primaryColor = MaterialTheme.colorScheme.primary
-
-    val outlineColor = if (isActive) {
-        primaryColor
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.24f)
-    }
-
-    val containerColor = if (isActive) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-
-    val textColor = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-
     Box(
         modifier = modifier
             .padding(
@@ -70,16 +54,12 @@ fun TimerCard(
         TimerCardContent(
             text = text,
             isActive = isActive,
-            containerColor = containerColor,
-            textColor = textColor,
             onSelectClick = onSelectClick
         )
 
         if (isEditing) {
             TimerDeleteBadge(
                 isActive = isActive,
-                primaryColor = primaryColor,
-                outlineColor = outlineColor,
                 onDeleteClick = onDeleteClick
             )
         }
@@ -90,8 +70,6 @@ fun TimerCard(
 private fun TimerCardContent(
     text: String,
     isActive: Boolean,
-    containerColor: Color,
-    textColor: Color,
     onSelectClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -102,7 +80,7 @@ private fun TimerCardContent(
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = BorderStroke(
-            width = if (isActive) 0.5.dp else 0.dp,
+            width = if (isActive) 0.5.dp else Dp.Hairline,
             color = if (isActive) {
                 MaterialTheme.colorScheme.primary
             } else {
@@ -122,7 +100,11 @@ private fun TimerCardContent(
         ) {
             Text(
                 text = text,
-                color = textColor,
+                color = if (isActive) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -132,21 +114,21 @@ private fun TimerCardContent(
 @Composable
 private fun BoxScope.TimerDeleteBadge(
     isActive: Boolean,
-    primaryColor: Color,
-    outlineColor: Color,
     onDeleteClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    badgeOffset: Dp = 8.dp,
+    primaryColor: Color = MaterialTheme.colorScheme.primary,
 ) {
-    val badgeOffset = 8.dp
+    val outlineColor = if (isActive) {
+        primaryColor
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.24f)
+    }
+
     val circleColor = if (isActive) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
         MaterialTheme.colorScheme.surfaceVariant
-    }
-    val borderColor = if (isActive) {
-        primaryColor.copy(alpha = 0.4f)
-    } else {
-        outlineColor
     }
 
     Box(
@@ -157,7 +139,15 @@ private fun BoxScope.TimerDeleteBadge(
             .size(dimensionResource(R.dimen.timer_delete_badge_size))
             .clip(CircleShape)
             .background(circleColor, CircleShape)
-            .border(1.dp, borderColor, CircleShape)
+            .border(
+                width = 1.dp,
+                color = if (isActive) {
+                    primaryColor.copy(alpha = 0.5f)
+                } else {
+                    outlineColor
+                },
+                CircleShape
+            )
             .clickable(onClick = onDeleteClick)
     ) {
         DeleteIcon(
