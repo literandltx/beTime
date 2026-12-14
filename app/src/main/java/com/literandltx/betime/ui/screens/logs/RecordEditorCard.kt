@@ -152,12 +152,6 @@ fun EditorRecordCard(
         }
     }
 
-    val placeholder = if (isUncertainSelected) {
-        stringResource(R.string.durationOptionalPlaceholder)
-    } else {
-        stringResource(R.string.durationPlaceholder)
-    }
-
     Card(
         shape = MaterialTheme.shapes.card,
         colors = CardDefaults.outlinedCardColors(
@@ -186,7 +180,7 @@ fun EditorRecordCard(
         ) {
             EditorDurationInput(
                 state = durationState,
-                placeholder = placeholder,
+                placeholder = stringResource(R.string.durationPlaceholder),
                 isConfirmEnabled = isConfirmEnabled,
                 focusRequester = focusRequester,
                 onConfirm = submitForm,
