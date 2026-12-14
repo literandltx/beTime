@@ -25,6 +25,18 @@ fun formatTime(totalSeconds: Int): String {
     return "$minutes:$seconds"
 }
 
+fun formatRecordTime(totalSeconds: Int, context: Context): String {
+    if (totalSeconds <= 0) {
+        return "0"
+    }
+
+    if (totalSeconds < SECONDS_PER_MINUTE) {
+        return context.getString(R.string.time_format_less_than_minute)
+    }
+
+    return (totalSeconds / SECONDS_PER_MINUTE).toString()
+}
+
 fun formatDetailedTime(totalSeconds: Int, context: Context): String {
     if (totalSeconds <= 0) return context.getString(R.string.time_format_zero)
     if (totalSeconds < SECONDS_PER_MINUTE) return context.getString(R.string.time_format_less_than_minute)

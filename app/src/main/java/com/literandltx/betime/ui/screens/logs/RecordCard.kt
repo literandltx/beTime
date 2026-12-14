@@ -39,9 +39,9 @@ import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
-import com.literandltx.betime.util.formatTime
 import com.literandltx.betime.ui.shared.singleSampleTimerRecordWithDetails
 import com.literandltx.betime.ui.shared.singleSampleTimerRecordDetailsWithoutLabel
+import com.literandltx.betime.util.formatRecordTime
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -111,7 +111,10 @@ private fun RecordCardInfo(
             Text(
                 text = stringResource(
                     R.string.recordDurationFormat,
-                    formatTime(timerRecordWithDetails.record.value)
+                    formatRecordTime(
+                        totalSeconds = timerRecordWithDetails.record.value,
+                        context = LocalContext.current
+                    )
                 ),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
