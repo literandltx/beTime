@@ -1,11 +1,5 @@
 package com.literandltx.betime.ui.screens.settings
 
-import android.Manifest
-import android.content.Intent
-import android.os.Build
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -33,15 +27,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.R
@@ -49,15 +39,13 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.rememberNotificationPermissionState
 
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
     val isAlertBannerEnabled by viewModel.isAlertBannerEnabled.collectAsStateWithLifecycle()
     val isAlertSoundEnabled by viewModel.isAlertSoundEnabled.collectAsStateWithLifecycle()
@@ -73,25 +61,9 @@ fun SettingsScreen(
     val isTimerDoubleClickEnabled by viewModel.isTimerDoubleClickEnabled.collectAsStateWithLifecycle()
     val isTimerSwipeBottomEnabled by viewModel.isTimerSwipeBottomEnabled.collectAsStateWithLifecycle()
 
-    var isNotificationsEnabled by remember { mutableStateOf(viewModel.notifier.hasPermission()) }
-
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        isNotificationsEnabled = granted
-    }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                isNotificationsEnabled = viewModel.notifier.hasPermission()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
+    val notificationPermission = rememberNotificationPermissionState(
+        hasPermission = viewModel.notifier::hasPermission
+    )
 
     SettingsScreenContent(
         currentTheme = currentTheme,
@@ -105,7 +77,7 @@ fun SettingsScreen(
         isTimerStartIconEnabled = isTimerStartIconEnabled,
         isTimerDoubleClickEnabled = isTimerDoubleClickEnabled,
         isTimerSwipeBottomEnabled = isTimerSwipeBottomEnabled,
-        isNotificationsEnabled = isNotificationsEnabled,
+        isNotificationsEnabled = notificationPermission.isGranted,
         isAlertBannerEnabled = isAlertBannerEnabled,
         isAlertSoundEnabled = isAlertSoundEnabled,
         isAlertVibrationEnabled = isAlertVibrationEnabled,
@@ -118,20 +90,7 @@ fun SettingsScreen(
         onTimerStartIconEnabledChanged = viewModel::setTimerStartIconEnabled,
         onTimerDoubleClickEnabledChanged = viewModel::setTimerDoubleClickEnabled,
         onTimerSwipeBottomEnabledChanged = viewModel::setTimerSwipeBottomEnabled,
-        onNotificationsChanged = { enabled ->
-            if (enabled) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    isNotificationsEnabled = true
-                }
-            } else {
-                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                }
-                context.startActivity(intent)
-            }
-        },
+        onNotificationsChanged = notificationPermission.onToggle,
         onAlertBannerChanged = viewModel::setAlertBannerEnabled,
         onAlertSoundChanged = viewModel::setAlertSoundEnabled,
         onAlertVibrationChanged = viewModel::setAlertVibrationEnabled,

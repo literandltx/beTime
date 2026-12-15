@@ -15,7 +15,7 @@ import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.notification.RequestNotificationPermissionOnFirstLaunch
+import com.literandltx.betime.util.RequestNotificationPermissionOnFirstLaunch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
