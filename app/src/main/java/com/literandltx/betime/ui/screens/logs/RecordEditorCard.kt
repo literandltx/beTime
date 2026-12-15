@@ -161,7 +161,7 @@ fun EditorRecordCard(
         ),
         border = BorderStroke(
             width = Dp.Hairline,
-            color = MaterialTheme.colorScheme.outlineVariant
+            color = MaterialTheme.colorScheme.primary
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = dimensionResource(R.dimen.card_elevation)
