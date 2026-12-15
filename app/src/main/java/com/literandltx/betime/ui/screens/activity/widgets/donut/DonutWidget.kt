@@ -299,6 +299,20 @@ private fun LandscapeDonutLayout(
     windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
+    if (!hasData) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = noRecordsText,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
+
     Row(
         modifier = modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically
@@ -310,7 +324,7 @@ private fun LandscapeDonutLayout(
             contentAlignment = Alignment.Center
         ) {
             DonutElement(
-                stats = if (hasData) stats else mapOf(null to 1),
+                stats = stats,
                 modifier = Modifier.size(donutSize)
             )
         }
@@ -322,20 +336,12 @@ private fun LandscapeDonutLayout(
                 .padding(horizontal = 8.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (hasData) {
-                ColumnStatsList(
-                    stats = stats,
-                    initialShowPercentage = initialShowPercentage,
-                    windowInfo = windowInfo,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            } else {
-                Text(
-                    text = noRecordsText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            ColumnStatsList(
+                stats = stats,
+                initialShowPercentage = initialShowPercentage,
+                windowInfo = windowInfo,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
