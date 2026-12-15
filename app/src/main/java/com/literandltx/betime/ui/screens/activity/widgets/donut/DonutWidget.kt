@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
+import com.literandltx.betime.data.model.Label
+import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
@@ -303,9 +305,8 @@ private fun LandscapeDonutLayout(
     ) {
         Box(
             modifier = Modifier
-                .weight(2f)
-                .fillMaxSize()
-                .padding(start = 16.dp),
+                .weight(1.75f)
+                .fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             DonutElement(
@@ -520,6 +521,55 @@ private fun computeStatsFromIndex(
     return result
 }
 
+private val previewLabels = sampleLabelsWithColor + LabelWithColor(
+    label = Label(
+        id = 99,
+        parentId = sampleLabelsWithColor.first().label.id,
+        name = "Sub-label",
+        colorId = 99,
+        orderIndex = 99
+    ),
+    color = LabelColor(id = 99, colorArgb = 0xFFE64A19.toInt(), orderIndex = 99)
+)
+
+private val previewWindowInfo = WindowInfo(
+    widthSizeClass = WindowWidthSizeClass.Compact,
+    heightSizeClass = WindowHeightSizeClass.Medium,
+    isLandscape = false,
+    isImeVisible = false
+)
+
+private fun previewIndex(nowMillis: Long = System.currentTimeMillis()): ActivityDataIndex {
+    val hourMillis = 3_600_000L
+
+    val entries = listOf(
+        previewLabels[0] to 2700,
+        previewLabels[1] to 1800,
+        previewLabels[2] to 1200,
+        previewLabels.last() to 1500,
+        null to 900
+    )
+
+    val records = entries.mapIndexed { i, (label, seconds) ->
+        TimerRecordWithLabel(
+            record = TimerRecord(
+                id = 101 + i,
+                value = seconds,
+                startTimestamp = nowMillis - (i + 1) * hourMillis,
+                labelId = label?.label?.id,
+                dateTimeMode = DateTimePickMode.DATE_AND_TIME
+            ),
+            label = label
+        )
+    }
+
+    return buildActivityIndex(
+        records = records,
+        labels = previewLabels,
+        zoneId = ZoneId.systemDefault()
+    )
+}
+
 @Preview(
     showBackground = true,
     name = "Donut Landscape Preview",
@@ -528,51 +578,7 @@ private fun computeStatsFromIndex(
 )
 @Composable
 fun DonutWidgetLandscapePreview() {
-    val todayMillis = System.currentTimeMillis()
-    val todayRecords = remember(todayMillis) {
-        listOf(
-            TimerRecordWithLabel(
-                record = TimerRecord(
-                    id = 101,
-                    value = 2700,
-                    startTimestamp = todayMillis - 3_600_000L,
-                    labelId = 1,
-                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
-                ),
-                label = sampleLabelsWithColor[0]
-            ),
-            TimerRecordWithLabel(
-                record = TimerRecord(
-                    id = 102,
-                    value = 1800,
-                    startTimestamp = todayMillis - 7_200_000L,
-                    labelId = 2,
-                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
-                ),
-                label = sampleLabelsWithColor[1]
-            ),
-            TimerRecordWithLabel(
-                record = TimerRecord(
-                    id = 103,
-                    value = 1200,
-                    startTimestamp = todayMillis - 10_800_000L,
-                    labelId = 3,
-                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
-                ),
-                label = sampleLabelsWithColor[2]
-            ),
-            TimerRecordWithLabel(
-                record = TimerRecord(
-                    id = 104,
-                    value = 900,
-                    startTimestamp = todayMillis - 14_400_000L,
-                    labelId = null,
-                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
-                ),
-                label = null
-            )
-        )
-    }
+    val index = remember { previewIndex() }
 
     TimerTheme {
         Surface(
@@ -581,19 +587,10 @@ fun DonutWidgetLandscapePreview() {
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 DonutWidget(
-                    labels = sampleLabelsWithColor,
-                    index = buildActivityIndex(
-                        records = todayRecords,
-                        labels = sampleLabelsWithColor,
-                        zoneId = ZoneId.systemDefault()
-                    ),
+                    labels = previewLabels,
+                    index = index,
                     height = 280.dp,
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }
@@ -605,51 +602,7 @@ fun DonutWidgetLandscapePreview() {
 fun DonutWidgetPreview(
     @PreviewParameter(HeaderPreviewProvider::class) state: HeaderPreviewState
 ) {
-    val todayMillis = System.currentTimeMillis()
-    val todayRecords = remember(todayMillis) {
-        listOf(
-            TimerRecordWithLabel(
-                record = TimerRecord(
-                    id = 101,
-                    value = 2700,
-                    startTimestamp = todayMillis - 3_600_000L,
-                    labelId = 1,
-                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
-                ),
-                label = sampleLabelsWithColor[0]
-            ),
-            TimerRecordWithLabel(
-                record = TimerRecord(
-                    id = 102,
-                    value = 1800,
-                    startTimestamp = todayMillis - 7_200_000L,
-                    labelId = 2,
-                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
-                ),
-                label = sampleLabelsWithColor[1]
-            ),
-            TimerRecordWithLabel(
-                record = TimerRecord(
-                    id = 103,
-                    value = 1200,
-                    startTimestamp = todayMillis - 10_800_000L,
-                    labelId = 3,
-                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
-                ),
-                label = sampleLabelsWithColor[2]
-            ),
-            TimerRecordWithLabel(
-                record = TimerRecord(
-                    id = 104,
-                    value = 900,
-                    startTimestamp = todayMillis - 14_400_000L,
-                    labelId = null,
-                    dateTimeMode = DateTimePickMode.DATE_AND_TIME
-                ),
-                label = null
-            )
-        )
-    }
+    val index = remember { previewIndex() }
 
     TimerTheme(themeMode = state.themeMode) {
         Surface(
@@ -658,20 +611,11 @@ fun DonutWidgetPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 DonutWidget(
-                    labels = sampleLabelsWithColor,
-                    index = buildActivityIndex(
-                        records = todayRecords,
-                        labels = sampleLabelsWithColor,
-                        zoneId = ZoneId.systemDefault()
-                    ),
+                    labels = previewLabels,
+                    index = index,
                     initialTimeSpan = state.timeSpan,
                     height = 360.dp,
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }
