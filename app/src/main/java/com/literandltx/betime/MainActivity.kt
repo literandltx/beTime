@@ -15,6 +15,7 @@ import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.util.notification.RequestNotificationPermissionOnFirstLaunch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,6 +24,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settingsViewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
             val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle(initialValue = AppThemeMode.SYSTEM)
+
+            RequestNotificationPermissionOnFirstLaunch()
 
             val windowMode = rememberWindowInfo()
 
