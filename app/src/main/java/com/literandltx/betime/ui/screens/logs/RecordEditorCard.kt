@@ -62,6 +62,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.DateTimePickMode
@@ -159,7 +160,7 @@ fun EditorRecordCard(
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = BorderStroke(
-            width = 0.dp,
+            width = Dp.Hairline,
             color = MaterialTheme.colorScheme.outlineVariant
         ),
         elevation = CardDefaults.cardElevation(
@@ -245,13 +246,6 @@ private fun EditorDurationInput(
                 .focusRequester(focusRequester)
         )
 
-//        Text(
-//            text = stringResource(R.string.timeUnitMin),
-//            modifier = Modifier.padding(end = dimensionResource(R.dimen.padding_small)),
-//            style = MaterialTheme.typography.headlineMedium,
-//            color = MaterialTheme.colorScheme.onSurfaceVariant
-//        )
-
         ConfirmIconButton(
             onClick = onConfirm,
             isEnabled = isConfirmEnabled,
@@ -326,21 +320,18 @@ fun EditorDateTimePicker(
             }
         }
 
-//        val paddingModifier = if (!hasDateTime) Modifier.padding(start = 8.dp) else Modifier
-        val paddingModifier = Modifier.padding(start = 8.dp)
-
         Text(
             text = labelText,
             style = MaterialTheme.typography.bodyMedium,
             color = textColor,
             modifier = Modifier
                 .clip(MaterialTheme.shapes.smallElement)
+                .padding(start = 8.dp)
                 .clickable {
                     pendingMillis = baseMillis
                     isDatePicked = false
                     showDatePicker = true
                 }
-                .then(paddingModifier)
         )
     }
 
@@ -529,7 +520,6 @@ fun EditorLabelPicker(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val activeLabel = labels.find { it.label.id == selectedLabelId }
-    val noLabelText = stringResource(R.string.noLabelMessage)
 
     Box(modifier = modifier) {
         Row(
@@ -547,7 +537,7 @@ fun EditorLabelPicker(
                 modifier = Modifier.size(windowInfo.iconSize())
             )
             Text(
-                text = activeLabel?.label?.name ?: noLabelText,
+                text = activeLabel?.label?.name ?: stringResource(R.string.noLabelMessage),
                 style = MaterialTheme.typography.bodyMedium,
                 color = activeLabel?.color?.composeColor ?: MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -558,7 +548,7 @@ fun EditorLabelPicker(
             onDismissRequest = { expanded = false }
         ) {
             DropdownMenuItem(
-                text = { Text(noLabelText) },
+                text = { Text(stringResource(R.string.noLabelMessage)) },
                 onClick = {
                     onLabelSelected(null)
                     expanded = false

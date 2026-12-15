@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.ui.theme.dialog
@@ -48,7 +49,7 @@ fun ColorWheelSection(
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         border = BorderStroke(
-            width = 0.dp,
+            width = Dp.Hairline,
             color = MaterialTheme.colorScheme.outlineVariant
         ),
         elevation = CardDefaults.cardElevation(
