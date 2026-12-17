@@ -40,7 +40,8 @@ data class DayActivityBucket(
 data class ActivityDataIndex(
     val byDay: Map<Long, DayActivityBucket> = emptyMap(),
     val labelsById: Map<Int, LabelWithColor> = emptyMap(),
-    val allRecords: List<IndexedRecord> = emptyList()
+    val allRecords: List<IndexedRecord> = emptyList(),
+    val maxPinnedDurationSeconds: Int = 0
 )
 
 data class ActivityUiState(
@@ -103,6 +104,7 @@ internal fun buildActivityIndex(
         )
     }
 
+    var maxPinnedDurationSeconds = 0
     val groupedByDay = HashMap<Long, MutableList<IndexedRecord>>()
     val allIndexed = ArrayList<IndexedRecord>(records.size)
 
@@ -133,6 +135,9 @@ internal fun buildActivityIndex(
         if (isPinnedToDay) {
             val epochDay = zdt.toLocalDate().toEpochDay()
             groupedByDay.getOrPut(epochDay) { ArrayList() }.add(indexed)
+            if (indexed.durationSeconds > maxPinnedDurationSeconds) {
+                maxPinnedDurationSeconds = indexed.durationSeconds
+            }
         }
     }
 
@@ -150,6 +155,7 @@ internal fun buildActivityIndex(
     return ActivityDataIndex(
         byDay = buckets,
         labelsById = labelsById,
-        allRecords = allIndexed
+        allRecords = allIndexed,
+        maxPinnedDurationSeconds = maxPinnedDurationSeconds
     )
 }

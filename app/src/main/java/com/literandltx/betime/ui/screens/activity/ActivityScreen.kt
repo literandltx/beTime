@@ -100,7 +100,8 @@ fun ActivityScreenContent(
         density,
         bottomHeight,
         headerHeightPx,
-        isLandscape
+        isLandscape,
+        windowInfo
     ) {
         calculateWidgetHeight(
             screenHeight = screenHeight,

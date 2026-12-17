@@ -5,11 +5,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,12 +57,17 @@ import com.literandltx.betime.util.DEFAULT_PADDING_CHAR
 import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+
+private const val SECONDS_PER_DAY = 86_400.0
 
 enum class GridLineMode {
     ALL,
@@ -81,7 +89,8 @@ data class CalendarWidgetConfig(
     val blockCornerRadius: Dp = 4.dp,
     val columnSpacing: Dp = 4.dp,
     val hourAxisWidth: Dp = 16.dp,
-    val hourAxisTopPadding: Dp = 18.dp,
+    val dayLabelHeight: Dp = 16.dp,
+    val dayLabelSpacing: Dp = 6.dp,
     val hourLabelFontSize: TextUnit = 10.sp,
     val dayLabelFontSize: TextUnit = 11.sp,
     val fallbackBlockColor: Color = Color.Gray,
@@ -94,6 +103,7 @@ data class CalendarWidgetConfig(
     val gridLineHorizontalPadding: Dp = 0.dp,
     val gridLineColor: Color? = null
 ) {
+    val hourAxisTopPadding: Dp get() = dayLabelHeight + dayLabelSpacing
     val totalHours: Float = (endHour - startHour).coerceAtLeast(1).toFloat()
     val allGridHours: List<Int> = ((startHour + 1) until endHour).toList()
     val majorHourMarks: List<Int> = allGridHours.filter { (it - startHour) % majorHourStep == 0 }
@@ -135,12 +145,14 @@ fun CalendarWidget(
         startOfWeekDate(LocalDate.now(), config.firstDayOfWeek).plusWeeks(timeOffset.toLong())
     }
 
-    val daysData = remember(weekStartDate, index, config, context) {
+    val today = LocalDate.now()
+    val daysData = remember(weekStartDate, index, config, context, today) {
         buildWeekColumnsFromIndex(
             weekStart = weekStartDate,
             index = index,
             config = config,
-            context = context
+            context = context,
+            zoneId = ZoneId.systemDefault()
         )
     }
 
@@ -191,6 +203,8 @@ private fun WeekTimelineGrid(
     val swipeModifier = if (config.enableSwipeNavigation) {
         Modifier.pointerInput(config.swipeThresholdPx) {
             detectHorizontalDragGestures(
+                onDragStart = { dragTotalOffset = 0f },
+                onDragCancel = { dragTotalOffset = 0f },
                 onDragEnd = {
                     when {
                         dragTotalOffset > config.swipeThresholdPx -> onSwipePrevious()
@@ -246,16 +260,25 @@ private fun HourAxisColumn(
     config: CalendarWidgetConfig,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    BoxWithConstraints(modifier = modifier) {
+        val totalPx = constraints.maxHeight.toFloat()
+
         hourMarks.forEach { hour ->
+            val fraction = (hour - config.startHour) / config.totalHours
             Text(
                 text = hour.toString().padStart(2, DEFAULT_PADDING_CHAR),
                 fontSize = config.hourLabelFontSize,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .layout { measurable, c ->
+                        val placeable = measurable.measure(c)
+                        layout(placeable.width, 0) {
+                            placeable.place(0, (totalPx * fraction - placeable.height / 2f).roundToInt())
+                        }
+                    }
             )
         }
     }
@@ -273,19 +296,27 @@ private fun DayTrackColumn(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(config.dayLabelSpacing)
     ) {
-        Text(
-            text = dayColumn.label,
-            fontSize = config.dayLabelFontSize,
-            fontWeight = FontWeight.Bold,
-            color = if (dayColumn.isToday) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            textAlign = TextAlign.Center
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(config.dayLabelHeight),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = dayColumn.label,
+                fontSize = config.dayLabelFontSize,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                color = if (dayColumn.isToday) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                textAlign = TextAlign.Center
+            )
+        }
 
         Canvas(
             modifier = Modifier
@@ -331,8 +362,11 @@ private fun DayTrackColumn(
             val blockWidth = (totalWidth - blockPadPx * 2f).coerceAtLeast(0f)
 
             for (block in dayColumn.blocks) {
-                val blockTopPx = totalHeight * block.topFraction
-                val blockHeightPx = (totalHeight * block.heightFraction).coerceAtLeast(minBlockHeightPx)
+                val blockHeightPx = (totalHeight * block.heightFraction)
+                    .coerceAtLeast(minBlockHeightPx)
+                    .coerceAtMost(totalHeight)
+                val blockTopPx = (totalHeight * block.topFraction)
+                    .coerceAtMost(totalHeight - blockHeightPx)
 
                 drawRoundRect(
                     color = block.color,
@@ -349,43 +383,59 @@ private fun buildWeekColumnsFromIndex(
     weekStart: LocalDate,
     index: ActivityDataIndex,
     config: CalendarWidgetConfig,
-    context: Context
+    context: Context,
+    zoneId: ZoneId
 ): List<DayColumnData> {
     val today = LocalDate.now()
     val formatter = DateTimeFormatter.ofPattern(config.dayHeaderFormat, config.locale)
     val noLabelText = context.getString(R.string.noLabelMessage)
 
+    val lookBackDays = ceil(index.maxPinnedDurationSeconds / SECONDS_PER_DAY).toLong() + 1L
+
+    val visibleFromHour = config.startHour.toFloat()
+    val visibleToHour = config.endHour.toFloat()
+
     return (0 until 7).map { dayOffset ->
         val dayDate = weekStart.plusDays(dayOffset.toLong())
-        val bucket = index.byDay[dayDate.toEpochDay()]
-        val dayRecords = bucket?.records.orEmpty()
-            .filter { it.dateTimeMode != DateTimePickMode.DATE_ONLY }
+        val dayStartMs = dayDate.atStartOfDay(zoneId).toInstant().toEpochMilli()
+        val dayEndMs = dayDate.plusDays(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
 
-        val blocks = dayRecords.mapNotNull { rec ->
-            val durationHours = rec.durationSeconds / 3600f
-            val endHourFloat = rec.startHourFloat + durationHours
+        val blocks = ArrayList<TimelineBlock>()
 
-            val visibleStart = rec.startHourFloat.coerceIn(
-                config.startHour.toFloat(),
-                config.endHour.toFloat()
-            )
-            val visibleEnd = endHourFloat.coerceIn(
-                config.startHour.toFloat(),
-                config.endHour.toFloat()
-            )
-            val visibleDuration = visibleEnd - visibleStart
+        for (daysBack in lookBackDays downTo 0L) {
+            val sourceDay = dayDate.minusDays(daysBack)
+            val bucket = index.byDay[sourceDay.toEpochDay()] ?: continue
 
-            if (visibleDuration <= 0f) return@mapNotNull null
+            for (rec in bucket.records) {
+                if (rec.dateTimeMode == DateTimePickMode.DATE_ONLY) continue
 
-            val labelWithColor = rec.label
+                val recStartMs = rec.startTimestampMillis
+                val recEndMs = recStartMs + rec.durationSeconds.coerceAtLeast(0) * 1000L
 
-            TimelineBlock(
-                id = rec.id.toString(),
-                topFraction = (visibleStart - config.startHour) / config.totalHours,
-                heightFraction = visibleDuration / config.totalHours,
-                color = labelWithColor?.color?.composeColor ?: config.fallbackBlockColor,
-                labelName = labelWithColor?.label?.name ?: noLabelText
-            )
+                val partStartMs = maxOf(recStartMs, dayStartMs)
+                val partEndMs = minOf(recEndMs, dayEndMs)
+                if (partEndMs <= partStartMs) continue
+
+                val startHour = hourOfDay(partStartMs, dayStartMs, dayEndMs, zoneId)
+                val endHour = hourOfDay(partEndMs, dayStartMs, dayEndMs, zoneId)
+
+                val visibleStart = startHour.coerceIn(visibleFromHour, visibleToHour)
+                val visibleEnd = endHour.coerceIn(visibleFromHour, visibleToHour)
+                val visibleDuration = visibleEnd - visibleStart
+                if (visibleDuration <= 0f) continue
+
+                val labelWithColor = rec.label
+
+                blocks.add(
+                    TimelineBlock(
+                        id = "${rec.id}_${dayDate.toEpochDay()}",
+                        topFraction = (visibleStart - config.startHour) / config.totalHours,
+                        heightFraction = visibleDuration / config.totalHours,
+                        color = labelWithColor?.color?.composeColor ?: config.fallbackBlockColor,
+                        labelName = labelWithColor?.label?.name ?: noLabelText
+                    )
+                )
+            }
         }
 
         DayColumnData(
@@ -395,6 +445,14 @@ private fun buildWeekColumnsFromIndex(
             blocks = blocks
         )
     }
+}
+
+private fun hourOfDay(millis: Long, dayStartMs: Long, dayEndMs: Long, zoneId: ZoneId): Float {
+    if (millis <= dayStartMs) return 0f
+    if (millis >= dayEndMs) return 24f
+    val t = Instant.ofEpochMilli(millis).atZone(zoneId)
+
+    return t.hour + t.minute / 60f + t.second / 3600f
 }
 
 private fun startOfWeekDate(date: LocalDate, firstDayOfWeek: Int): LocalDate {
@@ -408,6 +466,7 @@ private fun startOfWeekDate(date: LocalDate, firstDayOfWeek: Int): LocalDate {
         Calendar.SATURDAY -> DayOfWeek.SATURDAY
         else -> DayOfWeek.MONDAY
     }
+
     return date.with(TemporalAdjusters.previousOrSame(targetDow))
 }
 
