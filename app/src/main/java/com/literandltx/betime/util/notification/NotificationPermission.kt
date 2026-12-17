@@ -1,4 +1,4 @@
-package com.literandltx.betime.util
+package com.literandltx.betime.util.notification
 
 import android.Manifest
 import android.content.Context

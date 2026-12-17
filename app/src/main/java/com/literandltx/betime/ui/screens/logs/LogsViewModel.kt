@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.literandltx.betime.data.model.DateTimePickMode
-import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerRecord

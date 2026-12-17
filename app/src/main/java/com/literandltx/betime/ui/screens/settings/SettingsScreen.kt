@@ -17,7 +17,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Vibration
@@ -39,7 +38,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.theme.TimerTheme
-import com.literandltx.betime.util.rememberNotificationPermissionState
+import com.literandltx.betime.util.notification.rememberNotificationPermissionState
 
 @Composable
 fun SettingsScreen(
@@ -230,7 +229,7 @@ private fun AppearanceSection(
                         enabled = true
                     )
                     .clickable { expanded = true },
-                headlineContent = { Text(stringResource(R.string.appThemeTitle)) },
+                content = { Text(stringResource(R.string.appThemeTitle)) },
                 supportingContent = { Text(themeLabel) },
                 leadingContent = {
                     Icon(

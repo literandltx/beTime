@@ -1,7 +1,6 @@
 package com.literandltx.betime.ui.screens.preset.labels
 
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.ui.graphics.Color
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
