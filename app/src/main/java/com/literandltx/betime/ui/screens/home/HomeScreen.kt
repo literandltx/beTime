@@ -98,6 +98,7 @@ fun HomeScreen(
 ) {
     val uiState by homeViewModel.homeUiState.collectAsState()
     val timerState by homeViewModel.timerState.collectAsState()
+    val isFocusMode by homeViewModel.isFocusMode.collectAsState()
 
     val windowInfo = rememberWindowInfo()
     val timerSettings = rememberHomeTimerSettings(settingsViewModel = settingsViewModel)
@@ -119,6 +120,7 @@ fun HomeScreen(
         uiState = uiState,
         windowInfo = windowInfo,
         timerState = timerState,
+        isFocusMode = isFocusMode,
         timerSettings = timerSettings,
         onTimerToggle = { homeViewModel.toggleTimer() },
         onTimerReset = { homeViewModel.resetTimer() },
@@ -138,6 +140,7 @@ fun HomeScreenContent(
     timerSettings: HomeTimerSettings,
     modifier: Modifier = Modifier,
     timerState: TimerUiState = TimerUiState(),
+    isFocusMode: Boolean = false,
     onTimerToggle: () -> Unit = {},
     onTimerReset: () -> Unit = {},
     onAddMinute: () -> Unit = {},
@@ -156,7 +159,7 @@ fun HomeScreenContent(
     val statusBarTop = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding()
 
-    ImmersiveModeEffect(enabled = timerState.isFocusMode && !isModalOpen)
+    ImmersiveModeEffect(enabled = isFocusMode && !isModalOpen)
 
     Box(modifier = modifier.fillMaxSize()) {
         BoxWithConstraints(
@@ -178,7 +181,7 @@ fun HomeScreenContent(
                 LandscapeHomeLayout(
                     timerState = timerState,
                     activeLabel = activeLabel,
-                    areControlsVisible = !timerState.isFocusMode,
+                    areControlsVisible = !isFocusMode,
                     windowInfo = windowInfo,
                     timerSettings = timerSettings,
                     contentPadding = layoutMetrics.screenPadding,
@@ -194,7 +197,7 @@ fun HomeScreenContent(
                 PortraitHomeLayout(
                     timerState = timerState,
                     activeLabel = activeLabel,
-                    areControlsVisible = !timerState.isFocusMode,
+                    areControlsVisible = !isFocusMode,
                     windowInfo = windowInfo,
                     timerSettings = timerSettings,
                     contentPadding = layoutMetrics.screenPadding,

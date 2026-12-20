@@ -46,13 +46,7 @@ data class TimerUiState(
     val timeLeft: Int = DEFAULT_INITIAL_TIME_SECONDS,
     val isRunning: Boolean = false,
     val isCustomSession: Boolean = false
-) {
-    val elapsedSeconds: Int
-        get() = totalSeconds - timeLeft
-
-    val isFocusMode: Boolean
-        get() = isRunning && elapsedSeconds >= FOCUS_MODE_AFTER_SECONDS
-}
+)
 
 class HomeViewModel(
     labelsRepository: LabelsRepository,
@@ -85,6 +79,11 @@ class HomeViewModel(
     private val _timerState = MutableStateFlow(TimerUiState())
     val timerState: StateFlow<TimerUiState> = _timerState.asStateFlow()
 
+    private val _isFocusMode = MutableStateFlow(false)
+    /** True after FOCUS_MODE_AFTER_SECONDS of continuous running since the last start/resume. */
+    val isFocusMode: StateFlow<Boolean> = _isFocusMode.asStateFlow()
+
+    private var focusModeJob: Job? = null
     private var timerJob: Job? = null
     private var timerDeadline: Long? = null
     private var remainingMillisOnPause: Long? = null
@@ -199,6 +198,8 @@ class HomeViewModel(
             }
         }
 
+        scheduleFocusMode()
+
         Log.d(TAG, "Timer started with ${initialDisplaySeconds}s left")
     }
 
@@ -206,6 +207,7 @@ class HomeViewModel(
         val deadline = timerDeadline ?: return
         val remainingMillis = (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
 
+        cancelFocusMode()
         timerJob?.cancel()
         timerJob = null
         timerDeadline = null
@@ -392,7 +394,23 @@ class HomeViewModel(
         Log.d(TAG, "App returned to foreground.")
     }
 
+    private fun scheduleFocusMode() {
+        focusModeJob?.cancel()
+        _isFocusMode.value = false
+        focusModeJob = viewModelScope.launch {
+            delay((FOCUS_MODE_AFTER_SECONDS * 1000L).milliseconds)
+            _isFocusMode.value = true
+        }
+    }
+
+    private fun cancelFocusMode() {
+        focusModeJob?.cancel()
+        focusModeJob = null
+        _isFocusMode.value = false
+    }
+
     private fun clearTimerRunState() {
+        cancelFocusMode()
         timerJob?.cancel()
         timerJob = null
         timerDeadline = null
