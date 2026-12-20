@@ -10,6 +10,10 @@ class OfflineTimerRecordRepository(
     private val timerRecordDao: TimerRecordDao
 ) : TimerRecordRepository {
 
+    override fun observeAllTimerRecords(): Flow<List<TimerRecordWithLabel>> {
+        return timerRecordDao.observeAllTimerRecords()
+    }
+
     override suspend fun insert(record: TimerRecord) {
         timerRecordDao.insert(record)
     }
@@ -24,10 +28,6 @@ class OfflineTimerRecordRepository(
 
     override suspend fun delete(record: TimerRecord) {
         timerRecordDao.delete(record)
-    }
-
-    override fun getAllTimerRecords(): Flow<List<TimerRecordWithLabel>> {
-        return timerRecordDao.getAllTimerRecordDetails()
     }
 
 }

@@ -11,19 +11,9 @@ class OfflineLabelsRepository(
     private val labelDao: LabelDao
 ) : LabelsRepository {
 
-    override fun getAllLabelsStream(): Flow<List<Label>> = labelDao.getAllLabels()
+    override fun observeAllLabelsWithColor(): Flow<List<LabelWithColor>> = labelDao.observeAllLabelsWithColor()
 
-    override fun getAllLabelsWithColorStream(): Flow<List<LabelWithColor>> = labelDao.getAllLabelsWithColor()
-
-    override fun getRootLabelsStream(): Flow<List<Label>> = labelDao.getRootLabels()
-
-    override fun getSubLabelsStream(parentId: Int): Flow<List<Label>> = labelDao.getSubLabels(parentId)
-
-    override fun getLabelStream(id: Int): Flow<Label?> = labelDao.getLabel(id)
-
-    override fun getLabelWithColorStream(id: Int): Flow<LabelWithColor?> = labelDao.getLabelWithColor(id)
-
-    override suspend fun insertLabel(label: Label) {
+    override suspend fun insert(label: Label) {
         validateHierarchy(label)
         labelDao.insert(label)
     }
@@ -33,14 +23,14 @@ class OfflineLabelsRepository(
         labelDao.insertAll(labels)
     }
 
-    override suspend fun deleteLabel(label: Label) = labelDao.delete(label)
+    override suspend fun delete(label: Label) = labelDao.delete(label)
 
-    override suspend fun updateLabel(label: Label) {
+    override suspend fun update(label: Label) {
         validateHierarchy(label)
         labelDao.update(label)
     }
 
-    override suspend fun updateLabels(labels: List<Label>) {
+    override suspend fun updateAll(labels: List<Label>) {
         labels.forEach { validateHierarchy(it) }
         labelDao.updateLabels(labels)
     }
@@ -64,7 +54,7 @@ class OfflineLabelsRepository(
             throw IllegalArgumentException("Label cannot be its own parent")
         }
 
-        val parent = labelDao.getLabel(targetParentId).firstOrNull()
+        val parent = labelDao.observeLabel(targetParentId).firstOrNull()
             ?: throw IllegalArgumentException("Parent label with id=$targetParentId does not exist")
 
         if (parent.parentId != null) {
@@ -75,4 +65,5 @@ class OfflineLabelsRepository(
             throw IllegalArgumentException("Label with existing sub-labels cannot become a sub-label")
         }
     }
+
 }

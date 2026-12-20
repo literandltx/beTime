@@ -49,6 +49,7 @@ import com.literandltx.betime.ui.screens.activity.shared.HeaderPreviewState
 import com.literandltx.betime.ui.screens.activity.shared.TimeSelectorModal
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -536,13 +537,6 @@ private val previewLabels = sampleLabelsWithColor + LabelWithColor(
         orderIndex = 99
     ),
     color = LabelColor(id = 99, colorArgb = 0xFFE64A19.toInt(), orderIndex = 99)
-)
-
-private val previewWindowInfo = WindowInfo(
-    widthSizeClass = WindowWidthSizeClass.Compact,
-    heightSizeClass = WindowHeightSizeClass.Medium,
-    isLandscape = false,
-    isImeVisible = false
 )
 
 private fun previewIndex(nowMillis: Long = System.currentTimeMillis()): ActivityDataIndex {

@@ -47,9 +47,8 @@ internal object CsvSchema {
         var i = 0
 
         while (i < line.length) {
-            val c = line[i]
-            when {
-                c == '"' -> {
+            when (val c = line[i]) {
+                '"' -> {
                     if (inQuotes && i + 1 < line.length && line[i + 1] == '"') {
                         current.append('"')
                         i++
@@ -57,7 +56,7 @@ internal object CsvSchema {
                         inQuotes = !inQuotes
                     }
                 }
-                c == ',' && !inQuotes -> {
+                ',' if !inQuotes -> {
                     result.add(current.toString())
                     current.clear()
                 }

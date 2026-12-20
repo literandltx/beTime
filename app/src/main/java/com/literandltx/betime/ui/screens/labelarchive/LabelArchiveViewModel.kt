@@ -20,7 +20,7 @@ class LabelArchiveViewModel(
     val labelRepository: LabelsRepository,
 ) : ViewModel() {
 
-    val labelArchiveUiState: StateFlow<LabelArchiveUiState> = labelRepository.getAllLabelsWithColorStream()
+    val labelArchiveUiState: StateFlow<LabelArchiveUiState> = labelRepository.observeAllLabelsWithColor()
         .map { labels ->
             LabelArchiveUiState(
                 labelList = labels

@@ -14,33 +14,12 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface LabelDao {
 
-    @Query("SELECT * FROM labels ORDER BY order_index ASC")
-    fun getAllLabels(): Flow<List<Label>>
-
-    @Query("SELECT * FROM labels WHERE parent_id IS NULL ORDER BY order_index ASC")
-    fun getRootLabels(): Flow<List<Label>>
-
-    @Query("SELECT * FROM labels WHERE parent_id = :parentId ORDER BY order_index ASC")
-    fun getSubLabels(parentId: Int): Flow<List<Label>>
-
     @Query("SELECT * FROM labels WHERE id = :id")
-    fun getLabel(id: Int): Flow<Label?>
+    fun observeLabel(id: Int): Flow<Label?>
 
     @Transaction
     @Query("SELECT * FROM labels ORDER BY order_index ASC")
-    fun getAllLabelsWithColor(): Flow<List<LabelWithColor>>
-
-    @Transaction
-    @Query("SELECT * FROM labels WHERE parent_id IS NULL ORDER BY order_index ASC")
-    fun getRootLabelsWithColor(): Flow<List<LabelWithColor>>
-
-    @Transaction
-    @Query("SELECT * FROM labels WHERE parent_id = :parentId ORDER BY order_index ASC")
-    fun getSubLabelsWithColor(parentId: Int): Flow<List<LabelWithColor>>
-
-    @Transaction
-    @Query("SELECT * FROM labels WHERE id = :id")
-    fun getLabelWithColor(id: Int): Flow<LabelWithColor?>
+    fun observeAllLabelsWithColor(): Flow<List<LabelWithColor>>
 
     @Query("SELECT EXISTS(SELECT 1 FROM labels WHERE parent_id = :labelId)")
     suspend fun hasSubLabels(labelId: Int): Boolean
@@ -65,4 +44,5 @@ interface LabelDao {
 
     @Delete
     suspend fun delete(label: Label)
+
 }

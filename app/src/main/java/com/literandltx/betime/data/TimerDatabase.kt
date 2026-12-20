@@ -116,7 +116,7 @@ abstract class TimerDatabase : RoomDatabase() {
                 )
             }
 
-            val insertedColors = labelColorDao.getAllColorsOnce()
+            val insertedColors = labelColorDao.findAllColors()
             val colorIds = insertedColors.associate { it.colorArgb to it.id }
 
             val defaultLabels = listOf(

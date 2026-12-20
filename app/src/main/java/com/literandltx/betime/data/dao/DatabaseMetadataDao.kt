@@ -13,4 +13,5 @@ interface DatabaseMetadataDao {
 
     @Insert
     suspend fun insert(metadata: DatabaseMetadata)
+
 }

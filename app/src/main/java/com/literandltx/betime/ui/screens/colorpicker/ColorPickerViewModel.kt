@@ -31,7 +31,7 @@ class ColorPickerViewModel(
 ) : ViewModel() {
 
     val colorPickerUiState: StateFlow<ColorPickerUiState> =
-        labelColorsRepository.getAllColorsStream()
+        labelColorsRepository.observeAllColors()
             .map { labelColors ->
                 ColorPickerUiState(labelColorList = labelColors)
             }
@@ -46,7 +46,7 @@ class ColorPickerViewModel(
 
     fun insert(color: LabelColor) {
         viewModelScope.launch {
-            labelColorsRepository.insertColor(color)
+            labelColorsRepository.insert(color)
         }
     }
 
@@ -60,7 +60,7 @@ class ColorPickerViewModel(
                 )
                 return@launch
             }
-            labelColorsRepository.deleteColor(color)
+            labelColorsRepository.  delete(color)
         }
     }
 

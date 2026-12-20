@@ -14,6 +14,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TimerRecordDao {
 
+    @Transaction
+    @Query("SELECT * FROM timer_records ORDER BY start_timestamp DESC")
+    fun observeAllTimerRecords(): Flow<List<TimerRecordWithLabel>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(record: TimerRecord)
 
@@ -25,9 +29,5 @@ interface TimerRecordDao {
 
     @Delete
     suspend fun delete(record: TimerRecord)
-
-    @Transaction
-    @Query("SELECT * FROM timer_records ORDER BY start_timestamp DESC")
-    fun getAllTimerRecordDetails(): Flow<List<TimerRecordWithLabel>>
 
 }

@@ -59,8 +59,8 @@ class ActivityViewModel(
 ) : ViewModel() {
 
     val activityUiState: StateFlow<ActivityUiState> = combine(
-        labelsRepository.getAllLabelsWithColorStream(),
-        timerRecordRepository.getAllTimerRecords(),
+        labelsRepository.observeAllLabelsWithColor(),
+        timerRecordRepository.observeAllTimerRecords(),
         settingsPreferences.activityWidgetOrderFlow,
         settingsPreferences.bottomNavEnabledFlow
     ) { labels, records, widgetOrder, isBottomNavEnabled ->

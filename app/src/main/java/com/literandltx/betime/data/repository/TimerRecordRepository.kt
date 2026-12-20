@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface TimerRecordRepository {
 
+    fun observeAllTimerRecords(): Flow<List<TimerRecordWithLabel>>
+
     suspend fun insert(record: TimerRecord)
 
     suspend fun insertAll(records: List<TimerRecord>)
@@ -13,7 +15,5 @@ interface TimerRecordRepository {
     suspend fun update(record: TimerRecord)
 
     suspend fun delete(record: TimerRecord)
-
-    fun getAllTimerRecords(): Flow<List<TimerRecordWithLabel>>
 
 }

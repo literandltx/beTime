@@ -9,13 +9,9 @@ class OfflineTimerOptionsRepository(
     private val timerOptionDao: TimerOptionDao
 ) : TimerOptionsRepository {
 
-    override fun getAllTimerOption(): Flow<List<TimerOption>> = timerOptionDao.getAllTimerOption()
-
-    override fun getTimerOption(id: Int): Flow<TimerOption?> = timerOptionDao.getTimerOption(id)
+    override fun observeAllTimerOptions(): Flow<List<TimerOption>> = timerOptionDao.observeAllTimerOptions()
 
     override suspend fun insert(timerOption: TimerOption) = timerOptionDao.insert(timerOption)
-
-    override suspend fun update(timerOption: TimerOption) = timerOptionDao.update(timerOption)
 
     override suspend fun delete(timerOption: TimerOption) = timerOptionDao.delete(timerOption)
 

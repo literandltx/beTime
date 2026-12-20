@@ -34,9 +34,9 @@ class PresetViewModel(
 ) : ViewModel() {
 
     val presetUiState: StateFlow<PresetUiState> = combine(
-        labelsRepository.getAllLabelsWithColorStream(),
-        labelColorsRepository.getAllColorsStream(),
-        timerOptionsRepository.getAllTimerOption(),
+        labelsRepository.observeAllLabelsWithColor(),
+        labelColorsRepository.observeAllColors(),
+        timerOptionsRepository.observeAllTimerOptions(),
         activePresetRepository.observeActivePresetWithDetails()
     ) { labels, colors, options, activePreset ->
         PresetUiState(
@@ -55,7 +55,7 @@ class PresetViewModel(
         viewModelScope.launch {
             val siblingCount = presetUiState.value.labelList.count { it.label.parentId == label.parentId }
             val colorId = resolveColorId(color)
-            labelsRepository.insertLabel(
+            labelsRepository.insert(
                 label.copy(
                     colorId = colorId,
                     orderIndex = siblingCount
@@ -73,19 +73,13 @@ class PresetViewModel(
     fun update(label: Label, color: LabelColor) {
         viewModelScope.launch {
             val colorId = resolveColorId(color)
-            labelsRepository.updateLabel(label.copy(colorId = colorId))
-        }
-    }
-
-    fun update(timerOption: TimerOption) {
-        viewModelScope.launch {
-            timerOptionsRepository.update(timerOption)
+            labelsRepository.update(label.copy(colorId = colorId))
         }
     }
 
     fun delete(label: LabelWithColor) {
         viewModelScope.launch {
-            labelsRepository.deleteLabel(label.label)
+            labelsRepository.delete(label.label)
         }
     }
 
@@ -120,7 +114,7 @@ class PresetViewModel(
             val updated = reorderedList.mapIndexed { index, item ->
                 item.label.copy(orderIndex = index)
             }
-            labelsRepository.updateLabels(updated)
+            labelsRepository.updateAll(updated)
         }
     }
 

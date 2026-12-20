@@ -58,8 +58,8 @@ class HomeViewModel(
     private var wasBackgrounded = false
 
     val homeUiState: StateFlow<HomeUiState> = combine(
-        labelsRepository.getAllLabelsWithColorStream(),
-        timerOptionsRepository.getAllTimerOption(),
+        labelsRepository.observeAllLabelsWithColor(),
+        timerOptionsRepository.observeAllTimerOptions(),
         activePresetRepository.observeActivePresetWithDetails()
     ) { labels, options, activePreset ->
         Log.d(TAG, "State updated: ${labels.size} labels, ${options.size} options")

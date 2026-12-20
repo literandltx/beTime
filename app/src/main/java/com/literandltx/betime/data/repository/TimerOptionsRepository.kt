@@ -5,13 +5,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface TimerOptionsRepository {
 
-    fun getAllTimerOption(): Flow<List<TimerOption>>
-
-    fun getTimerOption(id: Int): Flow<TimerOption?>
+    fun observeAllTimerOptions(): Flow<List<TimerOption>>
 
     suspend fun insert(timerOption: TimerOption)
-
-    suspend fun update(timerOption: TimerOption)
 
     suspend fun delete(timerOption: TimerOption)
 

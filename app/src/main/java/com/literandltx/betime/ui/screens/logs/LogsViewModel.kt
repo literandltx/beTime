@@ -37,9 +37,9 @@ class LogsViewModel(
 ) : ViewModel() {
 
     val logsUiState: StateFlow<LogsUiState> = combine(
-        labelsRepository.getAllLabelsWithColorStream(),
-        timerRecordRepository.getAllTimerRecords(),
-        labelColorsRepository.getAllColorsStream(),
+        labelsRepository.observeAllLabelsWithColor(),
+        timerRecordRepository.observeAllTimerRecords(),
+        labelColorsRepository.observeAllColors(),
         settingsPreferences.logsFabEnabledFlow
     ) { labels, records, colors, isFabEnabled ->
         Log.d(

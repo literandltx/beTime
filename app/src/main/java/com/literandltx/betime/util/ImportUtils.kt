@@ -109,8 +109,6 @@ object CsvImporter {
                         )
                     )
                 }
-
-                Section.NONE -> Unit
             }
         }
 
@@ -126,7 +124,7 @@ suspend fun resolveLabelsForImport(
     drafts: List<ImportedLabelDraft>,
     labelColorsRepository: LabelColorsRepository
 ): List<Label> {
-    val existingColors = labelColorsRepository.getAllColorsOnce()
+    val existingColors = labelColorsRepository.findAllColors()
         .associateBy { it.colorArgb }
         .toMutableMap()
 
@@ -138,7 +136,7 @@ suspend fun resolveLabelsForImport(
             existingColor.id
         } else {
             val nextOrderIndex = existingColors.size
-            val newId = labelColorsRepository.insertColor(
+            val newId = labelColorsRepository.insert(
                 LabelColor(
                     colorArgb = draft.colorArgb,
                     orderIndex = nextOrderIndex
