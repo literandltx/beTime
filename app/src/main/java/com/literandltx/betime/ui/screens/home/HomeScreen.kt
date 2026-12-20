@@ -6,14 +6,11 @@ import android.content.ContextWrapper
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -245,15 +242,13 @@ private fun PortraitHomeLayout(
     onLabelsClick: () -> Unit,
     onMenuVisibilityChanged: (Boolean) -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             CountdownTimer(
@@ -274,8 +269,9 @@ private fun PortraitHomeLayout(
 
         AnimatedVisibility(
             visible = areControlsVisible,
-            enter = fadeIn(tween(400)) + expandVertically(tween(400)),
-            exit = fadeOut(tween(400)) + shrinkVertically(tween(400))
+            enter = fadeIn(tween(400)),
+            exit = fadeOut(tween(400)),
+            modifier = Modifier.align(Alignment.BottomCenter)
         ) {
             HomeBottomControls(
                 activeLabel = activeLabel,
@@ -305,15 +301,13 @@ private fun LandscapeHomeLayout(
     onLabelsClick: () -> Unit,
     onMenuVisibilityChanged: (Boolean) -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             CountdownTimer(
@@ -334,8 +328,9 @@ private fun LandscapeHomeLayout(
 
         AnimatedVisibility(
             visible = areControlsVisible,
-            enter = fadeIn(tween(400)) + expandVertically(tween(400)),
-            exit = fadeOut(tween(400)) + shrinkVertically(tween(400))
+            enter = fadeIn(tween(400)),
+            exit = fadeOut(tween(400)),
+            modifier = Modifier.align(Alignment.BottomCenter)
         ) {
             HomeBottomControls(
                 activeLabel = activeLabel,

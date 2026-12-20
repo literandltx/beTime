@@ -33,8 +33,8 @@ import kotlin.math.ceil
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "HomeViewModel"
-private const val FOCUS_MODE_AFTER_SECONDS = 2 * SECONDS_PER_MINUTE
-//private const val FOCUS_MODE_AFTER_SECONDS = 10
+//private const val FOCUS_MODE_AFTER_SECONDS = 2 * SECONDS_PER_MINUTE
+private const val FOCUS_MODE_AFTER_SECONDS = 10
 
 data class HomeUiState(
     val labelList: List<LabelWithColor> = emptyList(),
