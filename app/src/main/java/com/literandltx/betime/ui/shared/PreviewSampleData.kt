@@ -1,5 +1,7 @@
 package com.literandltx.betime.ui.shared
 
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import com.literandltx.betime.data.model.DateTimePickMode
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelColor
@@ -7,7 +9,15 @@ import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
+import com.literandltx.betime.ui.shared.window.WindowInfo
 import kotlin.collections.listOf
+
+val previewWindowInfo = WindowInfo(
+    widthSizeClass = WindowWidthSizeClass.Compact,
+    heightSizeClass = WindowHeightSizeClass.Medium,
+    isLandscape = false,
+    isImeVisible = false
+)
 
 val sampleTimerOptions = listOf(
     TimerOption(id = 3, value = 15),

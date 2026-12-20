@@ -27,16 +27,16 @@ class MainActivity : ComponentActivity() {
 
             RequestNotificationPermissionOnFirstLaunch()
 
-            val windowMode = rememberWindowInfo()
+            val windowInfo = rememberWindowInfo()
 
             TimerTheme(
                 themeMode = themeMode,
-                windowMode = windowMode.mode
+                windowMode = windowInfo.mode
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    TimerApp()
+                    TimerApp(windowInfo)
                 }
             }
         }
