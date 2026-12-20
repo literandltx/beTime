@@ -1,10 +1,12 @@
 package com.literandltx.betime.ui.screens.home
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,8 +18,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
@@ -33,11 +37,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -86,6 +94,7 @@ fun HomeScreen(
 ) {
     val uiState by homeViewModel.homeUiState.collectAsState()
     val timerState by homeViewModel.timerState.collectAsState()
+    val isFocusMode by homeViewModel.isFocusMode.collectAsState()
 
     val windowInfo = rememberWindowInfo()
     val timerSettings = rememberHomeTimerSettings(settingsViewModel = settingsViewModel)
@@ -107,6 +116,7 @@ fun HomeScreen(
         uiState = uiState,
         windowInfo = windowInfo,
         timerState = timerState,
+        isFocusMode = isFocusMode,
         timerSettings = timerSettings,
         onTimerToggle = { homeViewModel.toggleTimer() },
         onTimerReset = { homeViewModel.resetTimer() },
@@ -126,6 +136,7 @@ fun HomeScreenContent(
     timerSettings: HomeTimerSettings,
     modifier: Modifier = Modifier,
     timerState: TimerUiState = TimerUiState(),
+    isFocusMode: Boolean = false,
     onTimerToggle: () -> Unit = {},
     onTimerReset: () -> Unit = {},
     onAddMinute: () -> Unit = {},
@@ -141,8 +152,10 @@ fun HomeScreenContent(
     val isModalOpen = currentModal != ModalType.NONE
     val horizontalPadding = dimensionResource(R.dimen.padding_content_horizontal)
 
-    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val statusBarTop = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
+    val navBarBottom = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding()
+
+    ImmersiveModeEffect(enabled = isFocusMode && !isModalOpen)
 
     Box(modifier = modifier.fillMaxSize()) {
         BoxWithConstraints(
@@ -164,6 +177,7 @@ fun HomeScreenContent(
                 LandscapeHomeLayout(
                     timerState = timerState,
                     activeLabel = activeLabel,
+                    areControlsVisible = !isFocusMode,
                     windowInfo = windowInfo,
                     timerSettings = timerSettings,
                     contentPadding = layoutMetrics.screenPadding,
@@ -179,6 +193,7 @@ fun HomeScreenContent(
                 PortraitHomeLayout(
                     timerState = timerState,
                     activeLabel = activeLabel,
+                    areControlsVisible = !isFocusMode,
                     windowInfo = windowInfo,
                     timerSettings = timerSettings,
                     contentPadding = layoutMetrics.screenPadding,
@@ -211,6 +226,7 @@ fun HomeScreenContent(
 private fun PortraitHomeLayout(
     timerState: TimerUiState,
     activeLabel: LabelWithColor?,
+    areControlsVisible: Boolean,
     windowInfo: WindowInfo,
     timerSettings: HomeTimerSettings,
     contentPadding: PaddingValues,
@@ -222,15 +238,13 @@ private fun PortraitHomeLayout(
     onLabelsClick: () -> Unit,
     onMenuVisibilityChanged: (Boolean) -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             CountdownTimer(
@@ -249,14 +263,17 @@ private fun PortraitHomeLayout(
             )
         }
 
-        HomeBottomControls(
-            activeLabel = activeLabel,
-            windowInfo = windowInfo,
-            isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
-            isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
-            onTimersClick = onTimersClick,
-            onLabelsClick = onLabelsClick
-        )
+        if (areControlsVisible) {
+            HomeBottomControls(
+                activeLabel = activeLabel,
+                windowInfo = windowInfo,
+                isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
+                isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
+                onTimersClick = onTimersClick,
+                onLabelsClick = onLabelsClick,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
     }
 }
 
@@ -264,6 +281,7 @@ private fun PortraitHomeLayout(
 private fun LandscapeHomeLayout(
     timerState: TimerUiState,
     activeLabel: LabelWithColor?,
+    areControlsVisible: Boolean,
     windowInfo: WindowInfo,
     timerSettings: HomeTimerSettings,
     contentPadding: PaddingValues,
@@ -275,15 +293,13 @@ private fun LandscapeHomeLayout(
     onLabelsClick: () -> Unit,
     onMenuVisibilityChanged: (Boolean) -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             CountdownTimer(
@@ -302,14 +318,17 @@ private fun LandscapeHomeLayout(
             )
         }
 
-        HomeBottomControls(
-            activeLabel = activeLabel,
-            windowInfo = windowInfo,
-            isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
-            isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
-            onTimersClick = onTimersClick,
-            onLabelsClick = onLabelsClick
-        )
+        if (areControlsVisible) {
+            HomeBottomControls(
+                activeLabel = activeLabel,
+                windowInfo = windowInfo,
+                isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
+                isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
+                onTimersClick = onTimersClick,
+                onLabelsClick = onLabelsClick,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
     }
 }
 
@@ -512,6 +531,32 @@ fun TimersModalContent(
             }
         }
     }
+}
+
+@Composable
+private fun ImmersiveModeEffect(enabled: Boolean) {
+    val view = LocalView.current
+
+    DisposableEffect(enabled) {
+        val window = view.context.findActivity()?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+
+        if (enabled && controller != null) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+
+        onDispose {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable
