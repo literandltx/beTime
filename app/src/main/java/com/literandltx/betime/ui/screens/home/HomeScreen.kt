@@ -4,10 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -267,19 +263,15 @@ private fun PortraitHomeLayout(
             )
         }
 
-        AnimatedVisibility(
-            visible = areControlsVisible,
-            enter = fadeIn(tween(400)),
-            exit = fadeOut(tween(400)),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
+        if (areControlsVisible) {
             HomeBottomControls(
                 activeLabel = activeLabel,
                 windowInfo = windowInfo,
                 isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
                 isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
                 onTimersClick = onTimersClick,
-                onLabelsClick = onLabelsClick
+                onLabelsClick = onLabelsClick,
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
     }
@@ -326,19 +318,15 @@ private fun LandscapeHomeLayout(
             )
         }
 
-        AnimatedVisibility(
-            visible = areControlsVisible,
-            enter = fadeIn(tween(400)),
-            exit = fadeOut(tween(400)),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
+        if (areControlsVisible) {
             HomeBottomControls(
                 activeLabel = activeLabel,
                 windowInfo = windowInfo,
                 isTimerButtonEnabled = timerSettings.isTimerButtonEnabled,
                 isLabelButtonEnabled = timerSettings.isLabelButtonEnabled,
                 onTimersClick = onTimersClick,
-                onLabelsClick = onLabelsClick
+                onLabelsClick = onLabelsClick,
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
     }
