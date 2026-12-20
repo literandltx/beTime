@@ -33,6 +33,7 @@ import kotlin.math.ceil
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "HomeViewModel"
+private const val FOCUS_MODE_AFTER_SECONDS = 2 * SECONDS_PER_MINUTE
 
 data class HomeUiState(
     val labelList: List<LabelWithColor> = emptyList(),
@@ -45,7 +46,13 @@ data class TimerUiState(
     val timeLeft: Int = DEFAULT_INITIAL_TIME_SECONDS,
     val isRunning: Boolean = false,
     val isCustomSession: Boolean = false
-)
+) {
+    val elapsedSeconds: Int
+        get() = totalSeconds - timeLeft
+
+    val isFocusMode: Boolean
+        get() = isRunning && elapsedSeconds >= FOCUS_MODE_AFTER_SECONDS
+}
 
 class HomeViewModel(
     labelsRepository: LabelsRepository,
