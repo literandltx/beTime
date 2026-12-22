@@ -38,6 +38,7 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
 import com.literandltx.betime.ui.shared.LabelOptionsMenu
 import com.literandltx.betime.ui.shared.ReorderHandleIcon
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -188,12 +189,7 @@ private fun LabelCardPreview(
                     onDeleteClick = { },
                     onArchiveClick = { },
                     onToggleClick = { },
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }

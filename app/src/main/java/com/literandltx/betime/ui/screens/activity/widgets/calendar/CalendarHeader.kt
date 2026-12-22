@@ -21,6 +21,7 @@ import com.literandltx.betime.ui.screens.activity.shared.RangeSelectorButton
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.shared.NextIconButton
 import com.literandltx.betime.ui.shared.PreviousIconButton
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -85,12 +86,7 @@ fun HeaderPreview(
                     onPrevClick = { },
                     onNextClick = { },
                     onRangeClick = { },
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }

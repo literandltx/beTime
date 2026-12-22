@@ -19,6 +19,7 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.AddIconButton
 import com.literandltx.betime.ui.shared.EditIconButton
 import com.literandltx.betime.ui.shared.SectionHeader
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -59,12 +60,7 @@ fun TimersHeaderPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 TimersHeader(
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    ),
+                    windowInfo = previewWindowInfo,
                     onStartAddClick = {},
                     onEditClick = {}
                 )

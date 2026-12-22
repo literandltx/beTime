@@ -62,6 +62,7 @@ import com.literandltx.betime.ui.shared.GenericModal
 import com.literandltx.betime.ui.shared.LabelIconTextButton
 import com.literandltx.betime.ui.shared.SelectableChip
 import com.literandltx.betime.ui.shared.TimerIconButton
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
@@ -619,12 +620,7 @@ fun HomeScreenPreview(
                     labelList = sampleLabelsWithColor.take(3),
                     timerOptions = sampleTimerOptions,
                 ),
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                ),
+                windowInfo = previewWindowInfo,
                 onLabelSelected = {},
                 onTimerSelected = {},
                 timerSettings = HomeTimerSettings()
@@ -649,12 +645,7 @@ fun HomeModalsProcessLabelsFullscreenPreview(
                 timers = emptyList(),
                 activeLabel = sampleLabelsWithColor.take(3).first(),
                 activeTimer = null,
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                ),
+                windowInfo = previewWindowInfo,
                 onLabelSelected = {},
                 onTimerSelected = {},
                 onDismiss = {}
@@ -679,12 +670,7 @@ fun HomeModalsProcessTimersFullscreenPreview(
                 timers = sampleTimerOptions.take(4),
                 activeLabel = null,
                 activeTimer = sampleTimerOptions[3],
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                ),
+                windowInfo = previewWindowInfo,
                 onLabelSelected = {},
                 onTimerSelected = {},
                 onDismiss = {}

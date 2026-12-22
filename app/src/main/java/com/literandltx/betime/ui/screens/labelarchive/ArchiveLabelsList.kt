@@ -28,6 +28,7 @@ import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleArchiveLabelsWithColor
@@ -156,12 +157,7 @@ private fun ArchiveLabelsListPreview(
             ArchiveLabelsList(
                 labels = sampleArchiveLabelsWithColor,
                 onUnarchiveLabel = {},
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                ),
+                windowInfo = previewWindowInfo,
                 modifier = Modifier.padding(
                     dimensionResource(R.dimen.padding_content_horizontal)
                 )
@@ -183,12 +179,7 @@ private fun ArchiveLabelsListEmptyPreview(
             ArchiveLabelsList(
                 labels = emptyList(),
                 onUnarchiveLabel = {},
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                ),
+                windowInfo = previewWindowInfo,
                 modifier = Modifier.padding(
                     dimensionResource(R.dimen.padding_content_horizontal)
                 )

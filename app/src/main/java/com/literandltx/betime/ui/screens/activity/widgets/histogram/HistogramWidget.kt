@@ -50,6 +50,7 @@ import com.literandltx.betime.ui.screens.activity.shared.LabelSelectorModal
 import com.literandltx.betime.ui.screens.activity.shared.ThreeOptionTimeSelectorModal
 import com.literandltx.betime.ui.screens.activity.shared.TimeSpan
 import com.literandltx.betime.ui.screens.activity.shared.WidgetContainer
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleLabelsWithColor
@@ -628,12 +629,7 @@ fun HistogramWidgetPreview(
                     labels = sampleLabelsWithColor,
                     height = 320.dp,
                     showComparison = true,
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }

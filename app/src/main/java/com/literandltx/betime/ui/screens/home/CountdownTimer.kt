@@ -61,6 +61,7 @@ import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.HourglassIcon
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -815,12 +816,7 @@ private fun CountdownTimerDefaultPreview(
                 CountdownTimer(
                     timeLeft = 1500,
                     totalTimeSeconds = 1800,
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    ),
+                    windowInfo = previewWindowInfo,
                     timerSettings = HomeTimerSettings(),
                 )
             }

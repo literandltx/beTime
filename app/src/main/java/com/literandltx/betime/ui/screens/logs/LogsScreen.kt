@@ -54,9 +54,11 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
-import com.literandltx.betime.ui.shared.window.rememberWindowInfo
+import com.literandltx.betime.ui.shared.window.LocalWindowInfo
+import com.literandltx.betime.ui.shared.window.rememberIsImeVisible
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
@@ -71,7 +73,7 @@ fun LogsScreen(
     viewModel: LogsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.logsUiState.collectAsStateWithLifecycle()
-    val windowInfo: WindowInfo = rememberWindowInfo()
+    val windowInfo = LocalWindowInfo.current
 
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -179,8 +181,9 @@ fun LogsScreenContent(
     val recordDeletedMessage = stringResource(R.string.recordDeletedMessage)
     val undoActionLabel = stringResource(R.string.undoAction)
 
+    val isImeVisible = rememberIsImeVisible()
     val bottomPadding by animateDpAsState(
-        targetValue = if (windowInfo.isImeVisible) 0.dp else 24.dp,
+        targetValue = if (isImeVisible) 0.dp else 24.dp,
         label = "logsBottomPadding"
     )
 
@@ -226,7 +229,7 @@ fun LogsScreenContent(
                 )
         ) {
             AnimatedVisibility(
-                visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
+                visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && isImeVisible),
                 enter = fadeIn(
                     animationSpec = tween(150)
                 ) + expandVertically(
@@ -323,12 +326,7 @@ fun LogsScreenPreview(
                         labels = sampleLabelsWithColor,
                         isFabEnabled = false
                     ),
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    ),
+                    windowInfo = previewWindowInfo,
                     modifier = Modifier.fillMaxSize()
                 )
             }

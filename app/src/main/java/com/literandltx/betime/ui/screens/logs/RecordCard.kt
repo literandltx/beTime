@@ -35,6 +35,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.LabelIcon
 import com.literandltx.betime.ui.shared.RecordOptionsMenu
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -213,12 +214,7 @@ private fun RecordCardPreview(
                     timerRecordWithDetails = singleSampleTimerRecordWithDetails,
                     onEditClick = {},
                     onDeleteClick = {},
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }
@@ -238,12 +234,7 @@ private fun RecordCardNoLabelPreview(
             Box(modifier = Modifier.padding(dimensionResource(R.dimen.padding_content_horizontal))) {
                 RecordCard(
                     timerRecordWithDetails = singleSampleTimerRecordDetailsWithoutLabel,
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }

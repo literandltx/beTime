@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 
@@ -70,12 +71,7 @@ fun TimersContentLightPreview() {
                 activeTimerId = 3,
                 onSelectClick = {},
                 onDeleteClick = {},
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                )
+                windowInfo = previewWindowInfo
             )
         }
     }
@@ -107,12 +103,7 @@ fun TimersContentPreview(
                     activeTimerId = 3,
                     onSelectClick = {},
                     onDeleteClick = {},
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }

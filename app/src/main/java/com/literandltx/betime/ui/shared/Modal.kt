@@ -90,12 +90,7 @@ private fun GenericModalPreview() {
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
-            windowInfo = WindowInfo(
-                widthSizeClass = WindowWidthSizeClass.Compact,
-                heightSizeClass = WindowHeightSizeClass.Medium,
-                isLandscape = false,
-                isImeVisible = false
-            )
+            windowInfo = previewWindowInfo
         )
     }
 }

@@ -13,16 +13,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.AppViewModelProvider
+import com.literandltx.betime.ui.shared.window.LocalWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 
 @Composable
 fun LabelArchiveScreen(
     onBackClick: () -> Unit,
-    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     viewModel: LabelArchiveViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.labelArchiveUiState.collectAsStateWithLifecycle()
+    val windowInfo = LocalWindowInfo.current
 
     LabelArchiveContent(
         labels = uiState.labelList,
