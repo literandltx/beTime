@@ -62,7 +62,8 @@ import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
-import com.literandltx.betime.ui.shared.window.rememberWindowInfo
+import com.literandltx.betime.ui.shared.window.LocalWindowInfo
+import com.literandltx.betime.ui.shared.window.rememberIsImeVisible
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleColors
 import kotlinx.coroutines.Job
@@ -76,7 +77,7 @@ fun PresetScreen(
     viewModel: PresetViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val uiState by viewModel.presetUiState.collectAsStateWithLifecycle()
-    val windowInfo: WindowInfo = rememberWindowInfo()
+    val windowInfo = LocalWindowInfo.current
 
     PresetContent(
         labels = uiState.labelList,
@@ -157,8 +158,9 @@ fun PresetContent(
     val labelDeletedMessage = stringResource(R.string.labelDeletedMessage)
     val undoActionLabel = stringResource(R.string.undoAction)
 
+    val isImeVisible = rememberIsImeVisible()
     val bottomPadding by animateDpAsState(
-        targetValue = if (windowInfo.isImeVisible) 0.dp else 12.dp,
+        targetValue = if (isImeVisible) 0.dp else 12.dp,
         label = "presetBottomPadding"
     )
 
@@ -355,9 +357,11 @@ private fun TimersSection(
     onDelete: (TimerOption) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isImeVisible = rememberIsImeVisible()
+
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
-            visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
+            visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && isImeVisible),
             enter = fadeIn(
                 animationSpec = tween(150)
             ) + expandVertically(
@@ -414,9 +418,11 @@ private fun LabelsSection(
     onArchive: (LabelWithColor) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isImeVisible = rememberIsImeVisible()
+
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
-            visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && windowInfo.isImeVisible),
+            visible = !(windowInfo.mode == WindowMode.SMALL_LANDSCAPE && isImeVisible),
             enter = fadeIn(
                 animationSpec = tween(150)
             ) + expandVertically(

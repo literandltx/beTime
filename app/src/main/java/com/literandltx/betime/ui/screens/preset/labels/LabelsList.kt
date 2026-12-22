@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.window.rememberIsImeVisible
 import sh.calvin.reorderable.ReorderableItem
 
 @Composable
@@ -27,11 +28,13 @@ fun LabelsList(
     windowInfo: WindowInfo,
     modifier: Modifier = Modifier
 ) {
+    val isImeVisible = rememberIsImeVisible()
+
     LazyColumn(
         state = state.lazyListState,
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(bottom = if (windowInfo.isImeVisible) 4.dp else 16.dp)
+        contentPadding = PaddingValues(bottom = if (isImeVisible) 4.dp else 16.dp)
     ) {
         if (state.isAdding && state.addingParentId == null) {
             item(key = "add_label_form") {
