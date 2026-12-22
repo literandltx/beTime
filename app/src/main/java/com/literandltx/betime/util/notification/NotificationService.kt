@@ -146,15 +146,6 @@ interface Notifier {
 
     fun notifyTimerFinished(title: String)
 
-    fun notifyTimerRunning(title: String) {
-        notify(
-            channel = NotificationChannelType.TIMER_RUNNING,
-            notificationId = NOTIFICATION_TIMER_RUNNING,
-            title = title,
-            ongoing = true,
-        )
-    }
-
     fun syncLiveTimerNotification(
         timeLeftSeconds: Int,
         isRunning: Boolean,
