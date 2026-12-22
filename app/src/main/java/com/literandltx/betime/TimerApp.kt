@@ -43,7 +43,6 @@ import com.literandltx.betime.ui.screens.preset.PresetScreen
 import com.literandltx.betime.ui.screens.settings.SettingsScreen
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
 import com.literandltx.betime.ui.shared.previewWindowInfo
-import com.literandltx.betime.ui.shared.window.LocalWindowInfo
 import com.literandltx.betime.ui.shared.window.ProvideWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import kotlinx.coroutines.launch
@@ -56,7 +55,6 @@ private const val ROUTE_COLOR_PICKER = "color_picker"
 fun TimerApp(
     viewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
-    val windowInfo = LocalWindowInfo.current
     val navController = rememberNavController()
 
     NavHost(
@@ -80,16 +78,14 @@ fun TimerApp(
             LabelArchiveScreen(
                 onBackClick = {
                     navController.popBackStack()
-                },
-                windowInfo = windowInfo
+                }
             )
         }
         composable(ROUTE_COLOR_PICKER) {
             ColorPickerScreen(
                 onBackClick = {
                     navController.popBackStack()
-                },
-                windowInfo = windowInfo
+                }
             )
         }
     }

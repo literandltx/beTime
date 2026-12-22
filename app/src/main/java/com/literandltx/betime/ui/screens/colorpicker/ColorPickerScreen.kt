@@ -44,19 +44,20 @@ import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleColors
+import com.literandltx.betime.ui.shared.window.LocalWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import java.util.Locale
 
 @Composable
 fun ColorPickerScreen(
     onBackClick: () -> Unit,
-    windowInfo: WindowInfo,
     modifier: Modifier = Modifier,
     viewModel: ColorPickerViewModel = viewModel(
         factory = AppViewModelProvider.Factory
     )
 ) {
     val uiState by viewModel.colorPickerUiState.collectAsStateWithLifecycle()
+    val windowInfo = LocalWindowInfo.current
     val snackbarHostState = remember { SnackbarHostState() }
     val errorColorInUseMessage = stringResource(R.string.error_color_in_use)
 
