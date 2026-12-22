@@ -41,6 +41,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleColors
 import com.literandltx.betime.ui.shared.window.WindowInfo
@@ -221,12 +222,7 @@ private fun ColorPickerContentPreview(
                 onAddColor = {},
                 onDeleteColor = {},
                 snackbarHostState = SnackbarHostState(),
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                )
+                windowInfo = previewWindowInfo
             )
         }
     }

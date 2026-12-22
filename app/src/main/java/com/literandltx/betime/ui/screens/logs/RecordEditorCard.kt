@@ -72,6 +72,7 @@ import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.CloseIconButton
 import com.literandltx.betime.ui.shared.ConfirmIconButton
 import com.literandltx.betime.ui.shared.EditableTextField
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
@@ -635,12 +636,7 @@ private fun EditorRecordCardEditModePreview(
                     labels = sampleLabelsWithColor,
                     onConfirm = { _, _, _, _ -> },
                     onCancel = {},
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    ),
+                    windowInfo = previewWindowInfo,
                 )
             }
         }
@@ -665,12 +661,7 @@ private fun EditorRecordCardUncertainPreview(
                     labels = sampleLabelsWithColor,
                     onConfirm = { _, _, _, _ -> },
                     onCancel = {},
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }
@@ -695,12 +686,7 @@ private fun EditorRecordCardNoLabelPreview(
                     labels = sampleLabelsWithColor,
                     onConfirm = { _, _, _, _ -> },
                     onCancel = {},
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    )
+                    windowInfo = previewWindowInfo
                 )
             }
         }

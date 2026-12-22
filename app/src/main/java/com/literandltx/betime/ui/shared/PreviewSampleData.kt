@@ -15,8 +15,7 @@ import kotlin.collections.listOf
 val previewWindowInfo = WindowInfo(
     widthSizeClass = WindowWidthSizeClass.Compact,
     heightSizeClass = WindowHeightSizeClass.Medium,
-    isLandscape = false,
-    isImeVisible = false
+    isLandscape = false
 )
 
 val sampleTimerOptions = listOf(

@@ -44,6 +44,7 @@ import com.literandltx.betime.ui.screens.activity.widgets.WidgetType
 import com.literandltx.betime.ui.screens.activity.widgets.calendar.CalendarWidget
 import com.literandltx.betime.ui.screens.activity.widgets.donut.DonutWidget
 import com.literandltx.betime.ui.screens.activity.widgets.histogram.HistogramWidget
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
@@ -321,11 +322,6 @@ fun ActivityScreenContentPreview() {
             labels = sampleLabelsWithColor,
             index = index
         ),
-        windowInfo = WindowInfo(
-            widthSizeClass = WindowWidthSizeClass.Compact,
-            heightSizeClass = WindowHeightSizeClass.Medium,
-            isLandscape = false,
-            isImeVisible = false
-        )
+        windowInfo = previewWindowInfo
     )
 }

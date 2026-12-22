@@ -1,17 +1,19 @@
 package com.literandltx.betime.ui.shared.window
 
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.Dp
 import com.literandltx.betime.R
@@ -27,8 +29,7 @@ enum class WindowMode {
 data class WindowInfo(
     val widthSizeClass: WindowWidthSizeClass,
     val heightSizeClass: WindowHeightSizeClass,
-    val isLandscape: Boolean,
-    val isImeVisible: Boolean
+    val isLandscape: Boolean
 ) {
     val mode: WindowMode
         get() = when {
@@ -45,24 +46,36 @@ data class WindowInfo(
         }
 }
 
+val LocalWindowInfo = staticCompositionLocalOf<WindowInfo> {
+    error("WindowInfo not provided. Wrap content in ProvideWindowInfo / CompositionLocalProvider.")
+}
+
+@Composable
+fun ProvideWindowInfo(
+    windowInfo: WindowInfo,
+    content: @Composable () -> Unit
+) {
+    CompositionLocalProvider(LocalWindowInfo provides windowInfo, content = content)
+}
+
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun rememberWindowInfo(): WindowInfo {
     val adaptiveInfo = currentWindowAdaptiveInfo()
     val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
 
-    val imeBottom = WindowInsets.ime.getBottom(density)
-
-    return remember(adaptiveInfo, configuration.orientation, imeBottom) {
+    return remember(adaptiveInfo, configuration.orientation) {
         WindowInfo(
             widthSizeClass = adaptiveInfo.windowSizeClass.widthSizeClass,
             heightSizeClass = adaptiveInfo.windowSizeClass.heightSizeClass,
-            isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
-            isImeVisible = imeBottom > 0
+            isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         )
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun rememberIsImeVisible(): Boolean = WindowInsets.isImeVisible
 
 @Composable
 fun WindowInfo.iconSize(): Dp = when (mode) {

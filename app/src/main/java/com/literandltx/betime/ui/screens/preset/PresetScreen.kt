@@ -59,6 +59,7 @@ import com.literandltx.betime.ui.screens.preset.labels.LabelsHeader
 import com.literandltx.betime.ui.screens.preset.timers.TimersContent
 import com.literandltx.betime.ui.screens.preset.timers.TimersHeader
 import com.literandltx.betime.ui.shared.AppSnackbar
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
@@ -514,12 +515,7 @@ fun PresetScreenPreview(
                 ),
                 activeLabelId = 2,
                 activeTimerId = 1,
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                ),
+                windowInfo = previewWindowInfo,
                 onOpenArchiveClick = {},
                 onAddTimerClick = {},
                 onDeleteTimerClick = {},

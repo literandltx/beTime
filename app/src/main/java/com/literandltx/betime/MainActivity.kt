@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -13,6 +14,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
+import com.literandltx.betime.ui.shared.window.LocalWindowInfo
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.notification.RequestNotificationPermissionOnFirstLaunch
@@ -29,14 +31,16 @@ class MainActivity : ComponentActivity() {
 
             val windowInfo = rememberWindowInfo()
 
-            TimerTheme(
-                themeMode = themeMode,
-                windowMode = windowInfo.mode
-            ) {
-                Surface(
-                    modifier = Modifier.fillMaxSize()
+            CompositionLocalProvider(LocalWindowInfo provides windowInfo) {
+                TimerTheme(
+                    themeMode = themeMode,
+                    windowMode = windowInfo.mode
                 ) {
-                    TimerApp(windowInfo)
+                    Surface(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        TimerApp()
+                    }
                 }
             }
         }

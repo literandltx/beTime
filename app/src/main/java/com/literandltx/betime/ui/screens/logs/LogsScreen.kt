@@ -54,6 +54,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.shared.AppSnackbar
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.WindowMode
 import com.literandltx.betime.ui.shared.window.rememberWindowInfo
@@ -323,12 +324,7 @@ fun LogsScreenPreview(
                         labels = sampleLabelsWithColor,
                         isFabEnabled = false
                     ),
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    ),
+                    windowInfo = previewWindowInfo,
                     modifier = Modifier.fillMaxSize()
                 )
             }

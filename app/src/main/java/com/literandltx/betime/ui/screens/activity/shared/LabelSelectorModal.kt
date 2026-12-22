@@ -18,6 +18,7 @@ import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.GenericModal
 import com.literandltx.betime.ui.shared.SelectableChip
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleLabelsWithColor
@@ -78,12 +79,7 @@ fun LabelSelectorModalFullscreenPreview(
                 labels = sampleLabelsWithColor,
                 selectedLabels = setOf(sampleLabelsWithColor[0], sampleLabelsWithColor[2]),
                 onLabelsChanged = {},
-                windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                )
+                windowInfo = previewWindowInfo
             )
         }
     }

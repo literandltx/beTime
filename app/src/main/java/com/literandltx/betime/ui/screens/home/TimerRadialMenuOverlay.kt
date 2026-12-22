@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -317,12 +318,7 @@ private fun CountdownTimerRadialMenuPreview(
                     .padding(dimensionResource(R.dimen.padding_content_horizontal)),
                 contentAlignment = Alignment.Center
             ) {
-                val windowInfo = WindowInfo(
-                    widthSizeClass = WindowWidthSizeClass.Compact,
-                    heightSizeClass = WindowHeightSizeClass.Medium,
-                    isLandscape = false,
-                    isImeVisible = false
-                )
+                val windowInfo = previewWindowInfo
 
                 val menuItems = listOf(
                     RadialMenuItem(RadialAction.TOP) { isSelected ->

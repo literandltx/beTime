@@ -20,6 +20,7 @@ import com.literandltx.betime.ui.shared.AddIconButton
 import com.literandltx.betime.ui.shared.ArchiveIconButton
 import com.literandltx.betime.ui.shared.ColorPickerIconButton
 import com.literandltx.betime.ui.shared.SectionHeader
+import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.shared.window.WindowInfo
 import com.literandltx.betime.ui.shared.window.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
@@ -65,12 +66,7 @@ fun LabelsHeaderPreview(
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 LabelsHeader(
-                    windowInfo = WindowInfo(
-                        widthSizeClass = WindowWidthSizeClass.Compact,
-                        heightSizeClass = WindowHeightSizeClass.Medium,
-                        isLandscape = false,
-                        isImeVisible = false
-                    ),
+                    windowInfo = previewWindowInfo,
                     onStartAddClick = {},
                 )
             }
