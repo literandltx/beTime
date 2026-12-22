@@ -4,15 +4,10 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -25,9 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -42,9 +34,7 @@ import com.literandltx.betime.ui.screens.logs.LogsScreen
 import com.literandltx.betime.ui.screens.preset.PresetScreen
 import com.literandltx.betime.ui.screens.settings.SettingsScreen
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
-import com.literandltx.betime.ui.shared.previewWindowInfo
-import com.literandltx.betime.ui.shared.window.ProvideWindowInfo
-import com.literandltx.betime.ui.theme.TimerTheme
+import com.literandltx.betime.ui.shared.BottomBar
 import kotlinx.coroutines.launch
 
 private const val ROUTE_MAIN = "main"
@@ -53,7 +43,7 @@ private const val ROUTE_COLOR_PICKER = "color_picker"
 
 @Composable
 fun TimerApp(
-    viewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    settingsViewModel: SettingsViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val navController = rememberNavController()
 
@@ -64,7 +54,7 @@ fun TimerApp(
     ) {
         composable(ROUTE_MAIN) {
             MainPagerScreen(
-                viewModel = viewModel,
+                settingsViewModel = settingsViewModel,
                 onOpenArchiveClick = {
                     navController.navigate(ROUTE_LABEL_ARCHIVE)
                 },
@@ -81,6 +71,7 @@ fun TimerApp(
                 }
             )
         }
+
         composable(ROUTE_COLOR_PICKER) {
             ColorPickerScreen(
                 onBackClick = {
@@ -94,7 +85,7 @@ fun TimerApp(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MainPagerScreen(
-    viewModel: SettingsViewModel,
+    settingsViewModel: SettingsViewModel,
     onOpenArchiveClick: () -> Unit,
     onOpenColorPickerClick: () -> Unit
 ) {
@@ -107,9 +98,8 @@ private fun MainPagerScreen(
     )
 
     val coroutineScope = rememberCoroutineScope()
-    val isBottomNavEnabled by viewModel.isBottomNavEnabled.collectAsState()
-
     var isRadialMenuOpen by remember { mutableStateOf(false) }
+    val isBottomNavEnabled by settingsViewModel.isBottomNavEnabled.collectAsState()
 
     val overscrollFactory = if (isOverscrollEnabled) {
         LocalOverscrollFactory.current
@@ -130,7 +120,7 @@ private fun MainPagerScreen(
     Scaffold(
         bottomBar = {
             if (isBottomNavEnabled) {
-                TimerBottomBar(
+                BottomBar(
                     screens = screens,
                     selectedIndex = pagerState.currentPage,
                     onTabSelected = { index ->
@@ -167,48 +157,6 @@ private fun MainPagerScreen(
                     TimerScreen.Activity -> ActivityScreen()
                     TimerScreen.Logs -> LogsScreen()
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun TimerBottomBar(
-    screens: List<TimerScreen>,
-    selectedIndex: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    NavigationBar(
-        modifier = Modifier.height(
-            dimensionResource(R.dimen.navigation_bar_height)
-        )
-    ) {
-        screens.forEachIndexed { index, screen ->
-            NavigationBarItem(
-                selected = selectedIndex == index,
-                onClick = {
-                    onTabSelected(index)
-                },
-                icon = {
-                    Icon(
-                        painter = painterResource(id = screen.iconId),
-                        contentDescription = screen.name
-                    )
-                }
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-fun TimerAppPreview() {
-    TimerTheme {
-        ProvideWindowInfo(previewWindowInfo) {
-            Surface(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                TimerApp()
             }
         }
     }
