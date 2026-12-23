@@ -13,8 +13,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,7 +32,7 @@ import com.literandltx.betime.data.model.TimerRecordWithLabel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.AppThemeModeProvider
 import com.literandltx.betime.ui.shared.previewWindowInfo
-import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.WindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel

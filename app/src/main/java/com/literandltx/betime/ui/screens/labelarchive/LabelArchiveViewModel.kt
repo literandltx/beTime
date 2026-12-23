@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.repository.LabelsRepository
-import com.literandltx.betime.util.STOP_TIMEOUT_MILLIS
+import com.literandltx.betime.util.constants.STOP_TIMEOUT_MILLIS
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map

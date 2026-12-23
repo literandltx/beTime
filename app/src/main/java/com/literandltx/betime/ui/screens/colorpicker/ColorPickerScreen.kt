@@ -13,8 +13,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,8 +42,8 @@ import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.shared.previewWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleColors
-import com.literandltx.betime.ui.shared.window.LocalWindowInfo
-import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.LocalWindowInfo
+import com.literandltx.betime.ui.shared.WindowInfo
 import java.util.Locale
 
 @Composable

@@ -9,7 +9,6 @@ import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.data.model.TimerOption
 import com.literandltx.betime.data.model.TimerRecord
 import com.literandltx.betime.data.model.TimerRecordWithLabel
-import com.literandltx.betime.ui.shared.window.WindowInfo
 import kotlin.collections.listOf
 
 val previewWindowInfo = WindowInfo(

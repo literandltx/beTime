@@ -1,4 +1,4 @@
-package com.literandltx.betime.util
+package com.literandltx.betime.util.transfer
 
 internal object CsvSchema {
     const val SECTION_LABELS = "--- LABELS ---"

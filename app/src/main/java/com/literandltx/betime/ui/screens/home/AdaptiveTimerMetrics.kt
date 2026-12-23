@@ -7,8 +7,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.WindowInfo
+import com.literandltx.betime.ui.shared.WindowMode
 
 data class AdaptiveLayoutMetrics(
     val timer: TimerSection,

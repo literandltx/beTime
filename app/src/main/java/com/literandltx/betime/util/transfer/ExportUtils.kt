@@ -1,4 +1,4 @@
-package com.literandltx.betime.util
+package com.literandltx.betime.util.transfer
 
 import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor

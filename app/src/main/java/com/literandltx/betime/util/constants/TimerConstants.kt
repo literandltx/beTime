@@ -1,4 +1,4 @@
-package com.literandltx.betime.util
+package com.literandltx.betime.util.constants
 
 object TimerConstants {
     const val TIMER_ICON_VISIBLE_DURATION_MS = 1000L

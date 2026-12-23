@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.ui.shared.GenericModal
-import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.WindowInfo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

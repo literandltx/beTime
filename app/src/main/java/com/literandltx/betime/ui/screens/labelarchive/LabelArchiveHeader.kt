@@ -7,7 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.ui.shared.BackHeader
-import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.WindowInfo
 
 @Composable
 fun LabelArchiveHeader(

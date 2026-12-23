@@ -13,8 +13,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.AppViewModelProvider
-import com.literandltx.betime.ui.shared.window.LocalWindowInfo
-import com.literandltx.betime.ui.shared.window.WindowInfo
+import com.literandltx.betime.ui.shared.LocalWindowInfo
+import com.literandltx.betime.ui.shared.WindowInfo
 
 @Composable
 fun LabelArchiveScreen(

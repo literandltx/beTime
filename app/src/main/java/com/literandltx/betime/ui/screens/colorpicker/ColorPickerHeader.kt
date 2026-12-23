@@ -13,8 +13,8 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.ui.shared.BackHeader
-import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.iconSize
+import com.literandltx.betime.ui.shared.WindowInfo
+import com.literandltx.betime.ui.shared.iconSize
 
 @Composable
 fun ColorPickerHeader(

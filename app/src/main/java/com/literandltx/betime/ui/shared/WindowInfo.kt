@@ -1,4 +1,4 @@
-package com.literandltx.betime.ui.shared.window
+package com.literandltx.betime.ui.shared
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.ExperimentalLayoutApi

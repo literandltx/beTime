@@ -8,8 +8,8 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.ui.shared.EditIconButton
 import com.literandltx.betime.ui.shared.SectionHeader
-import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.iconSize
+import com.literandltx.betime.ui.shared.WindowInfo
+import com.literandltx.betime.ui.shared.iconSize
 
 @Composable
 fun ActivityHeader(

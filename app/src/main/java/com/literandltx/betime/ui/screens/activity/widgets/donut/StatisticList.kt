@@ -35,8 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.LabelWithColor
 import com.literandltx.betime.ui.shared.LabelIcon
-import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.iconSize
+import com.literandltx.betime.ui.shared.WindowInfo
+import com.literandltx.betime.ui.shared.iconSize
 import com.literandltx.betime.util.formatDetailedTime
 
 @OptIn(ExperimentalLayoutApi::class)

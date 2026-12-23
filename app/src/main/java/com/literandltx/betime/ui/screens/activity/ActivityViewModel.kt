@@ -9,7 +9,7 @@ import com.literandltx.betime.data.preferences.SettingsPreferences
 import com.literandltx.betime.data.repository.LabelsRepository
 import com.literandltx.betime.data.repository.TimerRecordRepository
 import com.literandltx.betime.ui.screens.activity.widgets.WidgetType
-import com.literandltx.betime.util.STOP_TIMEOUT_MILLIS
+import com.literandltx.betime.util.constants.STOP_TIMEOUT_MILLIS
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers

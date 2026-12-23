@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
-import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.WindowMode
 
 val Montserrat = FontFamily(
     Font(R.font.montserrat_regular, FontWeight.Normal),

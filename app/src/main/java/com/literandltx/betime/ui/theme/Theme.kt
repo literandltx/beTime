@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.literandltx.betime.data.preferences.AppThemeMode
-import com.literandltx.betime.ui.shared.window.WindowMode
+import com.literandltx.betime.ui.shared.WindowMode
 import com.materialkolor.DynamicMaterialTheme
 import com.materialkolor.PaletteStyle
 

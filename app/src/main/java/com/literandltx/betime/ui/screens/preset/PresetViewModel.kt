@@ -12,7 +12,7 @@ import com.literandltx.betime.data.repository.ActivePresetRepository
 import com.literandltx.betime.data.repository.LabelColorsRepository
 import com.literandltx.betime.data.repository.LabelsRepository
 import com.literandltx.betime.data.repository.TimerOptionsRepository
-import com.literandltx.betime.util.STOP_TIMEOUT_MILLIS
+import com.literandltx.betime.util.constants.STOP_TIMEOUT_MILLIS
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine

@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -63,9 +61,9 @@ import com.literandltx.betime.ui.shared.LabelIconTextButton
 import com.literandltx.betime.ui.shared.SelectableChip
 import com.literandltx.betime.ui.shared.TimerIconButton
 import com.literandltx.betime.ui.shared.previewWindowInfo
-import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.iconSize
-import com.literandltx.betime.ui.shared.window.rememberWindowInfo
+import com.literandltx.betime.ui.shared.WindowInfo
+import com.literandltx.betime.ui.shared.iconSize
+import com.literandltx.betime.ui.shared.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.DEFAULT_INITIAL_TIME_SECONDS
 import com.literandltx.betime.util.SECONDS_PER_MINUTE

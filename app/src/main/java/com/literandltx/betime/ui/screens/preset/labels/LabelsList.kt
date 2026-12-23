@@ -17,8 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.literandltx.betime.R
 import com.literandltx.betime.data.model.LabelColor
-import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.rememberIsImeVisible
+import com.literandltx.betime.ui.shared.WindowInfo
+import com.literandltx.betime.ui.shared.rememberIsImeVisible
 import sh.calvin.reorderable.ReorderableItem
 
 @Composable

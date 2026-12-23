@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.data.preferences.SettingsPreferences
-import com.literandltx.betime.util.STOP_TIMEOUT_MILLIS
+import com.literandltx.betime.util.constants.STOP_TIMEOUT_MILLIS
 import com.literandltx.betime.util.notification.Notifier
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

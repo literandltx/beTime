@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,9 +43,9 @@ import com.literandltx.betime.ui.screens.activity.widgets.calendar.CalendarWidge
 import com.literandltx.betime.ui.screens.activity.widgets.donut.DonutWidget
 import com.literandltx.betime.ui.screens.activity.widgets.histogram.HistogramWidget
 import com.literandltx.betime.ui.shared.previewWindowInfo
-import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.WindowMode
-import com.literandltx.betime.ui.shared.window.rememberWindowInfo
+import com.literandltx.betime.ui.shared.WindowInfo
+import com.literandltx.betime.ui.shared.WindowMode
+import com.literandltx.betime.ui.shared.rememberWindowInfo
 import com.literandltx.betime.ui.shared.sampleLabelsWithColor
 import com.literandltx.betime.ui.shared.sampleTimerRecordsWithLabel
 import sh.calvin.reorderable.ReorderableItem

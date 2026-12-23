@@ -14,8 +14,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.literandltx.betime.data.preferences.AppThemeMode
 import com.literandltx.betime.ui.AppViewModelProvider
 import com.literandltx.betime.ui.screens.settings.SettingsViewModel
-import com.literandltx.betime.ui.shared.window.LocalWindowInfo
-import com.literandltx.betime.ui.shared.window.rememberWindowInfo
+import com.literandltx.betime.ui.shared.LocalWindowInfo
+import com.literandltx.betime.ui.shared.rememberWindowInfo
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.util.notification.RequestNotificationPermissionOnFirstLaunch
 

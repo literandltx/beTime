@@ -26,8 +26,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -60,10 +58,10 @@ import com.literandltx.betime.ui.screens.preset.timers.TimersContent
 import com.literandltx.betime.ui.screens.preset.timers.TimersHeader
 import com.literandltx.betime.ui.shared.AppSnackbar
 import com.literandltx.betime.ui.shared.previewWindowInfo
-import com.literandltx.betime.ui.shared.window.WindowInfo
-import com.literandltx.betime.ui.shared.window.WindowMode
-import com.literandltx.betime.ui.shared.window.LocalWindowInfo
-import com.literandltx.betime.ui.shared.window.rememberIsImeVisible
+import com.literandltx.betime.ui.shared.WindowInfo
+import com.literandltx.betime.ui.shared.WindowMode
+import com.literandltx.betime.ui.shared.LocalWindowInfo
+import com.literandltx.betime.ui.shared.rememberIsImeVisible
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.shared.sampleColors
 import kotlinx.coroutines.Job
