@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.literandltx.betime.data.model.Label
 import com.literandltx.betime.data.model.LabelColor
 import com.literandltx.betime.data.model.LabelWithColor
@@ -43,39 +49,69 @@ fun LabelsContent(
 ) {
     var collapsedParentIds by remember { mutableStateOf(setOf<Int>()) }
 
-    val activeLabels = remember(labels) {
-        labels.filterNot { it.label.isArchived }
+    val parentIdsWithSubLabels = remember(labels) {
+        labels.filterNot { it.label.isArchived }.mapNotNull { it.label.parentId }.toSet()
     }
 
-    val parentIdsWithSubLabels = remember(activeLabels) {
-        activeLabels.mapNotNull { it.label.parentId }.toSet()
-    }
-
-    val orderedHierarchy = remember(activeLabels, collapsedParentIds) {
-        val roots = activeLabels
-            .filter { it.label.parentId == null }
-            .sortedBy { it.label.orderIndex }
-        val subsByParent = activeLabels
-            .filter { it.label.parentId != null }
-            .sortedBy { it.label.orderIndex }
-            .groupBy { it.label.parentId }
-
-        buildList {
-            roots.forEach { root ->
-                add(root)
-                if (root.label.id !in collapsedParentIds) {
-                    addAll(subsByParent[root.label.id].orEmpty())
-                }
-            }
-        }
+    val orderedHierarchy = remember(labels, collapsedParentIds) {
+        buildHierarchy(labels, collapsedParentIds)
     }
 
     val list = remember(orderedHierarchy) { orderedHierarchy.toMutableStateList() }
 
-    LaunchedEffect(orderedHierarchy) {
-        if (list != orderedHierarchy) {
-            list.clear()
-            list.addAll(orderedHierarchy)
+    var draggedLabelId by remember { mutableStateOf<Int?>(null) }
+    var dragX by remember { mutableFloatStateOf(0f) }
+
+    val currentList by rememberUpdatedState(list)
+    val currentLabels by rememberUpdatedState(labels)
+    val currentOnReorderFinished by rememberUpdatedState(onReorderFinished)
+
+    val indentDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    val indentThreshold = with(LocalDensity.current) { 24.dp.toPx() }
+
+    fun currentParentId(draggedId: Int): Int? = projectedParentId(
+        visible = currentList,
+        draggedId = draggedId,
+        hasSubLabels = currentLabels.any { it.label.parentId == draggedId },
+        dragX = dragX * indentDirection,
+        threshold = indentThreshold
+    )
+
+    val projectedParent by remember {
+        derivedStateOf { draggedLabelId?.let { currentParentId(it) } }
+    }
+
+    fun startDrag(labelId: Int) {
+        draggedLabelId = labelId
+        currentList.removeAll { it.label.parentId == labelId }
+    }
+
+    fun finishDrag() {
+        val draggedId = draggedLabelId ?: return
+        val newParentId = currentParentId(draggedId)
+
+        val changed = resolveDrop(
+            labels = currentLabels,
+            visible = currentList,
+            draggedId = draggedId,
+            newParentId = newParentId,
+            collapsedParentIds = collapsedParentIds
+        )
+        if (newParentId != null) {
+            collapsedParentIds = collapsedParentIds - newParentId
+        }
+
+        val changedById = changed.associateBy { it.label.id }
+        val result = buildHierarchy(
+            currentLabels.map { changedById[it.label.id] ?: it },
+            collapsedParentIds
+        )
+        currentList.clear()
+        currentList.addAll(result)
+        draggedLabelId = null
+
+        if (changed.isNotEmpty()) {
+            currentOnReorderFinished(changed)
         }
     }
 
@@ -86,15 +122,11 @@ fun LabelsContent(
     val hasTopAddHeader = if (isAdding && addingParentId == null) 1 else 0
 
     val reorderableLazyColumnState = rememberReorderableLazyListState(lazyListState) { from, to ->
-        val fromIndex = from.index - hasTopAddHeader
-        val toIndex = to.index - hasTopAddHeader
+        val fromIndex = currentList.indexOfFirst { it.label.id == from.key }
+        val toIndex = currentList.indexOfFirst { it.label.id == to.key }
 
-        if (fromIndex in list.indices && toIndex in list.indices) {
-            val movingItem = list[fromIndex]
-            val targetItem = list[toIndex]
-            if (movingItem.label.parentId == targetItem.label.parentId) {
-                list.add(toIndex, list.removeAt(fromIndex))
-            }
+        if (fromIndex >= 0 && toIndex >= 0) {
+            currentList.add(toIndex, currentList.removeAt(fromIndex))
         }
     }
 
@@ -128,7 +160,9 @@ fun LabelsContent(
             editingLabelId = editingLabelId,
             collapsedParentIds = collapsedParentIds,
             lazyListState = lazyListState,
-            reorderableLazyColumnState = reorderableLazyColumnState
+            reorderableLazyColumnState = reorderableLazyColumnState,
+            draggedLabelId = draggedLabelId,
+            projectedParentId = projectedParent
         ),
         actions = LabelsListActions(
             onConfirmAdd = onConfirmAdd,
@@ -147,7 +181,9 @@ fun LabelsContent(
                     collapsedParentIds + parentId
                 }
             },
-            onReorderFinished = onReorderFinished,
+            onDragStarted = ::startDrag,
+            onDragHorizontal = { dragX = it },
+            onDragStopped = ::finishDrag,
             onDeleteClick = onDeleteClick,
             onArchiveClick = onArchiveClick,
             onToggleClick = onToggleClick

@@ -59,6 +59,12 @@ fun LabelsList(
             key = { it.label.id }
         ) { labelWithColor ->
             val itemLabel = labelWithColor.label
+            val isDragged = state.draggedLabelId == itemLabel.id
+            val shownLabel = if (isDragged) {
+                labelWithColor.copy(label = itemLabel.copy(parentId = state.projectedParentId))
+            } else {
+                labelWithColor
+            }
 
             ReorderableItem(state.reorderableLazyColumnState, key = itemLabel.id) { _ ->
                 if (state.editingLabelId == itemLabel.id) {
@@ -81,16 +87,17 @@ fun LabelsList(
                     )
                 } else {
                     LabelCard(
-                        label = labelWithColor,
+                        label = shownLabel,
                         isActive = itemLabel.id == state.activeLabelId,
-                        hasSubLabels = itemLabel.parentId == null &&
+                        hasSubLabels = shownLabel.label.parentId == null &&
                                 itemLabel.id in state.parentIdsWithSubLabels,
-                        isSubLabelsCollapsed = itemLabel.id in state.collapsedParentIds,
-                        dragModifier = Modifier.draggableHandle(
-                            onDragStopped = {
-                                actions.onReorderFinished(state.list.toList())
-                            }
-                        ),
+                        isSubLabelsCollapsed = isDragged || itemLabel.id in state.collapsedParentIds,
+                        dragModifier = Modifier
+                            .draggableHandle(
+                                onDragStarted = { actions.onDragStarted(itemLabel.id) },
+                                onDragStopped = { actions.onDragStopped() }
+                            )
+                            .trackHorizontalDrag(actions.onDragHorizontal),
                         onToggleCollapseSubLabels = {
                             actions.onToggleCollapseSubLabels(itemLabel.id)
                         },

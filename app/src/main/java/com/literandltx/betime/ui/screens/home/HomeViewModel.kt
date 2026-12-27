@@ -80,7 +80,6 @@ class HomeViewModel(
     val timerState: StateFlow<TimerUiState> = _timerState.asStateFlow()
 
     private val _isFocusMode = MutableStateFlow(false)
-    /** True after FOCUS_MODE_AFTER_SECONDS of continuous running since the last start/resume. */
     val isFocusMode: StateFlow<Boolean> = _isFocusMode.asStateFlow()
 
     private var focusModeJob: Job? = null

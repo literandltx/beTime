@@ -109,12 +109,16 @@ class PresetViewModel(
         }
     }
 
-    fun reorderLabels(reorderedList: List<LabelWithColor>) {
+    fun reorderLabels(changedLabels: List<LabelWithColor>) {
         viewModelScope.launch {
-            val updated = reorderedList.mapIndexed { index, item ->
-                item.label.copy(orderIndex = index)
+            val allLabels = presetUiState.value.labelList
+            val isInvalid = changedLabels.any { changed ->
+                changed.label.parentId != null &&
+                        allLabels.any { it.label.parentId == changed.label.id }
             }
-            labelsRepository.updateAll(updated)
+            if (!isInvalid) {
+                labelsRepository.updateAll(changedLabels.map { it.label })
+            }
         }
     }
 

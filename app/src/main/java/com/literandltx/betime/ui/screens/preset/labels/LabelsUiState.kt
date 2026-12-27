@@ -16,7 +16,9 @@ data class LabelsListState(
     val editingLabelId: Int?,
     val collapsedParentIds: Set<Int>,
     val lazyListState: LazyListState,
-    val reorderableLazyColumnState: ReorderableLazyListState
+    val reorderableLazyColumnState: ReorderableLazyListState,
+    val draggedLabelId: Int?,
+    val projectedParentId: Int?
 )
 
 data class LabelsListActions(
@@ -27,7 +29,9 @@ data class LabelsListActions(
     val onConfirmEdit: (Label, LabelColor) -> Unit,
     val onCancelEdit: () -> Unit,
     val onToggleCollapseSubLabels: (parentId: Int) -> Unit,
-    val onReorderFinished: (List<LabelWithColor>) -> Unit,
+    val onDragStarted: (labelId: Int) -> Unit,
+    val onDragHorizontal: (totalX: Float) -> Unit,
+    val onDragStopped: () -> Unit,
     val onDeleteClick: (LabelWithColor) -> Unit,
     val onArchiveClick: (LabelWithColor) -> Unit,
     val onToggleClick: (LabelWithColor) -> Unit
