@@ -1,5 +1,12 @@
 package com.literandltx.betime.ui.screens.preset.labels
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -20,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -42,6 +50,8 @@ import com.literandltx.betime.ui.shared.iconSize
 import com.literandltx.betime.ui.theme.TimerTheme
 import com.literandltx.betime.ui.theme.card
 
+private const val LEVEL_ANIMATION_MILLIS = 150
+
 @Composable
 fun LabelCard(
     label: LabelWithColor,
@@ -60,6 +70,19 @@ fun LabelCard(
 ) {
     val iconSize = windowInfo.iconSize()
     val isSubLabel = label.label.parentId != null
+
+    val startIndent by animateDpAsState(
+        targetValue = if (isSubLabel) 24.dp else 0.dp,
+        animationSpec = tween(LEVEL_ANIMATION_MILLIS),
+        label = "labelStartIndent"
+    )
+    val verticalPadding by animateDpAsState(
+        targetValue = dimensionResource(
+            if (isSubLabel) R.dimen.padding_medium else R.dimen.padding_large
+        ),
+        animationSpec = tween(LEVEL_ANIMATION_MILLIS),
+        label = "labelVerticalPadding"
+    )
 
     Card(
         shape = MaterialTheme.shapes.card,
@@ -81,29 +104,33 @@ fun LabelCard(
         onClick = onToggleClick,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = if (isSubLabel) 24.dp else 0.dp)
+            .padding(start = startIndent)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
                     horizontal = dimensionResource(R.dimen.padding_content_horizontal),
-                    vertical = if (isSubLabel) {
-                        dimensionResource(R.dimen.padding_medium)
-                    } else {
-                        dimensionResource(R.dimen.padding_large)
-                    }
+                    vertical = verticalPadding
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (isSubLabel) {
-                Icon(
-                    imageVector = Icons.Outlined.SubdirectoryArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(iconSize)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
+            AnimatedVisibility(
+                visible = isSubLabel,
+                enter = expandHorizontally(tween(LEVEL_ANIMATION_MILLIS)) +
+                        fadeIn(tween(LEVEL_ANIMATION_MILLIS)),
+                exit = shrinkHorizontally(tween(LEVEL_ANIMATION_MILLIS)) +
+                        fadeOut(tween(LEVEL_ANIMATION_MILLIS))
+            ) {
+                Row {
+                    Icon(
+                        imageVector = Icons.Outlined.SubdirectoryArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(iconSize)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
             }
             ReorderHandleIcon(
                 modifier = dragModifier,
